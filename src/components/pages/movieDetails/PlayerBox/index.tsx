@@ -58,7 +58,6 @@ const PlayerBox = ({movieId}: PlayerBoxProps) => {
     <View style={styles.container}>
       {trailerVideoItem && (
         <WebView
-          useWebKit
           allowsFullscreenVideo
           allowsInlineMediaPlayback
           mediaPlaybackRequiresUserAction

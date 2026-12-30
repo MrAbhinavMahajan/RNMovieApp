@@ -1,0 +1,337 @@
+diff --git a/node_modules/@react-native-masked-view/masked-view/Package.swift b/node_modules/@react-native-masked-view/masked-view/Package.swift
+new file mode 100644
+index 0000000..7140dca
+--- /dev/null
++++ b/node_modules/@react-native-masked-view/masked-view/Package.swift
+@@ -0,0 +1,44 @@
++// swift-tools-version: 6.0
++// AUTO-SCAFFOLDED by react-native spm scaffold — safe to edit & commit via patch-package.
++// AUTO-SCAFFOLDED-VERSION: 22
++// Cache slot: 0.89.0/dual-flavor
++// Edit the contents below if needed and re-run `npx patch-package <dep-name>`
++// to persist across `npm install`. To regenerate from the podspec, remove
++// this file (or just this marker) and re-run `npx react-native spm scaffold`.
++//
++// Package references are plain relative paths, computed when this file was
++// scaffolded. They stay correct because the file is re-scaffolded per app
++// and cache slot, and any node_modules relayout reinstalls this package
++// (dropping the file) anyway.
++
++import PackageDescription
++
++let package = Package(
++    name: "RNCMaskedView",
++    platforms: [.iOS("15.1")],
++    products: [
++        .library(name: "RNCMaskedView", targets: ["RNCMaskedView"]),
++    ],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++    ],
++    targets: [
++        .target(
++            name: "RNCMaskedView",
++            dependencies: [.product(name: "ReactHeaders", package: "ReactNative"), .product(name: "ReactNativeHeaders", package: "ReactNative"), .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"), .product(name: "ReactAppHeaders", package: "React-GeneratedCode")],
++            path: ".",
++            sources: [
++                "ios/RNCMaskedView.h",
++                "ios/RNCMaskedView.m",
++                "ios/RNCMaskedViewManager.h",
++                "ios/RNCMaskedViewManager.m",
++            ],
++            publicHeadersPath: "ios",
++            cSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
++            cxxSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/node_modules/@react-native-masked-view/masked-view/ios/RNCMaskedView.xcodeproj/project.pbxproj b/node_modules/@react-native-masked-view/masked-view/ios/RNCMaskedView.xcodeproj/project.pbxproj
+deleted file mode 100644
+index f39a6a9..0000000
+--- a/node_modules/@react-native-masked-view/masked-view/ios/RNCMaskedView.xcodeproj/project.pbxproj
++++ /dev/null
+@@ -1,265 +0,0 @@
+-// !$*UTF8*$!
+-{
+-	archiveVersion = 1;
+-	classes = {
+-	};
+-	objectVersion = 46;
+-	objects = {
+-
+-/* Begin PBXBuildFile section */
+-		2150303C220DFE9200FC1971 /* RNCMaskedViewManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2150303B220DFE9200FC1971 /* RNCMaskedViewManager.m */; };
+-		B3E7B58A1CC2AC0600A0062D /* RNCMaskedView.m in Sources */ = {isa = PBXBuildFile; fileRef = B3E7B5891CC2AC0600A0062D /* RNCMaskedView.m */; };
+-/* End PBXBuildFile section */
+-
+-/* Begin PBXCopyFilesBuildPhase section */
+-		58B511D91A9E6C8500147676 /* CopyFiles */ = {
+-			isa = PBXCopyFilesBuildPhase;
+-			buildActionMask = 2147483647;
+-			dstPath = "include/$(PRODUCT_NAME)";
+-			dstSubfolderSpec = 16;
+-			files = (
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+-/* End PBXCopyFilesBuildPhase section */
+-
+-/* Begin PBXFileReference section */
+-		134814201AA4EA6300B7C361 /* libRNCMaskedView.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libRNCMaskedView.a; sourceTree = BUILT_PRODUCTS_DIR; };
+-		2150303A220DFE9200FC1971 /* RNCMaskedViewManager.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RNCMaskedViewManager.h; sourceTree = "<group>"; };
+-		2150303B220DFE9200FC1971 /* RNCMaskedViewManager.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RNCMaskedViewManager.m; sourceTree = "<group>"; };
+-		B3E7B5881CC2AC0600A0062D /* RNCMaskedView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RNCMaskedView.h; sourceTree = "<group>"; };
+-		B3E7B5891CC2AC0600A0062D /* RNCMaskedView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RNCMaskedView.m; sourceTree = "<group>"; };
+-/* End PBXFileReference section */
+-
+-/* Begin PBXFrameworksBuildPhase section */
+-		58B511D81A9E6C8500147676 /* Frameworks */ = {
+-			isa = PBXFrameworksBuildPhase;
+-			buildActionMask = 2147483647;
+-			files = (
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+-/* End PBXFrameworksBuildPhase section */
+-
+-/* Begin PBXGroup section */
+-		134814211AA4EA7D00B7C361 /* Products */ = {
+-			isa = PBXGroup;
+-			children = (
+-				134814201AA4EA6300B7C361 /* libRNCMaskedView.a */,
+-			);
+-			name = Products;
+-			sourceTree = "<group>";
+-		};
+-		58B511D21A9E6C8500147676 = {
+-			isa = PBXGroup;
+-			children = (
+-				B3E7B5881CC2AC0600A0062D /* RNCMaskedView.h */,
+-				2150303A220DFE9200FC1971 /* RNCMaskedViewManager.h */,
+-				2150303B220DFE9200FC1971 /* RNCMaskedViewManager.m */,
+-				B3E7B5891CC2AC0600A0062D /* RNCMaskedView.m */,
+-				134814211AA4EA7D00B7C361 /* Products */,
+-			);
+-			sourceTree = "<group>";
+-		};
+-/* End PBXGroup section */
+-
+-/* Begin PBXNativeTarget section */
+-		58B511DA1A9E6C8500147676 /* RNCMaskedView */ = {
+-			isa = PBXNativeTarget;
+-			buildConfigurationList = 58B511EF1A9E6C8500147676 /* Build configuration list for PBXNativeTarget "RNCMaskedView" */;
+-			buildPhases = (
+-				58B511D71A9E6C8500147676 /* Sources */,
+-				58B511D81A9E6C8500147676 /* Frameworks */,
+-				58B511D91A9E6C8500147676 /* CopyFiles */,
+-			);
+-			buildRules = (
+-			);
+-			dependencies = (
+-			);
+-			name = RNCMaskedView;
+-			productName = RCTDataManager;
+-			productReference = 134814201AA4EA6300B7C361 /* libRNCMaskedView.a */;
+-			productType = "com.apple.product-type.library.static";
+-		};
+-/* End PBXNativeTarget section */
+-
+-/* Begin PBXProject section */
+-		58B511D31A9E6C8500147676 /* Project object */ = {
+-			isa = PBXProject;
+-			attributes = {
+-				LastUpgradeCheck = 0830;
+-				ORGANIZATIONNAME = Facebook;
+-				TargetAttributes = {
+-					58B511DA1A9E6C8500147676 = {
+-						CreatedOnToolsVersion = 6.1.1;
+-					};
+-				};
+-			};
+-			buildConfigurationList = 58B511D61A9E6C8500147676 /* Build configuration list for PBXProject "RNCMaskedView" */;
+-			compatibilityVersion = "Xcode 3.2";
+-			developmentRegion = English;
+-			hasScannedForEncodings = 0;
+-			knownRegions = (
+-				en,
+-			);
+-			mainGroup = 58B511D21A9E6C8500147676;
+-			productRefGroup = 58B511D21A9E6C8500147676;
+-			projectDirPath = "";
+-			projectRoot = "";
+-			targets = (
+-				58B511DA1A9E6C8500147676 /* RNCMaskedView */,
+-			);
+-		};
+-/* End PBXProject section */
+-
+-/* Begin PBXSourcesBuildPhase section */
+-		58B511D71A9E6C8500147676 /* Sources */ = {
+-			isa = PBXSourcesBuildPhase;
+-			buildActionMask = 2147483647;
+-			files = (
+-				B3E7B58A1CC2AC0600A0062D /* RNCMaskedView.m in Sources */,
+-				2150303C220DFE9200FC1971 /* RNCMaskedViewManager.m in Sources */,
+-			);
+-			runOnlyForDeploymentPostprocessing = 0;
+-		};
+-/* End PBXSourcesBuildPhase section */
+-
+-/* Begin XCBuildConfiguration section */
+-		58B511ED1A9E6C8500147676 /* Debug */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				COPY_PHASE_STRIP = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				ENABLE_TESTABILITY = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu99;
+-				GCC_DYNAMIC_NO_PIC = NO;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_OPTIMIZATION_LEVEL = 0;
+-				GCC_PREPROCESSOR_DEFINITIONS = (
+-					"DEBUG=1",
+-					"$(inherited)",
+-				);
+-				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
+-				MTL_ENABLE_DEBUG_INFO = YES;
+-				ONLY_ACTIVE_ARCH = YES;
+-				SDKROOT = iphoneos;
+-			};
+-			name = Debug;
+-		};
+-		58B511EE1A9E6C8500147676 /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				ALWAYS_SEARCH_USER_PATHS = NO;
+-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+-				CLANG_CXX_LIBRARY = "libc++";
+-				CLANG_ENABLE_MODULES = YES;
+-				CLANG_ENABLE_OBJC_ARC = YES;
+-				CLANG_WARN_BOOL_CONVERSION = YES;
+-				CLANG_WARN_CONSTANT_CONVERSION = YES;
+-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+-				CLANG_WARN_EMPTY_BODY = YES;
+-				CLANG_WARN_ENUM_CONVERSION = YES;
+-				CLANG_WARN_INFINITE_RECURSION = YES;
+-				CLANG_WARN_INT_CONVERSION = YES;
+-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+-				CLANG_WARN_UNREACHABLE_CODE = YES;
+-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+-				COPY_PHASE_STRIP = YES;
+-				ENABLE_NS_ASSERTIONS = NO;
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				GCC_C_LANGUAGE_STANDARD = gnu99;
+-				GCC_NO_COMMON_BLOCKS = YES;
+-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+-				GCC_WARN_UNDECLARED_SELECTOR = YES;
+-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+-				GCC_WARN_UNUSED_FUNCTION = YES;
+-				GCC_WARN_UNUSED_VARIABLE = YES;
+-				IPHONEOS_DEPLOYMENT_TARGET = 8.0;
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				SDKROOT = iphoneos;
+-				VALIDATE_PRODUCT = YES;
+-			};
+-			name = Release;
+-		};
+-		58B511F01A9E6C8500147676 /* Debug */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				HEADER_SEARCH_PATHS = (
+-					"$(inherited)",
+-					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
+-					"$(SRCROOT)/../../../React/**",
+-					"$(SRCROOT)/../../react-native/React/**",
+-				);
+-				LIBRARY_SEARCH_PATHS = "$(inherited)";
+-				OTHER_LDFLAGS = "-ObjC";
+-				PRODUCT_NAME = RNCMaskedView;
+-				SKIP_INSTALL = YES;
+-			};
+-			name = Debug;
+-		};
+-		58B511F11A9E6C8500147676 /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				HEADER_SEARCH_PATHS = (
+-					"$(inherited)",
+-					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
+-					"$(SRCROOT)/../../../React/**",
+-					"$(SRCROOT)/../../react-native/React/**",
+-				);
+-				LIBRARY_SEARCH_PATHS = "$(inherited)";
+-				OTHER_LDFLAGS = "-ObjC";
+-				PRODUCT_NAME = RNCMaskedView;
+-				SKIP_INSTALL = YES;
+-			};
+-			name = Release;
+-		};
+-/* End XCBuildConfiguration section */
+-
+-/* Begin XCConfigurationList section */
+-		58B511D61A9E6C8500147676 /* Build configuration list for PBXProject "RNCMaskedView" */ = {
+-			isa = XCConfigurationList;
+-			buildConfigurations = (
+-				58B511ED1A9E6C8500147676 /* Debug */,
+-				58B511EE1A9E6C8500147676 /* Release */,
+-			);
+-			defaultConfigurationIsVisible = 0;
+-			defaultConfigurationName = Release;
+-		};
+-		58B511EF1A9E6C8500147676 /* Build configuration list for PBXNativeTarget "RNCMaskedView" */ = {
+-			isa = XCConfigurationList;
+-			buildConfigurations = (
+-				58B511F01A9E6C8500147676 /* Debug */,
+-				58B511F11A9E6C8500147676 /* Release */,
+-			);
+-			defaultConfigurationIsVisible = 0;
+-			defaultConfigurationName = Release;
+-		};
+-/* End XCConfigurationList section */
+-	};
+-	rootObject = 58B511D31A9E6C8500147676 /* Project object */;
+-}
+diff --git a/node_modules/@react-native-masked-view/masked-view/react-native-spm-prefix.h b/node_modules/@react-native-masked-view/masked-view/react-native-spm-prefix.h
+new file mode 100644
+index 0000000..af5cea0
+--- /dev/null
++++ b/node_modules/@react-native-masked-view/masked-view/react-native-spm-prefix.h
+@@ -0,0 +1,10 @@
++// AUTO-SCAFFOLDED by react-native spm scaffold — mirrors CocoaPods' default
++// prefix header so ObjC sources that rely on an implicit Foundation/UIKit
++// import compile under SPM (which has no prefix-header mechanism). Safe to
++// delete + regenerate via `npx react-native spm scaffold`.
++#ifdef __OBJC__
++#import <Foundation/Foundation.h>
++#if __has_include(<UIKit/UIKit.h>)
++#import <UIKit/UIKit.h>
++#endif
++#endif

@@ -85,6 +85,8 @@
 		<string>BebasNeue-Regular.ttf</string>
 		<string>Ionicons.ttf</string>
 		<string>MaterialIcons.ttf</string>
+		<string>RNVectorIconsIonicons_RNVectorIconsIonicons.bundle/fonts/Ionicons.ttf</string>
+		<string>RNVectorIconsMaterialIcons_RNVectorIconsMaterialIcons.bundle/fonts/MaterialIcons.ttf</string>
 	</array>
 </dict>
 </plist>
