@@ -2,17 +2,34 @@ import {MMKV} from 'react-native-mmkv';
 import {logDebug, logError} from '../analytics';
 import {StateStorage} from 'zustand/middleware';
 
+// Must match the `name` of each persisted zustand store.
+const ZUSTAND_KEYS = ['app-store', 'movie-store'];
+const USER_KEYS = ['accountId', 'accessToken'];
+const MAX_PAGE_SIZE = 16 * 1024;
+
+// Copies before the caller clears the source, so an interrupted move is retried.
+function copyMissingKeys(from: MMKV, to: MMKV, keys: string[]): void {
+  keys.forEach(key => {
+    const value = from.getString(key);
+    if (value !== undefined && !to.contains(key)) {
+      to.set(key, value);
+    }
+  });
+}
+
 class Storage {
   private static instance: Storage;
   private static encryptionKey: string;
   private appStorageInstance: MMKV | null;
   private userStorageInstance: MMKV | null;
+  private userId: string | null;
   private zustandStorageInstance: MMKV | null;
 
   private constructor(encryptionKey: string) {
     Storage.encryptionKey = encryptionKey;
     this.appStorageInstance = null;
     this.userStorageInstance = null;
+    this.userId = null;
     this.zustandStorageInstance = null;
     this.initializeStorage();
   }
@@ -39,6 +56,10 @@ class Storage {
         id: 'zustand-storage',
         encryptionKey: Storage.encryptionKey,
       });
+      this.migrateZustandKeys(
+        this.appStorageInstance,
+        this.zustandStorageInstance,
+      );
       logDebug(`Zustand Storage | INIT - ${this.zustandStorageInstance}`);
     }
     if (!this.userStorageInstance) {
@@ -52,11 +73,36 @@ class Storage {
   }
 
   public setUserStorageInstance(id: string): void {
-    if (!this.userStorageInstance) {
-      this.userStorageInstance = new MMKV({
-        id: `user${id}storage`,
-      });
-      this.saveToAppStorage('id', id); // Storing to App Storage for init
+    if (this.userId === id) {
+      return;
+    }
+    const userStorage = new MMKV({
+      id: `user${id}storage-encrypted`,
+      encryptionKey: Storage.encryptionKey,
+    });
+    this.migrateUserKeys(id, userStorage);
+    this.userStorageInstance = userStorage;
+    this.userId = id;
+    this.saveToAppStorage('id', id); // Storing to App Storage for init
+  }
+
+  // Older versions saved zustand state in App Storage.
+  private migrateZustandKeys(appStorage: MMKV, zustandStorage: MMKV): void {
+    copyMissingKeys(appStorage, zustandStorage, ZUSTAND_KEYS);
+    ZUSTAND_KEYS.filter(key => appStorage.contains(key)).forEach(key =>
+      appStorage.delete(key),
+    );
+  }
+
+  // Older versions saved user data in an unencrypted store.
+  private migrateUserKeys(id: string, userStorage: MMKV): void {
+    const legacyStorage = new MMKV({id: `user${id}storage`});
+    if (legacyStorage.getAllKeys().length > 0) {
+      copyMissingKeys(legacyStorage, userStorage, USER_KEYS);
+      // clearAll() shrinks the file to one page but leaves the token readable.
+      legacyStorage.clearAll();
+      legacyStorage.set('erased', '0'.repeat(MAX_PAGE_SIZE));
+      legacyStorage.clearAll();
     }
   }
 
@@ -65,7 +111,7 @@ class Storage {
     value: string | number | boolean,
   ): void {
     this.userStorageInstance?.set(key, value);
-    logDebug(`User Storage | SET - key: ${key} | value: ${value}`);
+    logDebug(`User Storage | SET - key: ${key}`);
   }
 
   public saveToAppStorage(key: string, value: string | number | boolean): void {
@@ -94,7 +140,7 @@ class Storage {
       logError('Zustand storage not initialized');
       return null;
     }
-    return this.appStorageInstance;
+    return this.zustandStorageInstance;
   }
 
   public clearAppStorage(): void {
@@ -125,6 +171,8 @@ class Storage {
     }
     if (this.userStorageInstance) {
       this.userStorageInstance.clearAll();
+      this.userStorageInstance = null;
+      this.userId = null;
       logDebug('User storage | CLEAR_ALL');
     }
     if (this.zustandStorageInstance) {

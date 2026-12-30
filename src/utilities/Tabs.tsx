@@ -6,8 +6,6 @@ export interface TabInfo {
   focused: boolean;
   color: string;
   size: number;
-  label: string;
-  iconName: string;
 }
 
 export const TABS = {

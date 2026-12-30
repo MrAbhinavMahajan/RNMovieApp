@@ -13,7 +13,7 @@ import {
 import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
-  useScrollViewOffset,
+  useScrollOffset,
   withTiming,
   withRepeat,
   withSequence,
@@ -75,7 +75,7 @@ const SearchedResults = (props: SearchedResultsProps) => {
     error,
   } = query;
   const scrollRef = useAnimatedRef<any>();
-  const scrollHandler = useScrollViewOffset(scrollRef);
+  const scrollHandler = useScrollOffset(scrollRef);
   const movies = useMemo(() => {
     if (isError) {
       return [];

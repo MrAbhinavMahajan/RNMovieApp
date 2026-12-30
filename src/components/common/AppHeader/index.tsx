@@ -80,11 +80,10 @@ const AppHeader = (props: AppHeaderProps) => {
         onLayout('HEADER_VIEW', e);
       }}
       style={[
-        styles.headerView(
-          transparentBackgroundEnabled,
-          safePaddingEnabled,
-          floatingEnabled,
-        ),
+        styles.headerView,
+        transparentBackgroundEnabled && styles.headerViewTransparent,
+        safePaddingEnabled && styles.headerViewSafePadding,
+        floatingEnabled && styles.headerViewFloating,
         {paddingTop: insets.top},
         containerStyles,
       ]}>
@@ -102,7 +101,11 @@ const AppHeader = (props: AppHeaderProps) => {
         )}
       </View>
 
-      <View style={styles.headerCenteredInfoView(multipleCTAModeEnabled)}>
+      <View
+        style={[
+          styles.headerInfoView,
+          multipleCTAModeEnabled && styles.headerInfoViewLeft,
+        ]}>
         {/* Center Component */}
         {!_.isEmpty(title) && (
           <RNText style={[styles.headerTitle, titleStyles]}>{title}</RNText>

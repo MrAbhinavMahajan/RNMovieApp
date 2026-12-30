@@ -6,6 +6,7 @@ import {
   WatchlistRequestBody,
 } from '@constants/AppInterfaces';
 import Storage from '@utilities/Storage';
+import {getAccessToken} from '@service/AccessToken';
 import {getSessionStoreState} from '@store/useSessionStore';
 import {MMKV} from 'react-native-mmkv';
 import {logDebug, logError} from '../analytics';
@@ -61,13 +62,12 @@ function createRequestOptions(
 function getUserStorageData() {
   const userStorage: MMKV | null = Storage.getUserStorageInstance();
   const accountId: string | undefined = userStorage?.getString('accountId');
-  const accessToken: string | undefined = userStorage?.getString('accessToken');
-  return {accountId, accessToken};
+  return {accountId};
 }
 
 async function fetchJson(url: string, options: RequestOptions): Promise<any> {
   try {
-    logDebug(`[API_REQUEST] ${JSON.stringify({url, options})}`);
+    logDebug(`[API_REQUEST] ${options.method} ${url}`);
     const response = await fetch(url, options);
     if (!response.ok) {
       let errorMessage = `HTTP error ${response.status} - ${response.statusText}`;
@@ -79,7 +79,7 @@ async function fetchJson(url: string, options: RequestOptions): Promise<any> {
     }
 
     const responseJson = await response.json();
-    logDebug(`[API_RESPONSE] ${JSON.stringify({url, responseJson})}`);
+    logDebug(`[API_RESPONSE] ${response.status} ${url}`);
     return responseJson;
   } catch (error: any) {
     if (error?.title === 'AbortError') {
@@ -113,7 +113,7 @@ async function fetchJsonWithAuth(
   body?: any,
   signal?: AbortSignal,
 ): Promise<any> {
-  const {accessToken} = getUserStorageData();
+  const accessToken = await getAccessToken();
   if (!accessToken) {
     // ! Unauthorized access
     expireSession();
@@ -149,10 +149,8 @@ export const createAccessTokenV4 = async (
   return fetchJsonWithoutAuth(url, method, body, signal);
 };
 
-export const expireAccessTokenV4 = async (
-  body: SignOutRequestBody,
-): Promise<any> => {
-  const accessToken: string | undefined = body.access_token;
+export const expireAccessTokenV4 = async (): Promise<any> => {
+  const accessToken = await getAccessToken();
   if (!accessToken) {
     // ! Unauthorized access
     expireSession();
@@ -160,7 +158,8 @@ export const expireAccessTokenV4 = async (
   }
   const url = `${APP_BASE_URL}/4/auth/access_token`;
   const method = RequestMethod.DELETE;
-  return fetchJsonWithoutAuth(url, method, null);
+  const body: SignOutRequestBody = {access_token: accessToken};
+  return fetchJsonWithoutAuth(url, method, body);
 };
 
 export const fetchMovieFavoritesV4 = async (
@@ -438,7 +437,7 @@ export const fetchMovieVideos = async (
   signal: AbortSignal,
   movieId: number,
 ): Promise<any> => {
-  const url = `${APP_BASE_URL}/3/movie/${movieId}/videos?language=en-US}`;
+  const url = `${APP_BASE_URL}/3/movie/${movieId}/videos?language=en-US`;
   const method = RequestMethod.GET;
   return fetchJsonWithAuth(url, method, null, signal);
 };

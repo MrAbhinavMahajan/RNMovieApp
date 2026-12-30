@@ -5,7 +5,7 @@ import {ActivityIndicator, FlatList, RefreshControl, View} from 'react-native';
 import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
-  useScrollViewOffset,
+  useScrollOffset,
   withRepeat,
   withSequence,
   withTiming,
@@ -100,7 +100,7 @@ const ProfileViewAllScreen = (props: ProfileViewAllScreenProps) => {
     fetchNextPage,
   } = query;
   const listRef = useAnimatedRef<any>();
-  const scrollHandler = useScrollViewOffset(listRef); // * Gives Current offset of ScrollView
+  const scrollHandler = useScrollOffset(listRef); // * Gives Current offset of ScrollView
   const movies = useMemo(() => {
     if (isError) {
       return [];

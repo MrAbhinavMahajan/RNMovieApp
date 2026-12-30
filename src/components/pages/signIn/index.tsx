@@ -6,7 +6,7 @@ import useSessionStore from '@store/useSessionStore';
 import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
-  useScrollViewOffset,
+  useScrollOffset,
   withRepeat,
   withSequence,
   withTiming,
@@ -37,7 +37,7 @@ import {vpx} from '~/src/libraries/responsive-pixels';
 const SignInScreen = () => {
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const login = useSessionStore(state => state.login);
-  const scrollHandler = useScrollViewOffset(scrollRef); // * Gives Current offset of ScrollView
+  const scrollHandler = useScrollOffset(scrollRef); // * Gives Current offset of ScrollView
   const insets = useSafeAreaInsets();
   const [requestTokenQueryFilter, setRequestTokenQueryFilter] = useState<
     null | number
@@ -89,9 +89,11 @@ const SignInScreen = () => {
     }
     if (!!accessTokenQueryFilter && data?.access_token) {
       const {access_token, account_id: id} = data;
-      login(id, access_token);
+      login(id, access_token).catch(loginError =>
+        Alert.alert(loginError.name, loginError.message),
+      );
     }
-  }, [accessTokenQuery]);
+  }, [accessTokenQuery.data, accessTokenQuery.error]);
 
   const generateRequestToken = () => {
     setAccessTokenQueryFilter(null);

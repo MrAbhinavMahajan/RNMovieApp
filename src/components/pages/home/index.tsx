@@ -10,7 +10,7 @@ import {useFocusEffect} from '@react-navigation/native';
 import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
-  useScrollViewOffset,
+  useScrollOffset,
   withRepeat,
   withSequence,
   withTiming,
@@ -37,7 +37,7 @@ import TrendingMoviesWidget from '@components/widgets/TrendingMovies';
 
 const HomeScreen = () => {
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
-  const scrollHandler = useScrollViewOffset(scrollRef); // * Gives Current offset of ScrollView
+  const scrollHandler = useScrollOffset(scrollRef); // * Gives Current offset of ScrollView
   const analyticsEvent: PageEvent = {
     pageID: APP_PAGES_MAP.HOME_SCREEN,
   };

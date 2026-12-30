@@ -1,10 +1,15 @@
-import React from 'react';
+import React, {ComponentProps} from 'react';
 import {View} from 'react-native';
 import {TabInfo} from '@utilities/Tabs';
 import {IconSize, MaterialIcon} from '../RNIcon';
 import {styles} from './styles';
 
-const BottomTabIcon = (props: TabInfo) => {
+interface BottomTabIconProps extends TabInfo {
+  label: string;
+  iconName: ComponentProps<typeof MaterialIcon>['name'];
+}
+
+const BottomTabIcon = (props: BottomTabIconProps) => {
   const {focused, color, iconName} = props;
 
   return (

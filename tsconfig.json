@@ -1,9 +1,8 @@
 {
   "extends": "@react-native/typescript-config",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "~/*": ["*"],
+      "~/*": ["./*"],
       "@apis/*": ["./src/apis/*"],
       "@store/*": ["./src/store/*"],
       "@service/*": ["./src/service/*"],

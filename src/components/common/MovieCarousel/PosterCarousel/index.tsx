@@ -16,7 +16,7 @@ const PosterCarousel = ({data, itemAction}: MovieCarouselParams) => {
         ref={listRef}
         data={data}
         renderItem={({item}: {item: MovieItem}) => (
-          <CarouselItem item={item} action={itemAction} />
+          <CarouselItem item={item} action={() => itemAction(item)} />
         )}
         keyExtractor={keyExtractor}
         horizontal

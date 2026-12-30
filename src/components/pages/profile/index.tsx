@@ -15,7 +15,7 @@ import useSessionStore from '@store/useSessionStore';
 import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
-  useScrollViewOffset,
+  useScrollOffset,
   withRepeat,
   withSequence,
   withTiming,
@@ -23,7 +23,7 @@ import Animated, {
 import {AppArrowUpIcon, AppLogoutIcon} from '@components/common/RNIcon';
 import {expireAccessTokenV4, fetchAccountDetails} from '@apis/Main';
 import {kGENERAL, kSIGN_OUT} from '@constants/Messages';
-import {PageEvent, SignOutRequestBody} from '@constants/AppInterfaces';
+import {PageEvent} from '@constants/AppInterfaces';
 import {APP_QUERY_MAP} from '@constants/Api';
 import {PAGE_REFRESH} from '@constants/Page';
 import {STD_VERTICAL_SPACING} from '@constants/Styles';
@@ -37,7 +37,6 @@ import {
 import {APP_PAGES_MAP} from '~/src/constants/Navigation';
 import {styles} from './styles';
 import {getImageURL} from '@utilities/App';
-import Storage from '@utilities/Storage';
 import AppCTA from '@components/common/AppCTA';
 import RNImage from '@components/common/RNImage';
 import RNText from '@components/common/RNText';
@@ -53,7 +52,7 @@ const ProfileScreen = () => {
   const setAccountDetails = useSessionStore(state => state.setAccountDetails);
   const logout = useSessionStore(state => state.logout);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
-  const scrollHandler = useScrollViewOffset(scrollRef); // * Gives Current offset of ScrollView
+  const scrollHandler = useScrollOffset(scrollRef); // * Gives Current offset of ScrollView
   const analyticsEvent: PageEvent = {
     pageID: APP_PAGES_MAP.PROFILE_SCREEN,
     extraData: {
@@ -124,19 +123,7 @@ const ProfileScreen = () => {
         },
         {
           text: 'Confirm',
-          onPress: () => {
-            const userStorage = Storage.getUserStorageInstance();
-            const accessToken: string | undefined =
-              userStorage?.getString('accessToken');
-            if (accessToken) {
-              const body: SignOutRequestBody = {
-                access_token: accessToken,
-              };
-              logoutMutation.mutate(body);
-            } else {
-              throw new Error('Access Token Not Found');
-            }
-          },
+          onPress: () => logoutMutation.mutate(),
         },
       ],
     );

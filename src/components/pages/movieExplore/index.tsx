@@ -15,7 +15,7 @@ import {
 } from '~/src/analytics';
 import {APP_QUERY_MAP} from '@constants/Api';
 import {fetchDiscoverMovies} from '@apis/Main';
-import {DiscoverQueryParams, MovieItem} from '@constants/AppInterfaces';
+import {MovieItem} from '@constants/AppInterfaces';
 import {STD_ACTIVITY_COLOR} from '@constants/Styles';
 import {COLORS} from '@constants/Colors';
 import {styles} from './styles';
@@ -28,7 +28,6 @@ const MovieExploreScreen = () => {
   const queryClient = useQueryClient();
   const tabBarHeight = useBottomTabBarHeight();
   const [activeMovieIndex, setActiveMovieIndex] = useState(0);
-  const [filters, setFilters] = useState<DiscoverQueryParams>({});
   const {
     data,
     refetch,
@@ -43,10 +42,7 @@ const MovieExploreScreen = () => {
   } = useInfiniteQuery({
     queryKey: [APP_QUERY_MAP.EXPLORE_MOVIES],
     queryFn: ({pageParam, signal}) =>
-      fetchDiscoverMovies(signal, {
-        ...filters,
-        page: pageParam,
-      }),
+      fetchDiscoverMovies(signal, {page: pageParam}),
     initialPageParam: 1,
     getNextPageParam: (lastPage, allPages, lastPageParam) => {
       if (lastPage.page > lastPage.total_pages) {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {ComponentProps} from 'react';
 import IIcon from '@react-native-vector-icons/ionicons';
 import MIcon from '@react-native-vector-icons/material-icons';
 import {vpx} from '@libraries/responsive-pixels';
@@ -8,9 +8,9 @@ type IconSizeProps = {
   iconSizes: keyof typeof IconSizes;
 };
 
-export interface IconProps {
+export interface IconProps<Name extends string> {
   size: IconSizeProps['iconSizes'];
-  name: string;
+  name: Name;
   color: string;
 }
 
@@ -44,11 +44,19 @@ export enum IconSize {
   extraLargeBold = 'extraLargeBold',
 }
 
-export const IoniIcon = ({size, name, color}: IconProps) => (
+export const IoniIcon = ({
+  size,
+  name,
+  color,
+}: IconProps<ComponentProps<typeof IIcon>['name']>) => (
   <IIcon name={name} size={IconSizes[size]} color={color} />
 );
 
-export const MaterialIcon = ({size, name, color}: IconProps) => (
+export const MaterialIcon = ({
+  size,
+  name,
+  color,
+}: IconProps<ComponentProps<typeof MIcon>['name']>) => (
   <MIcon name={name} size={IconSizes[size]} color={color} />
 );
 

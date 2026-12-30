@@ -4,7 +4,7 @@
 
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
-import App from '../src/app/App';
+import App from '../src/components/app/Main';
 
 test('renders correctly', async () => {
   await ReactTestRenderer.act(() => {

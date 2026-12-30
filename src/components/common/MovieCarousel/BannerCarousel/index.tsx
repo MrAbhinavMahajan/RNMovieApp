@@ -17,8 +17,8 @@ const BannerCarousel = ({
   autoPlayTimer = 3000,
 }: MovieCarouselParams) => {
   const [activeMovieIndex, setActiveMovieIndex] = useState(0);
-  const listRef = useRef<any>();
-  const autoPlayInterval = useRef<any>();
+  const listRef = useRef<any>(null);
+  const autoPlayInterval = useRef<any>(null);
   const keyExtractor = (item: MovieItem, index: number) =>
     `${item?.id}${index}`;
 

@@ -3,8 +3,9 @@ import {AccountDetails} from '@constants/AppInterfaces';
 import {createJSONStorage, devtools, persist} from 'zustand/middleware';
 import {APP_STACKS_MAP, APP_TABS_MAP} from '@constants/Navigation';
 import {QUERY_CLIENT} from '@constants/Main';
-import {logDebug} from '../analytics';
+import {logDebug, logError} from '../analytics';
 import * as NavigationService from '@service/Navigation';
+import {clearAccessToken, saveAccessToken} from '@service/AccessToken';
 import storageInstance, {getZustandStateStorage} from '@utilities/Storage';
 import useMovieStore from './useMovieStore';
 
@@ -15,7 +16,7 @@ interface AppStateProps {
 }
 
 interface AppStoreProps extends AppStateProps {
-  login: (accountId: string, accessToken: string) => void;
+  login: (accountId: string, accessToken: string) => Promise<void>;
   logout: () => void;
   setAccountDetails: (accountDetails: AccountDetails) => void;
   reset: () => void;
@@ -31,14 +32,14 @@ const useSessionStore = create<AppStoreProps>()(
         accountDetails: null,
 
         // Setters
-        login: (accountId: string, accessToken: string) => {
+        login: async (accountId: string, accessToken: string) => {
+          storageInstance.setUserStorageInstance(String(accountId));
+          storageInstance.saveToUserStorage('accountId', String(accountId));
+          await saveAccessToken(String(accountId), accessToken);
           set({
             isSignedIn: true,
             accountId,
           });
-          storageInstance.setUserStorageInstance(String(accountId));
-          storageInstance.saveToUserStorage('accountId', String(accountId));
-          storageInstance.saveToUserStorage('accessToken', accessToken);
           NavigationService.navigateReplace(APP_TABS_MAP.MAIN_TAB);
         },
 
@@ -52,6 +53,9 @@ const useSessionStore = create<AppStoreProps>()(
           useMovieStore.getState().reset();
           // Cache/ Storage Clear
           storageInstance.clearAll(); // Clears All Storage data
+          clearAccessToken().catch(error =>
+            logError(`Access token not cleared: ${error}`),
+          );
           QUERY_CLIENT.clear(); // Clears Query Cache
           NavigationService.navigateReplace(APP_STACKS_MAP.AUTH_STACK);
           logDebug('Session terminated');
@@ -74,6 +78,9 @@ const useSessionStore = create<AppStoreProps>()(
           useMovieStore.getState().reset();
           // Cache/ Storage Clear
           storageInstance.clearAll(); // Clears All Storage data
+          clearAccessToken().catch(error =>
+            logError(`Access token not cleared: ${error}`),
+          );
           QUERY_CLIENT.clear(); // Clears Query Cache
           NavigationService.navigateReplace(APP_STACKS_MAP.AUTH_STACK);
         },

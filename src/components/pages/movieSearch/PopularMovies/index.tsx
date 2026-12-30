@@ -7,7 +7,7 @@ import Animated, {
   FadeInRight,
   useAnimatedRef,
   useAnimatedStyle,
-  useScrollViewOffset,
+  useScrollOffset,
   withRepeat,
   withSequence,
   withTiming,
@@ -52,7 +52,7 @@ const PopularMovies = () => {
     error,
   } = query;
   const listRef = useAnimatedRef<any>();
-  const scrollHandler = useScrollViewOffset(listRef); // * Gives Current offset of ScrollView
+  const scrollHandler = useScrollOffset(listRef); // * Gives Current offset of ScrollView
   const movies = useMemo(() => {
     if (isError) {
       return [];

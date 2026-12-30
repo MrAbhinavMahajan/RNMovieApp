@@ -5,7 +5,7 @@ import {ActivityIndicator, FlatList, RefreshControl, View} from 'react-native';
 import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
-  useScrollViewOffset,
+  useScrollOffset,
   withTiming,
   FadeInRight,
   FadeOut,
@@ -111,7 +111,7 @@ const MovieViewAllScreen = (props: MovieViewAllScreenProps) => {
     fetchNextPage,
   } = query;
   const listRef = useAnimatedRef<any>();
-  const scrollHandler = useScrollViewOffset(listRef); // * Gives Current offset of ScrollView
+  const scrollHandler = useScrollOffset(listRef); // * Gives Current offset of ScrollView
   const movies = useMemo(() => {
     if (isError) {
       return [];

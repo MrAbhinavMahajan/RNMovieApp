@@ -125,7 +125,7 @@ export interface QueryParams {
 }
 
 export interface DiscoverQueryParams extends QueryParams {
-  with_genres: string;
+  with_genres?: string;
   region?: string;
 }
 
