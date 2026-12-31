@@ -1,0 +1,41 @@
+# The main path of a signed-in user: browse, search, open a movie, change the
+# theme, sign out. This flow is not part of CI and was written without a device
+# run. Start it on a simulator or an emulator that has a signed-in build:
+#   maestro test .maestro/browse.yaml
+# For iOS, give the bundle id:
+#   maestro test -e APP_ID=org.reactjs.native.example.RNMovieAppV2 .maestro/browse.yaml
+appId: ${APP_ID:-com.rnmovieappv2}
+---
+- launchApp
+- assertVisible: 'Latest Movies'
+- tapOn: 'View all: Latest Movies'
+- assertVisible: 'Latest Movies'
+- tapOn: 'Back'
+- tapOn: 'Search'
+- inputText: 'dune'
+- tapOn: 'Dune.*'
+- assertVisible: 'Reviews'
+- tapOn: 'Favorite'
+# The booking steps, with the mock booking client.
+- tapOn: 'Book tickets'
+- tapOn: 'Bengaluru'
+- tapOn: 'Central Cinemas, 10:30.*'
+- tapOn: 'Select the best seats for me'
+- tapOn: 'Hold the seats'
+- tapOn: 'Continue'
+- tapOn: 'Continue'
+- tapOn: 'Pay .*'
+- assertVisible: 'Entry code'
+- tapOn: 'Done'
+- tapOn: 'Back'
+- tapOn: 'Explore'
+- assertVisible: 'View details'
+- tapOn: 'Profile'
+- assertVisible: 'Favorite Movies'
+- tapOn: 'High contrast'
+- tapOn: 'Match the device'
+- scrollUntilVisible:
+    element: 'Sign out'
+- tapOn: 'Sign out'
+- tapOn: 'Confirm'
+- assertVisible: 'Start sign-in'

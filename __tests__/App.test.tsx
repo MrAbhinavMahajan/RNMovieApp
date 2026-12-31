@@ -1,13 +1,16 @@
-/**
- * @format
- */
-
 import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
-import App from '../src/components/app/Main';
+import ReactTestRenderer, {act} from 'react-test-renderer';
+import App from '../src/app/App';
+import {queryClient} from '../src/app/queryClient';
 
 test('renders correctly', async () => {
-  await ReactTestRenderer.act(() => {
-    ReactTestRenderer.create(<App />);
+  let renderer!: ReactTestRenderer.ReactTestRenderer;
+  await act(() => {
+    renderer = ReactTestRenderer.create(<App />);
   });
+
+  expect(renderer.toJSON()).not.toBeNull();
+
+  await act(() => renderer.unmount());
+  queryClient.clear();
 });

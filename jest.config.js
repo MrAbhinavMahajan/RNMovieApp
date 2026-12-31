@@ -1,10 +1,9 @@
 module.exports = {
   preset: '@react-native/jest-preset',
+  globalSetup: './jest.global-setup.js',
   setupFiles: ['./jest.setup.js'],
-  moduleNameMapper: {
-    // Reanimated's native initializer needs the native runtime.
-    '^\\./initializers$': 'react-native-reanimated/src/initializers.ts',
-  },
+  // The first screen test of a run with no cache needs more than 5 seconds.
+  testTimeout: 20000,
   transform: {
     '^.+\\.jsx$': 'babel-jest',
     '^.+\\.ttf$': require.resolve(
@@ -12,6 +11,6 @@ module.exports = {
     ),
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(immer|(jest-)?react-native|@react-native(-community|-masked-view|-vector-icons)?|@react-navigation)(/|-))',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community|-vector-icons)?|@react-navigation)(/|-))',
   ],
 };

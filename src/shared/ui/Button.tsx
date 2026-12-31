@@ -1,0 +1,57 @@
+import React from 'react';
+import {ActivityIndicator, StyleSheet} from 'react-native';
+import {radius, spacing} from '@shared/theme/themes';
+import {useTheme} from '@shared/theme/useTheme';
+import {Pressable} from './Pressable';
+import {Text} from './Text';
+
+export type ButtonProps = {
+  label: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary';
+  busy?: boolean;
+};
+
+export const Button = ({
+  label,
+  onPress,
+  variant = 'primary',
+  busy = false,
+}: ButtonProps) => {
+  const {colors} = useTheme();
+  const isPrimary = variant === 'primary';
+  const textColor = isPrimary ? 'onAction' : 'primary';
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityState={{busy, disabled: busy}}
+      disabled={busy}
+      onPress={onPress}
+      style={[
+        styles.button,
+        {
+          backgroundColor: isPrimary ? colors.action.primary : undefined,
+          borderColor: isPrimary ? colors.action.primary : colors.text.primary,
+        },
+      ]}>
+      {busy ? (
+        <ActivityIndicator color={colors.text[textColor]} />
+      ) : (
+        <Text variant="title" color={textColor}>
+          {label}
+        </Text>
+      )}
+    </Pressable>
+  );
+};
+
+const styles = StyleSheet.create({
+  button: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+});

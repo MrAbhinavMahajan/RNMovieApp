@@ -2,16 +2,10 @@
   "extends": "@react-native/typescript-config",
   "compilerOptions": {
     "paths": {
-      "~/*": ["./*"],
-      "@apis/*": ["./src/apis/*"],
-      "@store/*": ["./src/store/*"],
-      "@service/*": ["./src/service/*"],
-      "@assets/*": ["./src/assets/*"],
-      "@constants/*": ["./src/constants/*"],
-      "@libraries/*": ["./src/libraries/*"],
-      "@components/*": ["./src/components/*"],
-      "@hooks/*": ["./src/hooks/*"],
-      "@utilities/*": ["./src/utilities/*"]
+      "@app/*": ["./src/app/*"],
+      "@entities/*": ["./src/entities/*"],
+      "@features/*": ["./src/features/*"],
+      "@shared/*": ["./src/shared/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],

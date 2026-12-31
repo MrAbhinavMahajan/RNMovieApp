@@ -1,16 +1,14 @@
 /* eslint-env jest */
+// Telemetry writes to the console in development. Tests that check the
+// output replace this mock with their own spy.
+global.console.log = jest.fn();
+
 jest.mock('@react-native-community/netinfo', () =>
   require('@react-native-community/netinfo/jest/netinfo-mock'),
-);
-jest.mock('react-native-device-info', () =>
-  require('react-native-device-info/jest/react-native-device-info-mock'),
 );
 jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,
-);
-jest.mock('react-native-worklets', () =>
-  require('react-native-worklets/src/mock'),
 );
 jest.mock('react-native-keychain', () => ({
   ACCESSIBLE: {},
@@ -21,4 +19,3 @@ jest.mock('react-native-keychain', () => ({
 }));
 jest.mock('react-native-webview', () => 'WebView');
 jest.mock('react-native-share', () => ({open: jest.fn()}));
-jest.mock('lottie-react-native', () => 'LottieView');

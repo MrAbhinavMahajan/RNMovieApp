@@ -1,0 +1,22 @@
+import {UseInfiniteQueryResult} from '@tanstack/react-query';
+
+// A query that has data keeps the data on screen when a later request fails.
+export const isLoadError = (query: {isError: boolean; data: unknown}) =>
+  query.isError && query.data === undefined;
+
+// Maps an infinite query to the props that a paged list needs.
+export const toFeed = <T>(query: UseInfiniteQueryResult<T[]>) => ({
+  items: query.data,
+  isError: isLoadError(query),
+  isRefreshing: query.isRefetching && !query.isFetchingNextPage,
+  isFetchingNextPage: query.isFetchingNextPage,
+  nextPageFailed: query.isFetchNextPageError,
+  onEndReached: () => {
+    if (query.hasNextPage && !query.isFetching) {
+      query.fetchNextPage();
+    }
+  },
+  onRefresh: () => {
+    query.refetch();
+  },
+});

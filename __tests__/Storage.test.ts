@@ -37,7 +37,7 @@ const seed = (id: string, values: Record<string, string>) =>
 
 const launch = () => {
   jest.resetModules();
-  return require('../src/utilities/Storage') as typeof import('../src/utilities/Storage');
+  return require('../src/shared/lib/storage') as typeof import('../src/shared/lib/storage');
 };
 
 const read = (id: string) =>
@@ -94,4 +94,10 @@ test('the access token is not logged', () => {
   expect(JSON.stringify(jest.mocked(console.log).mock.calls)).not.toContain(
     'token-A',
   );
+});
+
+test('a store with nothing saved reads as null and not as broken JSON', () => {
+  const {getZustandStateStorage} = launch();
+
+  expect(getZustandStateStorage().getItem('theme-store')).toBeNull();
 });
