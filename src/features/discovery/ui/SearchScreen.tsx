@@ -1,5 +1,5 @@
 import React, {memo, useRef} from 'react';
-import {FlatList, StyleSheet, View} from 'react-native';
+import {FlatList, Platform, StyleSheet, View} from 'react-native';
 import {
   Movie,
   MovieMeta,
@@ -27,6 +27,8 @@ type SearchScreenProps = {
 };
 
 const SKELETON_COUNT = 4;
+// iOS shows the search field of this tab above the tab bar.
+const SEARCH_BAR_HEIGHT = Platform.OS === 'ios' ? 64 : 0;
 
 type MovieRowProps = Pick<
   Movie,
@@ -58,14 +60,20 @@ export const SearchScreen = ({
     {backgroundColor: colors.surface.canvas, paddingTop: topInset},
   ];
   const listRef = useRef<FlatList<Movie>>(null);
-  const top = useScrollTop(animated =>
-    listRef.current?.scrollToOffset({offset: 0, animated}),
+  const top = useScrollTop(
+    animated => listRef.current?.scrollToOffset({offset: 0, animated}),
+    SEARCH_BAR_HEIGHT,
   );
 
   if (source.kind !== 'search') {
     return (
       <View style={screenStyle}>
-        <PosterGrid movies={items} onPressMovie={onOpenMovie} {...feed} />
+        <PosterGrid
+          movies={items}
+          onPressMovie={onOpenMovie}
+          bottomInset={SEARCH_BAR_HEIGHT}
+          {...feed}
+        />
       </View>
     );
   }

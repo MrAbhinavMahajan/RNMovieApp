@@ -1,11 +1,12 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {t} from '@shared/lib/i18n';
-import {radius, spacing, stroke} from '@shared/theme/themes';
+import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Icon, IconName} from '@shared/ui/Icon';
+import {PillButton} from '@shared/ui/PillButton';
 import {ScalePressable} from '@shared/ui/Pressable';
-import {ErrorText, Text} from '@shared/ui/Text';
+import {ErrorText} from '@shared/ui/Text';
 import {
   useLibraryMembership,
   useRating,
@@ -22,7 +23,6 @@ type ToggleProps = {
 };
 
 const Toggle = ({kind, label, icons, accountId, movieId}: ToggleProps) => {
-  const {colors} = useTheme();
   const {data: isOn = false, isPending} = useLibraryMembership(
     kind,
     accountId,
@@ -30,16 +30,14 @@ const Toggle = ({kind, label, icons, accountId, movieId}: ToggleProps) => {
   );
   const {mutate} = useSetMembership(kind, accountId);
   return (
-    <ScalePressable
+    <PillButton
+      icon={icons[isOn ? 1 : 0]}
+      label={label}
       accessibilityRole="switch"
-      accessibilityLabel={label}
       accessibilityState={{checked: isOn, busy: isPending}}
       disabled={isPending}
       onPress={() => mutate({movieId, value: !isOn})}
-      style={[styles.toggle, {borderColor: colors.border.subtle}]}>
-      <Icon name={icons[isOn ? 1 : 0]} color={colors.action.primary} />
-      <Text variant="caption">{label}</Text>
-    </ScalePressable>
+    />
   );
 };
 
@@ -102,14 +100,6 @@ export const LibraryActions = (props: LibraryActionsProps) => (
 );
 
 const styles = StyleSheet.create({
-  toggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderWidth: stroke.thin,
-    borderRadius: radius.md,
-  },
   // The full width of the row, so the stars are on their own line.
   rating: {flexBasis: '100%', gap: spacing.xs},
   stars: {flexDirection: 'row'},

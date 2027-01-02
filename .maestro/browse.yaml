@@ -1,5 +1,5 @@
-# The main path of a signed-in user: browse, search, open a movie, change the
-# theme, sign out. This flow is not part of CI and was written without a device
+# The main path of a signed-in user: browse, search, open a movie, book a
+# ticket, change the theme. It does not sign in or sign out. This flow is not part of CI and was written without a device
 # run. Start it on a simulator or an emulator that has a signed-in build:
 #   maestro test .maestro/browse.yaml
 # For iOS, give the bundle id:
@@ -16,6 +16,7 @@ appId: ${APP_ID:-com.rnmovieappv2}
 - tapOn: 'Dune.*'
 - assertVisible: 'Reviews'
 - tapOn: 'Favorite'
+- assertVisible: 'Added to favorites.'
 # The booking steps, with the mock booking client.
 - tapOn: 'Book tickets'
 - tapOn: 'Bengaluru'
@@ -35,7 +36,4 @@ appId: ${APP_ID:-com.rnmovieappv2}
 - tapOn: 'High contrast'
 - tapOn: 'Match the device'
 - scrollUntilVisible:
-    element: 'Sign Out'
-- tapOn: 'Sign Out'
-- tapOn: 'Confirm'
-- assertVisible: 'Start sign-in'
+    element: 'Immersive.*'

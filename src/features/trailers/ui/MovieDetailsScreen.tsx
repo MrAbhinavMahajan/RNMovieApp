@@ -9,8 +9,8 @@ import {useCardStyle} from '@shared/theme/useCardStyle';
 import {useTheme} from '@shared/theme/useTheme';
 import {ChipRow} from '@shared/ui/ChipRow';
 import {ExpandableText} from '@shared/ui/ExpandableText';
-import {IconButton} from '@shared/ui/IconButton';
 import {ListFooter} from '@shared/ui/ListFooter';
+import {PillButton} from '@shared/ui/PillButton';
 import {QueryView} from '@shared/ui/QueryView';
 import {Screen} from '@shared/ui/Screen';
 import {Skeleton} from '@shared/ui/Skeleton';
@@ -40,7 +40,8 @@ export const MovieDetailsScreen = ({
   onOpenMovie,
   onViewAllSimilar,
 }: MovieDetailsScreenProps) => {
-  const {typography} = useTheme();
+  const {colors, typography} = useTheme();
+  const card = [styles.section, {backgroundColor: colors.surface.elevated}];
   const cardStyle = useCardStyle();
   const details = useMovieDetails(movieId);
   const similar = useMovies({kind: 'similar', movieId});
@@ -50,7 +51,7 @@ export const MovieDetailsScreen = ({
   const header = (
     <View style={styles.sections}>
       <TrailerPlayer movieId={movieId} />
-      <View style={styles.section}>
+      <View style={card}>
         <QueryView
           query={details}
           // The same heights as the title, the genres and two lines of overview.
@@ -63,14 +64,19 @@ export const MovieDetailsScreen = ({
           }>
           {({title: name, genres, overview}) => (
             <Enter from="right" style={styles.details}>
-              <Heading variant="display">{name}</Heading>
-              <Text color="secondary">{genres.join(' | ')}</Text>
+              <Heading style={styles.centered}>{name}</Heading>
+              <Text variant="meta" color="secondary" style={styles.centered}>
+                {genres.join(' | ')}
+              </Text>
               {overview !== '' && <ExpandableText text={overview} lines={2} />}
             </Enter>
           )}
         </QueryView>
         {primaryAction}
-        <ChipRow>{actions}</ChipRow>
+        <ChipRow>
+          {actions}
+          <PillButton icon="share" label={t('details.share')} onPress={share} />
+        </ChipRow>
       </View>
       <PosterRail
         title={t('movies.list.similar')}
@@ -80,7 +86,7 @@ export const MovieDetailsScreen = ({
         onOpenMovie={onOpenMovie}
         onViewAll={onViewAllSimilar}
       />
-      <View style={styles.section}>
+      <View style={card}>
         <Heading>{t('details.reviews')}</Heading>
         <QueryView
           query={firstLoad(reviews, reviewFeed)}
@@ -100,17 +106,7 @@ export const MovieDetailsScreen = ({
   );
 
   return (
-    <Screen
-      title={title}
-      onBack={onBack}
-      right={
-        <IconButton
-          icon="share"
-          label={t('details.share')}
-          onPress={share}
-          feedback="scale"
-        />
-      }>
+    <Screen title={title} onBack={onBack}>
       <FlatList
         data={reviews}
         keyExtractor={review => review.id}
@@ -133,9 +129,10 @@ const REVIEW_SKELETON_HEIGHT = 96;
 
 const styles = StyleSheet.create({
   content: {gap: spacing.md, paddingBottom: spacing.xxl},
-  sections: {gap: spacing.lg},
-  section: {gap: spacing.sm, paddingHorizontal: spacing.lg},
-  details: {gap: spacing.sm},
+  sections: {gap: spacing.sm, paddingTop: spacing.sm},
+  section: {gap: spacing.sm, padding: spacing.lg},
+  details: {gap: spacing.xs},
+  centered: {textAlign: 'center'},
   reviewSkeleton: {height: REVIEW_SKELETON_HEIGHT},
   review: {marginHorizontal: spacing.lg},
 });

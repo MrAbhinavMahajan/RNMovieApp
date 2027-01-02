@@ -3,7 +3,7 @@ import {StyleSheet, View} from 'react-native';
 import WebView from 'react-native-webview';
 import {APP_ORIGIN} from '@shared/config';
 import {getLocale, t} from '@shared/lib/i18n';
-import {radius, ratio} from '@shared/theme/themes';
+import {radius, ratio, spacing} from '@shared/theme/themes';
 import {ExternalLink, openExternally} from '@shared/ui/ExternalLink';
 import {Skeleton} from '@shared/ui/Skeleton';
 import {StateCard} from '@shared/ui/StateCard';
@@ -70,7 +70,13 @@ export const TrailerPlayer = ({movieId}: {movieId: number}) => {
 };
 
 const styles = StyleSheet.create({
-  player: {aspectRatio: ratio.video, borderRadius: radius.none},
+  player: {
+    aspectRatio: ratio.trailer,
+    marginHorizontal: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
   failed: {justifyContent: 'center'},
-  link: {alignSelf: 'flex-end'},
+  link: {alignSelf: 'flex-end', marginRight: spacing.sm},
 });

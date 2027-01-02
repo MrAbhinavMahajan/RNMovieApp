@@ -30,7 +30,7 @@ export const HomeScreen = ({
 }: HomeScreenProps) => {
   const {colors} = useTheme();
   const insets = useSafeAreaInsets();
-  const {refresh, isRefreshing} = useRefreshMovies();
+  const refresh = useRefreshMovies();
   const trending = useMovies({kind: 'list', listId: 'trending'});
 
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -44,7 +44,7 @@ export const HomeScreen = ({
         ref={scrollRef}
         contentContainerStyle={[styles.content, {paddingTop: insets.top}]}
         refreshControl={
-          <RefreshControl refreshing={isRefreshing} onRefresh={refresh} />
+          <RefreshControl refreshing={false} onRefresh={refresh} />
         }
         {...top.listProps}>
         <QueryView

@@ -11,6 +11,7 @@ import {OfflineBanner} from '../src/shared/ui/OfflineBanner';
 import {Pressable} from '../src/shared/ui/Pressable';
 import {useScrollTop} from '../src/shared/ui/ScrollTopButton';
 import {StateCard} from '../src/shared/ui/StateCard';
+import {ToastHost, showToast} from '../src/shared/ui/Toast';
 import {Text} from '../src/shared/ui/Text';
 
 const render = async (element: React.ReactElement) => {
@@ -216,4 +217,23 @@ test('the button to the top shows after a long scroll', async () => {
 
   await scrollTo(100);
   expect(isShown()).toBe(false);
+});
+
+test('a toast shows the result of an action, then goes', async () => {
+  jest.useFakeTimers();
+  const renderer = await render(<ToastHost />);
+  expect(renderer.toJSON()).toBeNull();
+
+  await ReactTestRenderer.act(() =>
+    showToast({
+      tone: 'success',
+      title: 'Added',
+      message: 'Added to favorites.',
+    }),
+  );
+  expect(JSON.stringify(renderer.toJSON())).toContain('Added to favorites.');
+
+  await ReactTestRenderer.act(() => jest.runOnlyPendingTimers());
+  expect(renderer.toJSON()).toBeNull();
+  jest.useRealTimers();
 });

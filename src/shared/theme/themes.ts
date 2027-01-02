@@ -7,7 +7,7 @@ export interface ThemeColors {
   text: {primary: string; secondary: string; onAction: string};
   action: {primary: string};
   border: {subtle: string};
-  status: {danger: string};
+  status: {danger: string; success: string};
   // The layer between a sheet and the screen under it. No text is on it.
   overlay: {scrim: string};
   // An image with text on it is dark, and its text is light, in each theme.
@@ -24,7 +24,7 @@ export const themeColors: Record<ThemeMode, ThemeColors> = {
     text: {primary: '#f7f9fc', secondary: '#c5cee0', onAction: '#101426'},
     action: {primary: '#a6c1ff'},
     border: {subtle: '#2e3a59'},
-    status: {danger: '#ff708d'},
+    status: {danger: '#ff708d', success: '#2ce69b'},
     overlay: {scrim: 'rgba(0, 0, 0, 0.5)'},
     media: MEDIA,
     decor: {quote: '#8f9bb3'},
@@ -34,7 +34,7 @@ export const themeColors: Record<ThemeMode, ThemeColors> = {
     text: {primary: '#101426', secondary: '#404040', onAction: '#ffffff'},
     action: {primary: '#4338ca'},
     border: {subtle: '#d4d4d8'},
-    status: {danger: '#b81d5b'},
+    status: {danger: '#b81d5b', success: '#00997a'},
     overlay: {scrim: 'rgba(0, 0, 0, 0.5)'},
     media: MEDIA,
     decor: {quote: '#a3a3a3'},
@@ -44,7 +44,7 @@ export const themeColors: Record<ThemeMode, ThemeColors> = {
     text: {primary: '#ffffff', secondary: '#ffffff', onAction: '#000000'},
     action: {primary: '#ffff00'},
     border: {subtle: '#ffffff'},
-    status: {danger: '#ff8a8a'},
+    status: {danger: '#ff8a8a', success: '#8cfac7'},
     overlay: {scrim: 'rgba(0, 0, 0, 0.8)'},
     media: MEDIA,
     decor: {quote: '#ffffff'},
@@ -81,7 +81,7 @@ export const touchTarget = 44;
 export const iconSize = {sm: 14, base: 16, md: 20, lg: 24, xl: 40};
 
 // Width to height.
-export const ratio = {poster: 2 / 3, video: 16 / 9, square: 1};
+export const ratio = {poster: 2 / 3, video: 16 / 9, trailer: 1.6, square: 1};
 
 // The shadow of text on an image, in the color of the fade on the image.
 export const mediaShadow = {

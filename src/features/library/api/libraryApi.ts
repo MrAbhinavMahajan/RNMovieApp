@@ -8,7 +8,8 @@ import {
 import {Movie, Page, nextPageParam, toMovie, toPage} from '@entities/movie';
 import {isDto} from '@shared/lib/dto';
 import {request} from '@shared/lib/http';
-import {getLocale} from '@shared/lib/i18n';
+import {getLocale, t} from '@shared/lib/i18n';
+import {showToast} from '@shared/ui/Toast';
 import {LibraryKind} from '../model/library';
 
 const listPath = (kind: LibraryKind, accountId: string): string =>
@@ -121,6 +122,21 @@ export const setRating = (movieId: number, value: number): Promise<unknown> =>
     body: {value},
   });
 
+// The toast after a change of a list, or after a change that failed.
+const notifyChange = (kind: LibraryKind, added: boolean): void =>
+  showToast({
+    tone: added ? 'success' : 'danger',
+    title: t(added ? 'toast.added' : 'toast.removed'),
+    message: t(`toast.${kind}.${added ? 'added' : 'removed'}`),
+  });
+
+const notifyFailure = (): void =>
+  showToast({
+    tone: 'danger',
+    title: t('error.generic.title'),
+    message: t('error.generic.subtitle'),
+  });
+
 const keys = {
   states: (movieId: number) => ['library', 'states', movieId] as const,
   rating: (movieId: number) => ['library', 'rating', movieId] as const,
@@ -231,9 +247,12 @@ export const useSetRating = (accountId: string, movieId: number) => {
     },
     onError: (_error, _value, context) => {
       queryClient.setQueryData(key, context?.previous);
+      notifyFailure();
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({queryKey: keys.lists('rated')}),
+    onSuccess: (_data, value) => {
+      notifyChange('rated', value !== null);
+      return queryClient.invalidateQueries({queryKey: keys.lists('rated')});
+    },
   });
 };
 
@@ -268,8 +287,11 @@ export const useSetMembership = (kind: LibraryKind, accountId: string) => {
       context?.previousLists.forEach(([key, data]) =>
         queryClient.setQueryData(key, data),
       );
+      notifyFailure();
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({queryKey: keys.lists(kind)}),
+    onSuccess: (_data, {value}) => {
+      notifyChange(kind, value);
+      return queryClient.invalidateQueries({queryKey: keys.lists(kind)});
+    },
   });
 };

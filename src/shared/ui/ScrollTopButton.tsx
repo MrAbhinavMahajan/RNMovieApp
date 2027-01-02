@@ -15,9 +15,18 @@ import {IconButton} from './IconButton';
 // The distance that the user scrolls before the button shows.
 const SHOW_AFTER = 600;
 
-type ScrollTopButtonProps = {visible: boolean; onPress: () => void};
+type ScrollTopButtonProps = {
+  visible: boolean;
+  // The height of a bar of the OS that is on the bottom of the list.
+  bottomInset: number;
+  onPress: () => void;
+};
 
-const ScrollTopButton = ({visible, onPress}: ScrollTopButtonProps) => {
+const ScrollTopButton = ({
+  visible,
+  bottomInset,
+  onPress,
+}: ScrollTopButtonProps) => {
   const {colors} = useTheme();
   const reduceMotion = useReduceMotion();
   const opacity = useRef(new Animated.Value(0)).current;
@@ -61,6 +70,7 @@ const ScrollTopButton = ({visible, onPress}: ScrollTopButtonProps) => {
       style={[
         styles.button,
         {
+          bottom: spacing.xl + bottomInset,
           backgroundColor: colors.action.primary,
           opacity,
           transform: [{translateY: lift}],
@@ -78,7 +88,10 @@ const ScrollTopButton = ({visible, onPress}: ScrollTopButtonProps) => {
 
 // The props of a list that has the button, and the button. `scrollToTop`
 // gets false with reduced motion: the list then goes to the top at once.
-export const useScrollTop = (scrollToTop: (animated: boolean) => void) => {
+export const useScrollTop = (
+  scrollToTop: (animated: boolean) => void,
+  bottomInset = 0,
+) => {
   const reduceMotion = useReduceMotion();
   const [visible, setVisible] = useState(false);
   return {
@@ -90,6 +103,7 @@ export const useScrollTop = (scrollToTop: (animated: boolean) => void) => {
     button: (
       <ScrollTopButton
         visible={visible}
+        bottomInset={bottomInset}
         onPress={() => scrollToTop(!reduceMotion)}
       />
     ),
@@ -100,7 +114,6 @@ const styles = StyleSheet.create({
   button: {
     position: 'absolute',
     alignSelf: 'center',
-    bottom: spacing.xl,
     borderRadius: radius.pill,
   },
 });

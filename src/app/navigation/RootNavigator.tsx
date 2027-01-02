@@ -190,6 +190,9 @@ export const RootNavigator = () => {
               name="MovieDetails"
               component={MovieDetailsRoute}
               getId={({params}) => params.payload ?? String(params.movieId)}
+              options={{
+                animation: reduceMotion ? 'none' : 'fade_from_bottom',
+              }}
             />
             <Root.Screen name="MovieList" component={MovieListRoute} />
             <Root.Screen name="LibraryList" component={LibraryListRoute} />

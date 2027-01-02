@@ -5,7 +5,7 @@ import {useExit} from '@shared/motion/useExit';
 import {radius, ratio, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Icon, IconName} from '@shared/ui/Icon';
-import {Pressable} from '@shared/ui/Pressable';
+import {ScalePressable} from '@shared/ui/Pressable';
 import {RemoteImage} from '@shared/ui/RemoteImage';
 import {OpenMovie, imageUrl} from '../model';
 
@@ -43,7 +43,7 @@ export const PosterCard = memo(
     return (
       <Enter from={enterFrom}>
         <Animated.View style={exitStyle}>
-          <Pressable
+          <ScalePressable
             accessibilityLabel={label ?? title}
             onPress={exitOnPress ? () => exit(press) : press}
             style={{width}}>
@@ -61,7 +61,7 @@ export const PosterCard = memo(
                 <Icon name={badge} color={colors.status.danger} />
               </View>
             )}
-          </Pressable>
+          </ScalePressable>
         </Animated.View>
       </Enter>
     );

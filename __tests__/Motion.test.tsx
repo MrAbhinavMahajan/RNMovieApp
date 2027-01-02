@@ -86,8 +86,9 @@ test('content comes in from clear, and shows at once with reduced motion', async
 
   const noMotion = await withOsSetting(true);
   const still = await render(<Enter from="right" />);
-  expect(styleOf(still).opacity).toBe(1);
-  expect(styleOf(still).transform).toEqual([{translateX: 0}, {translateY: 0}]);
+  // With reduced motion the content has its own style only.
+  expect(styleOf(still).opacity).toBeUndefined();
+  expect(styleOf(still).transform).toBeUndefined();
   await act(() => still.unmount());
   await act(() => noMotion.unmount());
 });

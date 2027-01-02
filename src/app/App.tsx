@@ -2,6 +2,7 @@ import React, {useEffect} from 'react';
 import {AppState, StatusBar} from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import {ThemeVeil} from '@shared/motion/ThemeVeil';
+import {ToastHost} from '@shared/ui/Toast';
 import {
   QueryClientProvider,
   focusManager,
@@ -88,6 +89,7 @@ const App = () => {
           <OfflineBanner />
           <RootNavigator />
           <ThemeVeil />
+          <ToastHost />
         </ErrorBoundary>
       </QueryClientProvider>
     </SafeAreaProvider>

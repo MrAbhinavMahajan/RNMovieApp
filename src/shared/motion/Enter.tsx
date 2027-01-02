@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Animated, ViewProps} from 'react-native';
 import {useReduceMotion} from './reduceMotion';
 import {distance, duration, easing} from './tokens';
@@ -25,12 +25,17 @@ type EnterProps = ViewProps & {
 export const Enter = ({from = 'none', watch, style, ...rest}: EnterProps) => {
   const reduceMotion = useReduceMotion();
   const progress = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
+  // True after the animation: the view then has its own style only. A
+  // native animation that did not reach its view (a cell that a list makes
+  // while it scrolls) must not leave the content clear.
+  const [settled, setSettled] = useState(reduceMotion);
 
   useEffect(() => {
     if (reduceMotion) {
-      progress.setValue(1);
+      setSettled(true);
       return;
     }
+    setSettled(false);
     progress.setValue(0);
     const animation = Animated.timing(progress, {
       toValue: 1,
@@ -38,7 +43,11 @@ export const Enter = ({from = 'none', watch, style, ...rest}: EnterProps) => {
       easing: easing.enter,
       useNativeDriver: true,
     });
-    animation.start();
+    animation.start(({finished}) => {
+      if (finished) {
+        setSettled(true);
+      }
+    });
     return () => animation.stop();
   }, [progress, reduceMotion, watch]);
 
@@ -48,16 +57,9 @@ export const Enter = ({from = 'none', watch, style, ...rest}: EnterProps) => {
       outputRange: [part * distance.enter, 0],
     });
   const {x, y} = START[from];
-  return (
-    <Animated.View
-      style={[
-        style,
-        {
-          opacity: progress,
-          transform: [{translateX: move(x)}, {translateY: move(y)}],
-        },
-      ]}
-      {...rest}
-    />
-  );
+  const moving = {
+    opacity: progress,
+    transform: [{translateX: move(x)}, {translateY: move(y)}],
+  };
+  return <Animated.View style={[style, !settled && moving]} {...rest} />;
 };

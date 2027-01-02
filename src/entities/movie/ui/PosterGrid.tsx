@@ -24,6 +24,8 @@ type PosterGridProps = Feed & {
   emptyMessage?: string;
   // True when a press takes the card out of the list.
   exitOnPress?: boolean;
+  // The height of a bar of the OS that is on the bottom of the grid.
+  bottomInset?: number;
 };
 
 export const PosterGrid = ({
@@ -33,6 +35,7 @@ export const PosterGrid = ({
   cardLabel,
   emptyMessage,
   exitOnPress,
+  bottomInset,
   ...feed
 }: PosterGridProps) => {
   const {width} = useWindowDimensions();
@@ -40,8 +43,9 @@ export const PosterGrid = ({
     (width - PADDING * 2 - GAP * (COLUMNS - 1)) / COLUMNS,
   );
   const listRef = useRef<FlatList<Movie>>(null);
-  const top = useScrollTop(animated =>
-    listRef.current?.scrollToOffset({offset: 0, animated}),
+  const top = useScrollTop(
+    animated => listRef.current?.scrollToOffset({offset: 0, animated}),
+    bottomInset,
   );
 
   if (feed.isError) {
