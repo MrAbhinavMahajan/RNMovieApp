@@ -1,9 +1,9 @@
 diff --git a/node_modules/react-native-mmkv/Package.swift b/node_modules/react-native-mmkv/Package.swift
 new file mode 100644
-index 0000000..b7f654f
+index 0000000..0cf7b6c
 --- /dev/null
 +++ b/node_modules/react-native-mmkv/Package.swift
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,116 @@
 +// swift-tools-version: 6.0
 +// AUTO-SCAFFOLDED by react-native spm scaffold — safe to edit & commit via patch-package.
 +// AUTO-SCAFFOLDED-VERSION: 22
@@ -114,7 +114,8 @@ index 0000000..b7f654f
 +            publicHeadersPath: "ios",
 +            cSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .define("FORCE_POSIX"), .headerSearchPath("MMKV/Core"), .headerSearchPath("MMKV/Core/aes"), .headerSearchPath("MMKV/Core/aes/openssl"), .headerSearchPath("MMKV/Core/crc32"), .headerSearchPath("MMKV/Core/crc32/zlib"), .headerSearchPath("cpp"), .headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
 +            cxxSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .define("FORCE_POSIX"), .headerSearchPath("MMKV/Core"), .headerSearchPath("MMKV/Core/aes"), .headerSearchPath("MMKV/Core/aes/openssl"), .headerSearchPath("MMKV/Core/crc32"), .headerSearchPath("MMKV/Core/crc32/zlib"), .headerSearchPath("cpp"), .headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .unsafeFlags(["-x", "objective-c++"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
-+            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
++            // The podspec has `s.libraries = "z", "c++"`: MMKV uses crc32 of the system zlib.
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics"), .linkedLibrary("z"), .linkedLibrary("c++")]
 +        ),
 +    ],
 +    cxxLanguageStandard: .cxx20

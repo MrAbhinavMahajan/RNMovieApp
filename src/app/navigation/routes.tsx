@@ -7,6 +7,7 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import {useBookingStore} from '@entities/booking';
 import {MovieSource, OpenMovie, listSource} from '@entities/movie';
 import {SignInScreen, useSessionStore, useSignOut} from '@features/auth';
 import {
@@ -22,6 +23,7 @@ import {
 } from '@features/library';
 import {ProfileScreen} from '@features/profile';
 import {MovieDetailsScreen, parseSharePayload} from '@features/trailers';
+import {VibeSearchScreen} from '@features/vibe-search';
 import {t} from '@shared/lib/i18n';
 import {onPageLeaveEvent, onPageViewEvent} from '@shared/lib/telemetry';
 import {useTheme} from '@shared/theme/useTheme';
@@ -30,6 +32,7 @@ import {StateView} from '@shared/ui/StateView';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
 import {BookingLinks, useOpenBooking} from './bookingRoutes';
+import {MovieExtras, ProfileExtras} from './featureRoutes';
 import {RootNavigation, RootParamList} from './types';
 
 // The routes connect the slices: they give each screen its navigation
@@ -100,6 +103,28 @@ export const SearchRoute = withErrorBoundary(({query}: {query: string}) => {
   );
 });
 
+// The search by description, when its flag is on. The title search is its
+// fallback: it shows while the user types and when the server is down.
+export const VibeSearchRoute = withErrorBoundary(
+  ({typed, submitted}: {typed: string; submitted: string}) => {
+    usePageTelemetry('VIBE_SEARCH_SCREEN');
+    const {openMovie} = useMovieNavigation();
+    const cityId = useBookingStore(state => state.cityId);
+    return (
+      <VibeSearchScreen
+        typed={typed}
+        submitted={submitted}
+        cityId={cityId}
+        topInset={useHeaderHeight()}
+        onOpenMovie={openMovie}
+        fallback={
+          <SearchScreen query={typed} topInset={0} onOpenMovie={openMovie} />
+        }
+      />
+    );
+  },
+);
+
 export const ExploreRoute = withErrorBoundary(() => {
   usePageTelemetry('EXPLORE_SCREEN');
   const {openMovie} = useMovieNavigation();
@@ -166,10 +191,13 @@ export const MovieDetailsRoute = withErrorBoundary(
         title={title}
         actions={<LibraryActions accountId={accountId} movieId={movieId} />}
         primaryAction={
-          <Button
-            label={t('booking.book')}
-            onPress={() => openBooking(movieId, title)}
-          />
+          <>
+            <Button
+              label={t('booking.book')}
+              onPress={() => openBooking(movieId, title)}
+            />
+            <MovieExtras movieId={movieId} title={title} />
+          </>
         }
         onBack={back}
         onOpenMovie={openMovie}
@@ -196,6 +224,7 @@ export const ProfileRoute = withErrorBoundary(() => {
       library={
         <>
           <BookingLinks />
+          <ProfileExtras onOpenMovie={openMovie} />
           <LibraryRails
             accountId={accountId}
             onOpenMovie={openMovie}

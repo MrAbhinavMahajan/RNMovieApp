@@ -9,6 +9,8 @@ import {
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useSessionStore} from '@features/auth';
 import {APP_SCHEME} from '@shared/config';
+import {isBffEnabled} from '@shared/lib/bff';
+import {useFlag} from '@shared/lib/flags';
 import {MessageKey, t} from '@shared/lib/i18n';
 import {useTheme} from '@shared/theme/useTheme';
 import {Icon, IconName} from '@shared/ui/Icon';
@@ -25,6 +27,12 @@ import {
   TicketsRoute,
 } from './bookingRoutes';
 import {
+  CinemaDnaRoute,
+  RoomEntryRoute,
+  RoomJoinRoute,
+  RoomRoute,
+} from './featureRoutes';
+import {
   ExploreRoute,
   HomeRoute,
   LibraryListRoute,
@@ -33,6 +41,7 @@ import {
   ProfileRoute,
   SearchRoute,
   SignInRoute,
+  VibeSearchRoute,
 } from './routes';
 import {RootParamList, TabParamList} from './types';
 
@@ -47,7 +56,10 @@ const linking: LinkingOptions<RootParamList> = {
   prefixes: [`${APP_SCHEME}://`],
   config: {
     initialRouteName: 'MainTabs',
-    screens: {MovieDetails: 'MOVIE_DETAILS_SCREEN/:payload'},
+    screens: {
+      MovieDetails: 'MOVIE_DETAILS_SCREEN/:payload',
+      RoomJoin: 'room/:roomId',
+    },
   },
 };
 
@@ -69,6 +81,10 @@ const tabTitle = (name: keyof TabParamList): string =>
 // The native search bar is in the header, so this tab has its own stack.
 const SearchTab = () => {
   const [query, setQuery] = useState('');
+  // The text that the user sent with the Search key, for the search by
+  // description.
+  const [submitted, setSubmitted] = useState('');
+  const vibeSearch = useFlag('vibe_search');
   const setQueryLater = useMemo(
     () => debounce(setQuery, SEARCH_DEBOUNCE_MS),
     [],
@@ -84,17 +100,31 @@ const SearchTab = () => {
           headerTransparent: true,
           headerBlurEffect: 'prominent',
           headerSearchBarOptions: {
-            placeholder: t('common.search'),
+            placeholder: vibeSearch
+              ? t('vibe.placeholder')
+              : t('common.search'),
             hideWhenScrolling: false,
             autoCapitalize: 'none',
             onChangeText: event => setQueryLater(event.nativeEvent.text),
+            onSearchButtonPress: event => {
+              setQueryLater.cancel();
+              setQuery(event.nativeEvent.text);
+              setSubmitted(event.nativeEvent.text);
+            },
             onCancelButtonPress: () => {
               setQueryLater.cancel();
               setQuery('');
+              setSubmitted('');
             },
           },
         }}>
-        {() => <SearchRoute query={query} />}
+        {() =>
+          vibeSearch ? (
+            <VibeSearchRoute typed={query} submitted={submitted} />
+          ) : (
+            <SearchRoute query={query} />
+          )
+        }
       </SearchStack.Screen>
     </SearchStack.Navigator>
   );
@@ -125,6 +155,8 @@ const MainTabs = () => {
 export const RootNavigator = () => {
   const {colors, mode} = useTheme();
   const isSignedIn = useSessionStore(state => state.accountId !== null);
+  const rooms = useFlag('group_consensus');
+  const cinemaDna = useFlag('cinema_dna');
   const theme = useMemo(
     () => ({
       ...DefaultTheme,
@@ -168,9 +200,30 @@ export const RootNavigator = () => {
               name="DisputeRecovery"
               component={DisputeRecoveryRoute}
             />
+            {rooms && (
+              <>
+                <Root.Screen name="RoomEntry" component={RoomEntryRoute} />
+                <Root.Screen name="RoomJoin" component={RoomJoinRoute} />
+                <Root.Screen name="Room" component={RoomRoute} />
+              </>
+            )}
+            {cinemaDna && (
+              <Root.Screen name="CinemaDna" component={CinemaDnaRoute} />
+            )}
           </>
         ) : (
-          <Root.Screen name="SignIn" component={SignInRoute} />
+          <>
+            <Root.Screen name="SignIn" component={SignInRoute} />
+            {/* A room link opens for a guest with no account. The app has no
+                flags before a sign-in: the server refuses the link when the
+                rooms are off. */}
+            {isBffEnabled() && (
+              <>
+                <Root.Screen name="RoomJoin" component={RoomJoinRoute} />
+                <Root.Screen name="Room" component={RoomRoute} />
+              </>
+            )}
+          </>
         )}
       </Root.Navigator>
     </NavigationContainer>

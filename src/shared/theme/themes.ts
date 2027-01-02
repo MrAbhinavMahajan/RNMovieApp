@@ -8,6 +8,8 @@ export interface ThemeColors {
   action: {primary: string};
   border: {subtle: string};
   status: {danger: string};
+  // The layer between a sheet and the screen under it. No text is on it.
+  overlay: {scrim: string};
 }
 
 export const themeColors: Record<ThemeMode, ThemeColors> = {
@@ -17,6 +19,7 @@ export const themeColors: Record<ThemeMode, ThemeColors> = {
     action: {primary: '#a6c1ff'},
     border: {subtle: '#2e3a59'},
     status: {danger: '#ff708d'},
+    overlay: {scrim: 'rgba(0, 0, 0, 0.5)'},
   },
   'light-editorial': {
     surface: {canvas: '#f3f4f6', elevated: '#ffffff', placeholder: '#d4d4d8'},
@@ -24,6 +27,7 @@ export const themeColors: Record<ThemeMode, ThemeColors> = {
     action: {primary: '#4338ca'},
     border: {subtle: '#d4d4d8'},
     status: {danger: '#b81d5b'},
+    overlay: {scrim: 'rgba(0, 0, 0, 0.5)'},
   },
   'high-contrast': {
     surface: {canvas: '#000000', elevated: '#000000', placeholder: '#333333'},
@@ -31,6 +35,7 @@ export const themeColors: Record<ThemeMode, ThemeColors> = {
     action: {primary: '#ffff00'},
     border: {subtle: '#ffffff'},
     status: {danger: '#ff8a8a'},
+    overlay: {scrim: 'rgba(0, 0, 0, 0.8)'},
   },
 };
 

@@ -3,11 +3,12 @@
   "compilerOptions": {
     "paths": {
       "@app/*": ["./src/app/*"],
+      "@contracts": ["./packages/contracts/src/index.ts"],
       "@entities/*": ["./src/entities/*"],
       "@features/*": ["./src/features/*"],
       "@shared/*": ["./src/shared/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["**/node_modules", "**/Pods"]
+  "exclude": ["**/node_modules", "**/Pods", "ios", "android", "server", "packages"]
 }

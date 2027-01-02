@@ -3,7 +3,16 @@ const restrict = (files, patterns, message) => ({
   rules: {
     'no-restricted-imports': [
       'error',
-      {patterns: [{group: patterns, message}]},
+      {
+        patterns: [
+          {group: patterns, message},
+          {
+            group: ['**/server/**'],
+            message:
+              'The app must not import from the server. Shared code is in packages/contracts.',
+          },
+        ],
+      },
     ],
   },
 });
@@ -11,6 +20,9 @@ const restrict = (files, patterns, message) => ({
 module.exports = {
   root: true,
   extends: '@react-native',
+  // The server and the shared contracts have their own checks.
+  // ios/build has links to the sources of the native libraries.
+  ignorePatterns: ['server/', 'packages/', 'ios/', 'android/'],
   overrides: [
     {
       // SHA-1 is defined with bit operations.

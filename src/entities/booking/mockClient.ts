@@ -136,9 +136,14 @@ export const createMockBookingClient = ({
 
   const basePrice = (showtime: Showtime): Paise => showtime.priceFrom;
 
+  // A ticket of open seating ('open-1') is not a seat of the map, so the
+  // rule that sells one seat in six does not apply to it. With the rule, the
+  // open seating failed on the dates whose showtime id gave that hash.
   const isSold = (showtimeId: string, seatId: string): boolean =>
     takenByOthers.has(`${showtimeId}/${seatId}`) ||
-    (seatId !== CONTESTED_SEAT && hash(`${showtimeId}/${seatId}`) % 6 === 0);
+    (seatId !== CONTESTED_SEAT &&
+      !seatId.startsWith('open-') &&
+      hash(`${showtimeId}/${seatId}`) % 6 === 0);
 
   const layoutFor = (showtime: Showtime): SeatLayout => ({
     showtimeId: showtime.id,

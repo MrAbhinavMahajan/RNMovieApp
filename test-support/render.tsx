@@ -24,14 +24,21 @@ const turn = () =>
     await new Promise<void>(resolve => setTimeout(resolve, 0));
   });
 
+const isIdle = (client: QueryClient) =>
+  client.isFetching() === 0 && client.isMutating() === 0;
+
 // Waits until the client has no request in progress. One response can
-// start the next request, so one turn is not sufficient.
+// start the next request, so one turn is not sufficient: a screen that
+// opens after a response starts its request in the turn after. The client
+// must be idle before and after one more turn.
 export const settle = async (client: QueryClient) => {
   for (let turns = 0; turns < 100; turns++) {
     await turn();
-    if (client.isFetching() === 0 && client.isMutating() === 0) {
+    if (isIdle(client)) {
       await turn();
-      return;
+      if (isIdle(client)) {
+        return;
+      }
     }
   }
   throw new Error('The requests did not finish');
@@ -80,4 +87,21 @@ export const renderScreen = async (element: React.ReactElement) => {
       ).length > 0,
     unmount: () => act(() => renderer.unmount()),
   };
+};
+
+// Types text in the field with the label.
+export const typeIn = async (
+  renderer: ReactTestRenderer.ReactTestRenderer,
+  label: string,
+  text: string,
+) => {
+  const [field] = renderer.root.findAll(
+    node =>
+      typeof node.props.onChangeText === 'function' &&
+      node.props.accessibilityLabel === label,
+  );
+  if (!field) {
+    throw new Error(`No field has the label "${label}"`);
+  }
+  await act(async () => field.props.onChangeText(text));
 };

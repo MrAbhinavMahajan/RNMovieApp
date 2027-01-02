@@ -7,6 +7,8 @@ import {Text} from './Text';
 
 export type ButtonProps = {
   label: string;
+  // What a screen reader says, when the label needs more words there.
+  accessibilityLabel?: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary';
   busy?: boolean;
@@ -14,6 +16,7 @@ export type ButtonProps = {
 
 export const Button = ({
   label,
+  accessibilityLabel,
   onPress,
   variant = 'primary',
   busy = false,
@@ -23,7 +26,7 @@ export const Button = ({
   const textColor = isPrimary ? 'onAction' : 'primary';
   return (
     <Pressable
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{busy, disabled: busy}}
       disabled={busy}
       onPress={onPress}

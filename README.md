@@ -23,6 +23,12 @@ A React Native movie app that uses the TMDB API.
 - Sign-in with a TMDB account. The access token is in the Keychain or Keystore.
 - Three themes: light editorial, dark cinema, and high contrast. The default follows the light or dark setting of the device.
 - An offline banner, a retry on each failed list, and a time limit of 20 seconds on each request.
+- Search by description, behind the flag `vibe_search`: a query such as "rain-soaked mystery under 100 mins, streaming in India" gives filters that the user can remove, a filter by visual mood, and ranked results. It needs the server in `server/`. Without the server or the flag, the search tab is the title search.
+- Four more features need the server and a flag each. Without them the app shows no entry point:
+  - `group_consensus`: "Decide together" in the Profile tab starts a room. Up to 8 people join with the link `rn-movie-app://room/<id>`, with or without an account, select vibes, answer yes or no to each card, and get the movies that fit the group.
+  - `ai_companion`: "Companion" on a movie page has the recap of the earlier movies, the credits scene, and questions about the movie. The answers have no spoilers until the user says that the movie is seen.
+  - `cinema_dna`: "Cinema DNA" on a movie page and "Your taste DNA" in the Profile tab show the links between movies, people and production houses, the path between two of them, and the people behind the rated and favorite movies of the user.
+  - `atmosphere`: a movie page has the soundtrack, books, albums and games with the feel of the movie, and alerts for a movie that arrives in theatres or on streaming. The Profile tab lists the movies that arrived. The app sends no notification and plays no audio.
 - Accessibility: labels, roles, and states on all controls, 44-point targets, and text that follows the font-size setting. The carousel stops for reduced motion and for a screen reader.
 
 ## Architecture
@@ -34,7 +40,10 @@ src/
               showtimes, queue-room, seat-map, concessions, offers, checkout, tickets, dispute-recovery
   entities/   movie: the model, API mappers, and poster components that features share
               booking: the model and rules, the client, the order store, and the lock banner
-  shared/     theme, ui primitives, lib (http, storage, i18n, telemetry)
+  shared/     theme, ui primitives, lib (http, storage, i18n, telemetry, bff, flags)
+packages/
+  contracts/  Zod schemas that the app and the server share
+server/       the backend of the new features, and the pipeline that enriches the catalogue: see server/README.md
 ```
 
 Each feature has `api/` (response mappers and React Query hooks), `model/` (types and rules), `hooks/`, and `ui/`.
@@ -45,6 +54,9 @@ Import rules, which ESLint enforces:
 - `entities` imports from `shared`.
 - A feature imports from `shared` and from the index of an entity, and not from a different feature.
 - `app` connects the features and imports each slice from its index. Each route has its own error boundary.
+- The app does not import from `server/`. The code that the two share is in `packages/contracts`, with the alias `@contracts`.
+
+Feature flags: `src/shared/lib/flags.ts` reads `GET /v1/flags` of the server at the sign-in and when the app comes back to the foreground, and saves the answer. Each flag is off until the server turns it on, and `bff_enabled` is the main switch. A feature that is off has no screen and makes no request.
 
 State: TanStack Query for server data, Zustand for the session and the theme, and encrypted MMKV for storage.
 
@@ -68,12 +80,22 @@ Create `.env` in the project root:
 ```
 TMDB_READ_ACCESS_TOKEN=<your TMDB read access token>
 MMKV_STORAGE_ENCRYPTION_KEY=<a key for the local storage>
+# Optional: the address of the server in server/. Without it, the new features stay off.
+# For an Android emulator and a server on the same computer: http://10.0.2.2:8787
+BFF_BASE_URL=<the address of the server>
 ```
 
 ```
 yarn install
 yarn ios        # or: yarn android
 ```
+
+The iOS project uses Swift Package Manager with the prebuilt React Native frameworks. Three things must be in place, and `git clean`, a delete of `node_modules`, or a delete of `ios/build` removes one of them:
+
+- `patches/` gives `react-native-mmkv` and `react-native-share` the `Package.swift` that they do not ship. `yarn install` applies the patches. The two versions are exact in `package.json` because a patch is for one version. Keep `patches/` and `yarn.lock` in git.
+- The patch of `react-native-mmkv` is the output of `react-native spm scaffold` with two settings of the podspec that the scaffold drops: the definition `FORCE_POSIX`, and the libraries `z` and `c++`. Without `z`, the app does not link (`Undefined symbols: _crc32`). After a new scaffold of that library, add the two again.
+- `ios/build/xcframeworks` has the prebuilt frameworks. It is not in git, and `yarn install` does not make it. `yarn ios` makes it when it is missing (`yarn ios:prepare`, which runs `react-native spm update`). Before a build from Xcode, run `yarn ios:prepare`.
+- To start again from nothing: `rm -rf node_modules ios/build && yarn install --frozen-lockfile && yarn ios`.
 
 ## Checks
 

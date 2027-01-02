@@ -46,7 +46,7 @@ const toQueryString = (query: RequestOptions['query'] = {}): string => {
 };
 
 // Aborts when the caller aborts or when the time limit ends.
-const withTimeout = (callerSignal?: AbortSignal) => {
+export const withTimeout = (callerSignal?: AbortSignal) => {
   const controller = new AbortController();
   let timedOut = false;
   const abort = () => controller.abort();

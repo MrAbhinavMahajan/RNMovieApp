@@ -9,6 +9,9 @@ import {
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {useBookingStore} from '@entities/booking';
 import {expireSession, getAccessToken, useSessionStore} from '@features/auth';
+import {dropEvents, flushEvents} from '@shared/lib/analytics';
+import {configureBff, resetBffSession} from '@shared/lib/bff';
+import {refreshFlags, resetFlags} from '@shared/lib/flags';
 import {configureHttp} from '@shared/lib/http';
 import {useTheme} from '@shared/theme/useTheme';
 import {OfflineBanner} from '@shared/ui/OfflineBanner';
@@ -21,6 +24,13 @@ configureHttp({
   getToken: async auth =>
     auth === 'user' ? getAccessToken() : process.env.TMDB_READ_ACCESS_TOKEN,
   onUnauthorized: expireSession,
+});
+
+// The server of the new features. Without BFF_BASE_URL the app has no
+// server, each flag is off, and the app is as it was.
+configureBff({
+  baseUrl: process.env.BFF_BASE_URL,
+  getTmdbToken: getAccessToken,
 });
 
 onlineManager.setEventListener(setOnline =>
@@ -45,7 +55,28 @@ const App = () => {
     if (accountId === null) {
       queryClient.clear();
       useBookingStore.getState().reset();
+      dropEvents();
+      resetBffSession();
+      resetFlags();
     }
+  }, [accountId]);
+
+  // The flags are read at the sign-in, and again when the app comes back
+  // to the foreground after their time limit.
+  useEffect(() => {
+    if (accountId === null) {
+      return;
+    }
+    refreshFlags(true);
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        refreshFlags();
+      } else {
+        // The app can end in the background, so the events go now.
+        flushEvents();
+      }
+    });
+    return () => subscription.remove();
   }, [accountId]);
 
   return (

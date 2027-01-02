@@ -19,3 +19,17 @@ jobs:
       - run: yarn lint --max-warnings 0
       - run: yarn test
       - run: yarn bundle:check
+
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: packages/contracts
+      - run: npm ci
+        working-directory: server
+      - run: npm run check
+        working-directory: server

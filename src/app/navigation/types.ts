@@ -28,6 +28,13 @@ export type RootParamList = {
   Ticket: {ticketId: string};
   Tickets: undefined;
   DisputeRecovery: undefined;
+  // The features with a flag. A route exists when its flag is on.
+  RoomEntry: undefined;
+  // The screen of a room link: rn-movie-app://room/<id>.
+  RoomJoin: {roomId: string};
+  Room: {roomId: string; displayName: string};
+  // With no node, the screen opens on the taste of the user.
+  CinemaDna: {nodeKey: string; label: string} | undefined;
 };
 
 export type RootNavigation = NavigationProp<RootParamList>;

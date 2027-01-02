@@ -1,6 +1,6 @@
 diff --git a/node_modules/react-native-share/Package.swift b/node_modules/react-native-share/Package.swift
 new file mode 100644
-index 0000000..10b12be
+index 0000000..0bc3be4
 --- /dev/null
 +++ b/node_modules/react-native-share/Package.swift
 @@ -0,0 +1,72 @@
@@ -71,7 +71,7 @@ index 0000000..10b12be
 +            publicHeadersPath: "ios",
 +            cSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
 +            cxxSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
-+            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics"), .linkedFramework("LinkPresentation", .when(platforms: [.iOS]))]
 +        ),
 +    ],
 +    cxxLanguageStandard: .cxx20
@@ -90,7 +90,7 @@ index aec3520..3ec51db 100644
  
  @interface RNShare : NSObject <RCTBridgeModule, UIDocumentPickerDelegate>
 diff --git a/node_modules/react-native-share/ios/RNShare.mm b/node_modules/react-native-share/ios/RNShare.mm
-index 29f8b3b..e333cf9 100644
+index 4ca76b7..d937ee5 100644
 --- a/node_modules/react-native-share/ios/RNShare.mm
 +++ b/node_modules/react-native-share/ios/RNShare.mm
 @@ -27,7 +27,7 @@

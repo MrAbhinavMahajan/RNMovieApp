@@ -1,0 +1,40 @@
+{
+  "name": "@cinema/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">= 22.11.0"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
+    "start": "tsx --env-file-if-exists=.env src/main.ts",
+    "migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",
+    "pipeline": "tsx --env-file-if-exists=.env src/pipeline/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "check": "npm run typecheck && npm run format:check && npm test"
+  },
+  "dependencies": {
+    "@cinema/contracts": "file:../packages/contracts",
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-pgvector": "^0.2.0",
+    "@fastify/websocket": "^11.3.8",
+    "fastify": "^5.12.10",
+    "ioredis": "^5",
+    "jpeg-js": "^0.4.4",
+    "msw": "^3.0.13",
+    "pg": "^8",
+    "tsx": "^4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite-socket": "^0.3.5",
+    "@types/node": "^22",
+    "@types/pg": "^8",
+    "prettier": "^2.8.8",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
