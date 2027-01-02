@@ -9,6 +9,7 @@ import {Button} from '@shared/ui/Button';
 import {ErrorText, Text} from '@shared/ui/Text';
 import {Session} from '../model/session';
 import {useSignIn} from '../hooks/useSignIn';
+import {signInStep} from '../model/signIn';
 
 const STEP_KEYS: MessageKey[] = [
   'auth.signIn.step.start',
@@ -27,8 +28,7 @@ export const SignInScreen = ({onSignedIn}: SignInScreenProps) => {
   const {state, start, openApproval, finish, restart} = useSignIn(onSignedIn);
 
   const isApproval = state.step === 'approval';
-  const isOpened = state.step === 'exchanging' || (isApproval && state.opened);
-  const currentStep = isOpened ? 2 : isApproval ? 1 : 0;
+  const currentStep = signInStep(state);
   const error =
     state.step === 'idle' || state.step === 'approval'
       ? state.error

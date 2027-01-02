@@ -1,7 +1,7 @@
 import React, {ReactNode} from 'react';
 import {FlatList, StyleSheet, View} from 'react-native';
 import {OpenMovie, PosterRail, useMovies} from '@entities/movie';
-import {isLoadError, toFeed} from '@shared/lib/feed';
+import {firstLoad, isLoadError, toFeed} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {useCardStyle} from '@shared/theme/useCardStyle';
@@ -12,7 +12,7 @@ import {ListFooter} from '@shared/ui/ListFooter';
 import {QueryView} from '@shared/ui/QueryView';
 import {Screen} from '@shared/ui/Screen';
 import {Skeleton} from '@shared/ui/Skeleton';
-import {ErrorView, StateView} from '@shared/ui/StateView';
+import {StateView} from '@shared/ui/StateView';
 import {Heading, Text} from '@shared/ui/Text';
 import {useMovieDetails, useReviews} from '../api/detailsApi';
 import {useShareMovie} from '../hooks/useShareMovie';
@@ -80,15 +80,15 @@ export const MovieDetailsScreen = ({
       />
       <View style={styles.section}>
         <Heading>{t('details.reviews')}</Heading>
-        {reviewFeed.isError ? (
-          <ErrorView onRetry={reviewFeed.onRefresh} />
-        ) : reviews === undefined ? (
-          <Skeleton style={styles.reviewSkeleton} />
-        ) : (
-          reviews.length === 0 && (
-            <StateView title={t('details.reviews.empty')} />
-          )
-        )}
+        <QueryView
+          query={firstLoad(reviews, reviewFeed)}
+          skeleton={<Skeleton style={styles.reviewSkeleton} />}>
+          {items =>
+            items.length === 0 && (
+              <StateView title={t('details.reviews.empty')} />
+            )
+          }
+        </QueryView>
       </View>
     </View>
   );

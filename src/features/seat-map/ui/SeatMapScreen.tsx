@@ -56,13 +56,12 @@ export const SeatMapScreen = ({
 
   const toggle = useCallback((seatId: string) => {
     setMessage(null);
-    setSelected(current =>
-      current.includes(seatId)
-        ? current.filter(id => id !== seatId)
-        : current.length < MAX_SEATS
-        ? [...current, seatId]
-        : current,
-    );
+    setSelected(current => {
+      if (current.includes(seatId)) {
+        return current.filter(id => id !== seatId);
+      }
+      return current.length < MAX_SEATS ? [...current, seatId] : current;
+    });
   }, []);
 
   if (layout.data === undefined) {

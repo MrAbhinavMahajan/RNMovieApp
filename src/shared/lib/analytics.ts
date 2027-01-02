@@ -13,6 +13,8 @@ type Properties = Record<string, string | number | boolean>;
 const BATCH_SIZE = 10;
 const FLUSH_MS = 15 * 1000;
 const MAX_WAITING = 100;
+// The server takes no more events in one request.
+const MAX_PER_REQUEST = 50;
 
 let waiting: {name: AnalyticsEvent; at: number; properties: Properties}[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -28,7 +30,7 @@ const cancelTimer = (): void => {
 // a retry that uses the battery.
 export const flushEvents = async (): Promise<void> => {
   cancelTimer();
-  const events = waiting.splice(0, 50);
+  const events = waiting.splice(0, MAX_PER_REQUEST);
   if (events.length === 0) {
     return;
   }

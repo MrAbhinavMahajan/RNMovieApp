@@ -23,6 +23,11 @@ export const SeatButton = memo(
     const {colors} = useTheme();
     const isSelected = state === 'selected';
     const foreground = isSelected ? colors.text.onAction : colors.text.primary;
+    const background = {
+      selected: colors.action.primary,
+      sold: colors.surface.placeholder,
+      available: colors.surface.elevated,
+    }[state];
     return (
       <Pressable
         accessibilityRole="checkbox"
@@ -32,14 +37,7 @@ export const SeatButton = memo(
         onPress={() => onToggle(id)}
         style={[
           styles.seat,
-          {
-            borderColor: colors.text.primary,
-            backgroundColor: isSelected
-              ? colors.action.primary
-              : state === 'sold'
-              ? colors.surface.placeholder
-              : colors.surface.elevated,
-          },
+          {borderColor: colors.text.primary, backgroundColor: background},
         ]}>
         {icon !== null ? (
           <Icon name={icon} size={20} color={foreground} />

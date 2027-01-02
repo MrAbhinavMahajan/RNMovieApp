@@ -5,8 +5,12 @@ import {IconName} from '@shared/ui/Icon';
 
 export type SeatState = 'sold' | 'selected' | 'available';
 
-export const seatState = (seat: Seat, isSelected: boolean): SeatState =>
-  seat.isSold ? 'sold' : isSelected ? 'selected' : 'available';
+export const seatState = (seat: Seat, isSelected: boolean): SeatState => {
+  if (seat.isSold) {
+    return 'sold';
+  }
+  return isSelected ? 'selected' : 'available';
+};
 
 // Each state and kind has its own icon, so color is not the only sign.
 export const seatIcon = (seat: Seat, state: SeatState): IconName | null => {

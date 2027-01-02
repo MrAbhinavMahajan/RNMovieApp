@@ -25,8 +25,7 @@ import {MovieDetailsScreen, parseSharePayload} from '@features/trailers';
 import {VibeSearchScreen} from '@features/vibe-search';
 import {t} from '@shared/lib/i18n';
 import {onPageLeaveEvent, onPageViewEvent} from '@shared/lib/telemetry';
-import {useTheme} from '@shared/theme/useTheme';
-import {ScreenHeader} from '@shared/ui/ScreenHeader';
+import {Screen} from '@shared/ui/Screen';
 import {StateView} from '@shared/ui/StateView';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
@@ -144,20 +143,16 @@ export const MovieListRoute = withErrorBoundary(
 );
 
 // A shared link that does not name a movie.
-const InvalidLink = ({onBack}: {onBack: () => void}) => {
-  const {colors} = useTheme();
-  return (
-    <View style={[styles.screen, {backgroundColor: colors.surface.canvas}]}>
-      <ScreenHeader title="" onBack={onBack} />
-      <View accessibilityRole="alert" style={styles.message}>
-        <StateView
-          title={t('link.invalid.title')}
-          message={t('link.invalid.subtitle')}
-        />
-      </View>
+const InvalidLink = ({onBack}: {onBack: () => void}) => (
+  <Screen title="" onBack={onBack}>
+    <View accessibilityRole="alert" style={styles.message}>
+      <StateView
+        title={t('link.invalid.title')}
+        message={t('link.invalid.subtitle')}
+      />
     </View>
-  );
-};
+  </Screen>
+);
 
 export const MovieDetailsRoute = withErrorBoundary(
   ({route, navigation}: RouteProps<'MovieDetails'>) => {
@@ -246,6 +241,5 @@ export const LibraryListRoute = withErrorBoundary(
 );
 
 const styles = StyleSheet.create({
-  screen: {flex: 1},
   message: {flex: 1, justifyContent: 'center'},
 });

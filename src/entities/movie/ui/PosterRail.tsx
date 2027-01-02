@@ -36,6 +36,40 @@ export const PosterRail = ({
   if (isEmpty && !isError && empty === undefined) {
     return null;
   }
+  const body = () => {
+    if (isError) {
+      return <ErrorView onRetry={onRetry} />;
+    }
+    if (movies === undefined) {
+      return (
+        <View style={styles.content}>
+          <Skeletons count={SKELETON_COUNT} style={styles.skeleton} />
+        </View>
+      );
+    }
+    if (isEmpty) {
+      return empty;
+    }
+    return (
+      <FlatList
+        horizontal
+        data={movies}
+        keyExtractor={movie => String(movie.id)}
+        renderItem={({item}) => (
+          <PosterCard
+            id={item.id}
+            title={item.title}
+            posterPath={item.posterPath}
+            width={CARD_WIDTH}
+            onPress={onOpenMovie}
+          />
+        )}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+        initialNumToRender={4}
+      />
+    );
+  };
   return (
     <View style={styles.rail}>
       <View style={styles.header}>
@@ -48,33 +82,7 @@ export const PosterRail = ({
           />
         )}
       </View>
-      {isError ? (
-        <ErrorView onRetry={onRetry} />
-      ) : movies === undefined ? (
-        <View style={styles.content}>
-          <Skeletons count={SKELETON_COUNT} style={styles.skeleton} />
-        </View>
-      ) : isEmpty ? (
-        empty
-      ) : (
-        <FlatList
-          horizontal
-          data={movies}
-          keyExtractor={movie => String(movie.id)}
-          renderItem={({item}) => (
-            <PosterCard
-              id={item.id}
-              title={item.title}
-              posterPath={item.posterPath}
-              width={CARD_WIDTH}
-              onPress={onOpenMovie}
-            />
-          )}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.content}
-          initialNumToRender={4}
-        />
-      )}
+      {body()}
     </View>
   );
 };

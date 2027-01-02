@@ -3,7 +3,6 @@ import React, {useEffect, useState} from 'react';
 import {AccessibilityInfo, ScrollView, StyleSheet, View} from 'react-native';
 import {OpenMovie} from '@entities/movie';
 import {trackEvent} from '@shared/lib/analytics';
-import {isLoadError} from '@shared/lib/feed';
 import {fill, t} from '@shared/lib/i18n';
 import {useScreenReader} from '@shared/lib/useAccessibilitySetting';
 import {radius, spacing} from '@shared/theme/themes';
@@ -15,7 +14,7 @@ import {Pressable} from '@shared/ui/Pressable';
 import {QueryView} from '@shared/ui/QueryView';
 import {Screen} from '@shared/ui/Screen';
 import {Skeleton} from '@shared/ui/Skeleton';
-import {ErrorView, StateView} from '@shared/ui/StateView';
+import {StateView} from '@shared/ui/StateView';
 import {Heading, Text} from '@shared/ui/Text';
 import {TextField} from '@shared/ui/TextField';
 import {
@@ -223,32 +222,33 @@ const Path = ({
         onSelect={setFrom}
       />
       <NodePicker title={t('dna.path.to')} selected={to} onSelect={setTo} />
-      {isLoadError(path) ? (
-        <ErrorView onRetry={path.refetch} />
-      ) : path.data === null ? (
-        <StateView title={t('dna.path.none')} />
-      ) : (
-        path.data !== undefined && (
-          <View style={styles.group}>
-            <Heading>
-              {fill(t('dna.path.steps'), {count: path.data.length - 1})}
-            </Heading>
-            {path.data.map(node => {
-              const link = node.linkToNext?.split(', ');
-              const roles = link && rolesLabel(link);
-              return (
-                <NodeRow
-                  key={node.key}
-                  node={node}
-                  detail={roles && `↓ ${roles}`}
-                  label={openLabel(node, roles)}
-                  onPress={() => onSelect(node)}
-                />
-              );
-            })}
-          </View>
-        )
-      )}
+      {/* Nothing shows until the two ends of the path are selected. */}
+      <QueryView query={path} skeleton={null}>
+        {steps =>
+          steps === null ? (
+            <StateView title={t('dna.path.none')} />
+          ) : (
+            <View style={styles.group}>
+              <Heading>
+                {fill(t('dna.path.steps'), {count: steps.length - 1})}
+              </Heading>
+              {steps.map(node => {
+                const link = node.linkToNext?.split(', ');
+                const roles = link && rolesLabel(link);
+                return (
+                  <NodeRow
+                    key={node.key}
+                    node={node}
+                    detail={roles && `↓ ${roles}`}
+                    label={openLabel(node, roles)}
+                    onPress={() => onSelect(node)}
+                  />
+                );
+              })}
+            </View>
+          )
+        }
+      </QueryView>
     </View>
   );
 };

@@ -37,6 +37,7 @@ import {bffGuestSignIn, bffRequest, configureBff} from '../src/shared/lib/bff';
 import {resetFlags} from '../src/shared/lib/flags';
 import {request} from '../src/shared/lib/http';
 import {installFakeSockets} from '../test-support/fakeSocket';
+import {flagsAnswer} from '../test-support/flags';
 import {pageDto, settle} from '../test-support/render';
 
 const requestMock = request as jest.Mock;
@@ -48,22 +49,6 @@ queryClient.setDefaultOptions({
   mutations: {gcTime: Infinity},
 });
 let renderer: ReactTestRenderer.ReactTestRenderer;
-
-const FLAG_NAMES = [
-  'bff_enabled',
-  'vibe_search',
-  'group_consensus',
-  'ai_companion',
-  'cinema_dna',
-  'cinema_dna_trakt',
-  'atmosphere',
-  'atmosphere_audio',
-  'bff_catalog',
-];
-const flagsAnswer = (on: string[]) => ({
-  flags: Object.fromEntries(FLAG_NAMES.map(name => [name, on.includes(name)])),
-  ttlSeconds: 900,
-});
 
 const withLabel = (label: string) =>
   renderer.root.findAll(

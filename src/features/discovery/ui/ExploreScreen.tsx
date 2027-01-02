@@ -9,15 +9,15 @@ import {
   useGenres,
   useInfiniteMovies,
 } from '@entities/movie';
-import {toFeed} from '@shared/lib/feed';
+import {firstLoad, toFeed} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {feedListProps} from '@shared/ui/ListFooter';
+import {QueryView} from '@shared/ui/QueryView';
 import {RemoteImage} from '@shared/ui/RemoteImage';
 import {Skeleton} from '@shared/ui/Skeleton';
-import {ErrorView} from '@shared/ui/StateView';
 import {Text} from '@shared/ui/Text';
 
 type ExploreScreenProps = {onOpenMovie: OpenMovie};
@@ -65,41 +65,43 @@ export const ExploreScreen = ({onOpenMovie}: ExploreScreenProps) => {
   const genres = useGenres();
   const [pageHeight, setPageHeight] = useState(0);
   const {items, ...feed} = toFeed(useInfiniteMovies({kind: 'discover'}));
+  // A page has the height of the screen, so the list waits for the layout.
+  const movies = pageHeight === 0 ? undefined : items;
 
   return (
     <View
       style={[styles.screen, {backgroundColor: colors.surface.canvas}]}
       onLayout={event => setPageHeight(event.nativeEvent.layout.height)}>
-      {feed.isError ? (
-        <ErrorView onRetry={feed.onRefresh} />
-      ) : items === undefined || pageHeight === 0 ? (
-        <Skeleton style={styles.screen} />
-      ) : (
-        <FlatList
-          pagingEnabled
-          data={items}
-          keyExtractor={movie => String(movie.id)}
-          renderItem={({item}) => (
-            <ExplorePage
-              movie={item}
-              genres={genreNames(item.genreIds, genres)}
-              height={pageHeight}
-              onOpenMovie={onOpenMovie}
-            />
-          )}
-          getItemLayout={(_, index) => ({
-            length: pageHeight,
-            offset: pageHeight * index,
-            index,
-          })}
-          // Each page has a large image, so few pages stay in memory.
-          windowSize={3}
-          initialNumToRender={1}
-          maxToRenderPerBatch={2}
-          showsVerticalScrollIndicator={false}
-          {...feedListProps(feed)}
-        />
-      )}
+      <QueryView
+        query={firstLoad(movies, feed)}
+        skeleton={<Skeleton style={styles.screen} />}>
+        {data => (
+          <FlatList
+            pagingEnabled
+            data={data}
+            keyExtractor={movie => String(movie.id)}
+            renderItem={({item}) => (
+              <ExplorePage
+                movie={item}
+                genres={genreNames(item.genreIds, genres)}
+                height={pageHeight}
+                onOpenMovie={onOpenMovie}
+              />
+            )}
+            getItemLayout={(_, index) => ({
+              length: pageHeight,
+              offset: pageHeight * index,
+              index,
+            })}
+            // Each page has a large image, so few pages stay in memory.
+            windowSize={3}
+            initialNumToRender={1}
+            maxToRenderPerBatch={2}
+            showsVerticalScrollIndicator={false}
+            {...feedListProps(feed)}
+          />
+        )}
+      </QueryView>
     </View>
   );
 };

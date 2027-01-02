@@ -104,6 +104,16 @@ const seatKind = (row: string, number: number): SeatKind => {
   return row >= 'G' ? 'premium' : 'standard';
 };
 
+const availabilityOf = (
+  cinemaIndex: number,
+  timeIndex: number,
+): Showtime['availability'] => {
+  if (cinemaIndex === 1 && timeIndex === 0) {
+    return 'soldOut';
+  }
+  return timeIndex === 2 ? 'filling' : 'available';
+};
+
 export const createMockBookingClient = ({
   latencyMs = 400,
   lockMs = 7 * 60 * 1000,
@@ -203,12 +213,7 @@ export const createMockBookingClient = ({
               format: FORMATS[(cinemaIndex + timeIndex) % FORMATS.length],
               priceFrom: 18000 + timeIndex * 2000 + cinemaIndex * 3000,
               demand: cinemaIndex === 0 && timeIndex === 1 ? 'high' : 'normal',
-              availability:
-                cinemaIndex === 1 && timeIndex === 0
-                  ? 'soldOut'
-                  : timeIndex === 2
-                  ? 'filling'
-                  : 'available',
+              availability: availabilityOf(cinemaIndex, timeIndex),
               seating: isLast ? 'open' : 'reserved',
             };
             showtimes.set(id, item);

@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import {OpenMovie} from '@entities/movie';
+import {APP_SCHEME} from '@shared/config';
 import {trackEvent} from '@shared/lib/analytics';
 import {fill, t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
@@ -45,7 +46,7 @@ type RoomScreenProps = {
   onLeave: () => void;
 };
 
-const joinUrl = (roomId: string) => `rn-movie-app://room/${roomId}`;
+const joinUrl = (roomId: string) => `${APP_SCHEME}://room/${roomId}`;
 
 const People = ({room}: {room: RoomState}) => (
   <View style={styles.section}>

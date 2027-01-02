@@ -61,6 +61,14 @@ export const signInReducer = (
   }
 };
 
+// The place of the user in the list of steps: start, approve, finish.
+export const signInStep = (state: SignInState): 0 | 1 | 2 => {
+  if (state.step === 'approval') {
+    return state.opened ? 2 : 1;
+  }
+  return state.step === 'exchanging' ? 2 : 0;
+};
+
 export const approvalUrl = (requestToken: string): string =>
   `https://www.themoviedb.org/auth/access?request_token=${encodeURIComponent(
     requestToken,

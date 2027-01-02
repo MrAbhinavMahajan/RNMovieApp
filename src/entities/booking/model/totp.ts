@@ -5,6 +5,18 @@
 const rotl = (value: number, bits: number): number =>
   (value << bits) | (value >>> (32 - bits));
 
+type Mix = (b: number, c: number, d: number) => number;
+
+const parity: Mix = (b, c, d) => b ^ c ^ d;
+
+// The function and the constant of each group of 20 steps.
+const ROUNDS: [mix: Mix, constant: number][] = [
+  [(b, c, d) => (b & c) | (~b & d), 0x5a827999],
+  [parity, 0x6ed9eba1],
+  [(b, c, d) => (b & c) | (b & d) | (c & d), 0x8f1bbcdc],
+  [parity, 0xca62c1d6],
+];
+
 export const sha1 = (message: number[]): number[] => {
   const bitLength = message.length * 8;
   const bytes = [...message, 0x80];
@@ -33,15 +45,8 @@ export const sha1 = (message: number[]): number[] => {
     }
     let [a, b, c, d, e] = hash;
     for (let i = 0; i < 80; i++) {
-      const [f, k] =
-        i < 20
-          ? [(b & c) | (~b & d), 0x5a827999]
-          : i < 40
-          ? [b ^ c ^ d, 0x6ed9eba1]
-          : i < 60
-          ? [(b & c) | (b & d) | (c & d), 0x8f1bbcdc]
-          : [b ^ c ^ d, 0xca62c1d6];
-      const next = (rotl(a, 5) + f + e + k + words[i]) | 0;
+      const [mix, constant] = ROUNDS[Math.floor(i / 20)];
+      const next = (rotl(a, 5) + mix(b, c, d) + e + constant + words[i]) | 0;
       e = d;
       d = c;
       c = rotl(b, 30);

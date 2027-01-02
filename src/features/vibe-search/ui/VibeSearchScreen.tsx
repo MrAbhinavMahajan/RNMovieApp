@@ -1,5 +1,5 @@
 import type {VibeResult} from '@contracts';
-import React, {ReactNode, memo, useEffect, useState} from 'react';
+import React, {ReactNode, memo, useCallback, useEffect, useState} from 'react';
 import {
   AccessibilityInfo,
   FlatList,
@@ -48,45 +48,51 @@ type VibeSearchScreenProps = {
 const ROW_POSTER_WIDTH = 80;
 const SKELETON_COUNT = 4;
 
-const ResultRow = memo(
-  ({result, onPress}: {result: VibeResult; onPress: OpenMovie}) => {
-    const details = resultDetails(result);
-    const where = whereToWatch(result);
-    return (
-      <Pressable
-        accessibilityLabel={[result.title, details, where]
-          .filter(Boolean)
-          .join(', ')}
-        onPress={() => onPress({id: result.tmdbId, title: result.title})}
-        style={styles.row}>
-        <RemoteImage
-          uri={imageUrl(result.posterPath, 'w185')}
-          fallback={result.title.charAt(0)}
-          style={styles.rowPoster}
-        />
-        <View style={styles.rowText}>
-          <Text variant="title" numberOfLines={1}>
-            {result.title}
+type ResultRowProps = {
+  result: VibeResult;
+  position: number;
+  onOpen: (movie: Parameters<OpenMovie>[0], position: number) => void;
+};
+
+// The handler is stable, so a new page of results does not render the rows
+// before it.
+const ResultRow = memo(({result, position, onOpen}: ResultRowProps) => {
+  const details = resultDetails(result);
+  const where = whereToWatch(result);
+  return (
+    <Pressable
+      accessibilityLabel={[result.title, details, where]
+        .filter(Boolean)
+        .join(', ')}
+      onPress={() => onOpen({id: result.tmdbId, title: result.title}, position)}
+      style={styles.row}>
+      <RemoteImage
+        uri={imageUrl(result.posterPath, 'w185')}
+        fallback={result.title.charAt(0)}
+        style={styles.rowPoster}
+      />
+      <View style={styles.rowText}>
+        <Text variant="title" numberOfLines={1}>
+          {result.title}
+        </Text>
+        {details !== '' && (
+          <Text variant="caption" numberOfLines={2}>
+            {details}
           </Text>
-          {details !== '' && (
-            <Text variant="caption" numberOfLines={2}>
-              {details}
-            </Text>
-          )}
-          <Text color="secondary" numberOfLines={2}>
-            {result.overview}
+        )}
+        <Text color="secondary" numberOfLines={2}>
+          {result.overview}
+        </Text>
+        <MovieMeta releaseDate={result.releaseDate} rating={result.rating} />
+        {where !== null && (
+          <Text variant="caption" color="secondary" numberOfLines={1}>
+            {where}
           </Text>
-          <MovieMeta releaseDate={result.releaseDate} rating={result.rating} />
-          {where !== null && (
-            <Text variant="caption" color="secondary" numberOfLines={1}>
-              {where}
-            </Text>
-          )}
-        </View>
-      </Pressable>
-    );
-  },
-);
+        )}
+      </View>
+    </Pressable>
+  );
+});
 
 export const VibeSearchScreen = ({
   typed,
@@ -123,6 +129,14 @@ export const VibeSearchScreen = ({
 
   const canSubmit =
     isEditing && typed.trim().length >= MIN_QUERY_LENGTH && !showResults;
+
+  const openResult = useCallback<ResultRowProps['onOpen']>(
+    (movie, position) => {
+      trackEvent('vibe_result_opened', {position});
+      onOpenMovie(movie);
+    },
+    [onOpenMovie],
+  );
 
   return (
     <View
@@ -172,27 +186,19 @@ export const VibeSearchScreen = ({
         )}
       </View>
 
-      {!showResults ? (
-        <View style={styles.screen}>{fallback}</View>
-      ) : search.status === 'loading' ? (
+      {!showResults && <View style={styles.screen}>{fallback}</View>}
+      {search.status === 'loading' && (
         <View accessibilityLabel={t('common.loading')} style={styles.results}>
           <Skeletons count={SKELETON_COUNT} style={styles.rowPoster} />
         </View>
-      ) : (
+      )}
+      {search.status === 'ready' && (
         <FlatList
           accessibilityLabel={t('vibe.results')}
           data={search.items}
           keyExtractor={result => String(result.tmdbId)}
-          renderItem={({item}) => (
-            <ResultRow
-              result={item}
-              onPress={movie => {
-                trackEvent('vibe_result_opened', {
-                  position: search.items.indexOf(item),
-                });
-                onOpenMovie(movie);
-              }}
-            />
+          renderItem={({item, index}) => (
+            <ResultRow result={item} position={index} onOpen={openResult} />
           )}
           contentContainerStyle={styles.results}
           keyboardDismissMode="on-drag"

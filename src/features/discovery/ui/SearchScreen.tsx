@@ -8,15 +8,16 @@ import {
   imageUrl,
   useInfiniteMovies,
 } from '@entities/movie';
-import {toFeed} from '@shared/lib/feed';
+import {firstLoad, toFeed} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
 import {radius, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {feedListProps} from '@shared/ui/ListFooter';
 import {Pressable} from '@shared/ui/Pressable';
+import {QueryView} from '@shared/ui/QueryView';
 import {RemoteImage} from '@shared/ui/RemoteImage';
 import {Skeletons} from '@shared/ui/Skeleton';
-import {ErrorView, StateView} from '@shared/ui/StateView';
+import {StateView} from '@shared/ui/StateView';
 import {Text} from '@shared/ui/Text';
 import {searchSource} from '../model/lists';
 
@@ -78,34 +79,36 @@ export const SearchScreen = ({
   }
   return (
     <View style={screenStyle}>
-      {feed.isError ? (
-        <ErrorView onRetry={feed.onRefresh} />
-      ) : items === undefined ? (
-        <View style={styles.results}>
-          <Skeletons count={SKELETON_COUNT} style={styles.rowPoster} />
-        </View>
-      ) : (
-        <FlatList
-          accessibilityLabel={t('discovery.search.results')}
-          data={items}
-          keyExtractor={movie => String(movie.id)}
-          renderItem={({item}) => (
-            <MovieRow
-              id={item.id}
-              title={item.title}
-              overview={item.overview}
-              posterPath={item.posterPath}
-              releaseDate={item.releaseDate}
-              rating={item.rating}
-              onPress={onOpenMovie}
-            />
-          )}
-          contentContainerStyle={styles.results}
-          keyboardDismissMode="on-drag"
-          ListEmptyComponent={<StateView title={t('empty.generic.title')} />}
-          {...feedListProps(feed)}
-        />
-      )}
+      <QueryView
+        query={firstLoad(items, feed)}
+        skeleton={
+          <View style={styles.results}>
+            <Skeletons count={SKELETON_COUNT} style={styles.rowPoster} />
+          </View>
+        }>
+        {movies => (
+          <FlatList
+            accessibilityLabel={t('discovery.search.results')}
+            data={movies}
+            keyExtractor={movie => String(movie.id)}
+            renderItem={({item}) => (
+              <MovieRow
+                id={item.id}
+                title={item.title}
+                overview={item.overview}
+                posterPath={item.posterPath}
+                releaseDate={item.releaseDate}
+                rating={item.rating}
+                onPress={onOpenMovie}
+              />
+            )}
+            contentContainerStyle={styles.results}
+            keyboardDismissMode="on-drag"
+            ListEmptyComponent={<StateView title={t('empty.generic.title')} />}
+            {...feedListProps(feed)}
+          />
+        )}
+      </QueryView>
     </View>
   );
 };

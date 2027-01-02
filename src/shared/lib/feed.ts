@@ -22,3 +22,9 @@ export const toFeed = <T>(query: UseInfiniteQueryResult<T>) => ({
 });
 
 export type Feed = Omit<ReturnType<typeof toFeed>, 'items'>;
+
+// The first load of a feed, as the query that QueryView shows.
+export const firstLoad = <T>(
+  items: T | undefined,
+  feed: Pick<Feed, 'isError' | 'onRefresh'>,
+) => ({data: items, isError: feed.isError, refetch: feed.onRefresh});
