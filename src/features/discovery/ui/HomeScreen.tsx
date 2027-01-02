@@ -2,13 +2,13 @@ import React from 'react';
 import {RefreshControl, ScrollView, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {MovieListId, OpenMovie, useMovies} from '@entities/movie';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, ratio, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {QueryView} from '@shared/ui/QueryView';
 import {Skeleton} from '@shared/ui/Skeleton';
 import {useRefreshMovies} from '../hooks/useRefreshMovies';
 import {HOME_RAILS} from '../model/lists';
-import {HERO_ASPECT_RATIO, HeroCarousel} from './HeroCarousel';
+import {HeroCarousel} from './HeroCarousel';
 import {MovieListRail} from './MovieListRail';
 
 type HomeScreenProps = {
@@ -65,5 +65,5 @@ export const HomeScreen = ({
 
 const styles = StyleSheet.create({
   content: {gap: spacing.lg, paddingBottom: spacing.lg},
-  heroSkeleton: {aspectRatio: HERO_ASPECT_RATIO, borderRadius: radius.none},
+  heroSkeleton: {aspectRatio: ratio.video, borderRadius: radius.none},
 });

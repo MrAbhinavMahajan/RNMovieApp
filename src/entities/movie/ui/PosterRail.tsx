@@ -1,13 +1,13 @@
 import React, {ReactNode} from 'react';
 import {FlatList, StyleSheet, View} from 'react-native';
 import {t} from '@shared/lib/i18n';
-import {spacing} from '@shared/theme/themes';
+import {ratio, spacing, touchTarget} from '@shared/theme/themes';
 import {IconButton} from '@shared/ui/IconButton';
 import {Skeletons} from '@shared/ui/Skeleton';
 import {ErrorView} from '@shared/ui/StateView';
 import {Heading} from '@shared/ui/Text';
 import {Movie, OpenMovie} from '../model';
-import {POSTER_ASPECT_RATIO, PosterCard} from './PosterCard';
+import {PosterCard} from './PosterCard';
 
 const CARD_WIDTH = 116;
 const SKELETON_COUNT = 4;
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 44,
+    minHeight: touchTarget,
     paddingHorizontal: spacing.lg,
   },
   title: {flex: 1},
@@ -101,5 +101,5 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
   },
-  skeleton: {width: CARD_WIDTH, aspectRatio: POSTER_ASPECT_RATIO},
+  skeleton: {width: CARD_WIDTH, aspectRatio: ratio.poster},
 });

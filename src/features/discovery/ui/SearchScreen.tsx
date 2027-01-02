@@ -5,18 +5,16 @@ import {
   MovieMeta,
   OpenMovie,
   PosterGrid,
-  imageUrl,
+  PosterRow,
+  PosterRowSkeletons,
   useInfiniteMovies,
 } from '@entities/movie';
 import {firstLoad, toFeed} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
-import {radius, spacing} from '@shared/theme/themes';
+import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {feedListProps} from '@shared/ui/ListFooter';
-import {Pressable} from '@shared/ui/Pressable';
 import {QueryView} from '@shared/ui/QueryView';
-import {RemoteImage} from '@shared/ui/RemoteImage';
-import {Skeletons} from '@shared/ui/Skeleton';
 import {StateView} from '@shared/ui/StateView';
 import {Text} from '@shared/ui/Text';
 import {searchSource} from '../model/lists';
@@ -27,7 +25,6 @@ type SearchScreenProps = {
   onOpenMovie: OpenMovie;
 };
 
-const ROW_POSTER_WIDTH = 80;
 const SKELETON_COUNT = 4;
 
 type MovieRowProps = Pick<
@@ -36,25 +33,15 @@ type MovieRowProps = Pick<
 > & {onPress: OpenMovie};
 
 const MovieRow = memo(({onPress, ...movie}: MovieRowProps) => (
-  <Pressable
-    accessibilityLabel={movie.title}
-    onPress={() => onPress(movie)}
-    style={styles.row}>
-    <RemoteImage
-      uri={imageUrl(movie.posterPath, 'w185')}
-      fallback={movie.title.charAt(0)}
-      style={styles.rowPoster}
-    />
-    <View style={styles.rowText}>
-      <Text variant="title" numberOfLines={1}>
-        {movie.title}
-      </Text>
-      <Text color="secondary" numberOfLines={3}>
-        {movie.overview}
-      </Text>
-      <MovieMeta releaseDate={movie.releaseDate} rating={movie.rating} />
-    </View>
-  </Pressable>
+  <PosterRow
+    title={movie.title}
+    posterPath={movie.posterPath}
+    onPress={() => onPress(movie)}>
+    <Text color="secondary" numberOfLines={3}>
+      {movie.overview}
+    </Text>
+    <MovieMeta releaseDate={movie.releaseDate} rating={movie.rating} />
+  </PosterRow>
 ));
 
 export const SearchScreen = ({
@@ -83,7 +70,7 @@ export const SearchScreen = ({
         query={firstLoad(items, feed)}
         skeleton={
           <View style={styles.results}>
-            <Skeletons count={SKELETON_COUNT} style={styles.rowPoster} />
+            <PosterRowSkeletons count={SKELETON_COUNT} />
           </View>
         }>
         {movies => (
@@ -116,11 +103,4 @@ export const SearchScreen = ({
 const styles = StyleSheet.create({
   screen: {flex: 1},
   results: {gap: spacing.md, padding: spacing.lg},
-  row: {flexDirection: 'row', gap: spacing.md},
-  rowPoster: {
-    width: ROW_POSTER_WIDTH,
-    aspectRatio: 2 / 3,
-    borderRadius: radius.md,
-  },
-  rowText: {flex: 1, gap: spacing.xs},
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import {ActivityIndicator, StyleSheet} from 'react-native';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Pressable} from './Pressable';
 import {Text} from './Text';
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: stroke.thin,
     borderRadius: radius.md,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,

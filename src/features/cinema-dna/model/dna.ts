@@ -1,10 +1,10 @@
 import type {GraphNeighbourhood, GraphNode} from '@contracts';
-import {MessageKey, fill, t} from '@shared/lib/i18n';
+import {fill, t, tOr} from '@shared/lib/i18n';
 
 export type DnaTab = 'explore' | 'path' | 'taste';
 
 export const roleLabel = (role: string): string =>
-  t(`dna.role.${role}` as MessageKey) ?? role;
+  tOr(`dna.role.${role}`, role);
 
 export const rolesLabel = (roles: string[]): string =>
   roles.map(roleLabel).join(', ');

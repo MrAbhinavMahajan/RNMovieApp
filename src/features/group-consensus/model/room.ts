@@ -54,9 +54,15 @@ export const fitPercent = (fit: number): number => Math.round(fit * 100);
 
 export {whereLabel} from '@shared/lib/watch';
 
-const ERROR_KEYS = ['room_full', 'room_closed', 'room_not_found'] as const;
+// The refusals that have their own message.
+const KNOWN_ERRORS = ['room_full', 'room_closed', 'room_not_found'] as const;
+
+const isKnownError = (code: string): code is (typeof KNOWN_ERRORS)[number] =>
+  (KNOWN_ERRORS as readonly string[]).includes(code);
 
 export const roomErrorMessage = (code: string): string =>
-  (ERROR_KEYS as readonly string[]).includes(code)
-    ? t(`room.error.${code as (typeof ERROR_KEYS)[number]}`)
-    : t('room.error.generic');
+  t(isKnownError(code) ? `room.error.${code}` : 'room.error.generic');
+
+// A refusal of these kinds ends the visit: the user cannot be in the room.
+export const isFatalError = (code: string): boolean =>
+  code === 'unauthorized' || isKnownError(code);

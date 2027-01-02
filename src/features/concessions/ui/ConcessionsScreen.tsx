@@ -1,28 +1,26 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
-import {useQuery} from '@tanstack/react-query';
 import {
   Draft,
   LockBanner,
   OrderSummary,
-  bookingClient,
   priceOrder,
   useBookingStore,
   useLockSeconds,
 } from '@entities/booking';
 import {t} from '@shared/lib/i18n';
 import {formatMoney} from '@shared/lib/money';
-import {spacing} from '@shared/theme/themes';
+import {spacing, touchTarget} from '@shared/theme/themes';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {QueryView} from '@shared/ui/QueryView';
 import {Skeletons} from '@shared/ui/Skeleton';
 import {Stepper} from '@shared/ui/Stepper';
 import {Text} from '@shared/ui/Text';
+import {useMenu} from '../api/menuApi';
 
 const MAX_OF_ONE_ITEM = 10;
 const SKELETON_COUNT = 3;
-const ROW_HEIGHT = 44;
 
 type ConcessionsScreenProps = {
   draft: Draft;
@@ -39,10 +37,7 @@ export const ConcessionsScreen = ({
 }: ConcessionsScreenProps) => {
   const setQuantity = useBookingStore(state => state.setQuantity);
   const isHeld = useLockSeconds() > 0;
-  const menu = useQuery({
-    queryKey: ['booking', 'menu', draft.showtime.cinemaId],
-    queryFn: () => bookingClient().listMenu(draft.showtime.cinemaId),
-  });
+  const menu = useMenu(draft.showtime.cinemaId);
   const quantityOf = (itemId: string) =>
     draft.cart.find(line => line.item.id === itemId)?.quantity ?? 0;
 
@@ -88,5 +83,5 @@ export const ConcessionsScreen = ({
 const styles = StyleSheet.create({
   row: {flexDirection: 'row', alignItems: 'center', gap: spacing.md},
   grow: {flex: 1},
-  skeleton: {height: ROW_HEIGHT},
+  skeleton: {height: touchTarget},
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import {StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
 import {radius} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
+import {hiddenFromScreenReader} from './a11y';
 
 type SkeletonProps = {style?: StyleProp<ViewStyle>};
 
@@ -9,8 +10,7 @@ export const Skeleton = ({style}: SkeletonProps) => {
   const {colors} = useTheme();
   return (
     <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...hiddenFromScreenReader}
       style={[
         styles.block,
         {backgroundColor: colors.surface.placeholder},

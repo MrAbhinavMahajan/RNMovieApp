@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {t} from '@shared/lib/i18n';
+import {hiddenFromScreenReader} from './a11y';
 import {Pressable} from './Pressable';
 import {Text} from './Text';
 
@@ -16,8 +17,7 @@ export const ExpandableText = ({text, lines}: ExpandableTextProps) => {
     <View>
       <Text numberOfLines={isExpanded ? undefined : lines}>{text}</Text>
       <Text
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
+        {...hiddenFromScreenReader}
         style={styles.measure}
         onTextLayout={event => setLineCount(event.nativeEvent.lines.length)}>
         {text}

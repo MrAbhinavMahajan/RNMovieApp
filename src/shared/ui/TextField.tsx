@@ -1,6 +1,6 @@
 import React from 'react';
 import {StyleSheet, TextInput, TextInputProps, View} from 'react-native';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, spacing, stroke, touchTarget} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Text} from './Text';
 
@@ -41,8 +41,8 @@ export const TextField = ({label, help, ...input}: TextFieldProps) => {
 const styles = StyleSheet.create({
   field: {gap: spacing.xs},
   input: {
-    minHeight: 44,
-    borderWidth: 1,
+    minHeight: touchTarget,
+    borderWidth: stroke.thin,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
   },

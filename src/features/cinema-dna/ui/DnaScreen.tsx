@@ -5,11 +5,12 @@ import {OpenMovie} from '@entities/movie';
 import {trackEvent} from '@shared/lib/analytics';
 import {fill, t} from '@shared/lib/i18n';
 import {useScreenReader} from '@shared/lib/useAccessibilitySetting';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {AttributionFooter} from '@shared/ui/AttributionFooter';
 import {Button} from '@shared/ui/Button';
 import {Chip} from '@shared/ui/Chip';
+import {ChipRow} from '@shared/ui/ChipRow';
 import {Pressable} from '@shared/ui/Pressable';
 import {QueryView} from '@shared/ui/QueryView';
 import {Screen} from '@shared/ui/Screen';
@@ -102,7 +103,7 @@ const Explore = ({
           <StateView title={t('dna.empty')} />
         ) : (
           <View style={styles.section}>
-            <View style={styles.toolbar}>
+            <ChipRow>
               <Chip
                 label={t(showList ? 'dna.view.graph' : 'dna.view.list')}
                 onPress={() => setAsList(!showList)}
@@ -115,7 +116,7 @@ const Explore = ({
                   }
                 />
               )}
-            </View>
+            </ChipRow>
             {showList ? (
               <>
                 <Heading>{data.center.label}</Heading>
@@ -321,6 +322,7 @@ export const DnaScreen = ({
         {TABS.map(item => (
           <Chip
             key={item}
+            role="tab"
             label={t(`dna.tab.${item}`)}
             selected={tab === item}
             onPress={() => setTab(item)}
@@ -366,11 +368,10 @@ const styles = StyleSheet.create({
   },
   content: {padding: spacing.lg},
   section: {gap: spacing.md},
-  toolbar: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
   group: {gap: spacing.xs},
   row: {
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: stroke.thin,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,

@@ -1,7 +1,6 @@
 import React, {useEffect} from 'react';
 import {ActivityIndicator, StyleSheet, View} from 'react-native';
-import {useQuery} from '@tanstack/react-query';
-import {PendingOrder, Ticket, bookingClient} from '@entities/booking';
+import {PendingOrder, Ticket} from '@entities/booking';
 import {t} from '@shared/lib/i18n';
 import {formatMoney} from '@shared/lib/money';
 import {spacing} from '@shared/theme/themes';
@@ -9,7 +8,7 @@ import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {Text} from '@shared/ui/Text';
-import {statusDelay} from '../model/backoff';
+import {useOrderStatus} from '../api/orderApi';
 
 type DisputeRecoveryScreenProps = {
   order: PendingOrder;
@@ -28,15 +27,7 @@ export const DisputeRecoveryScreen = ({
   onBack,
 }: DisputeRecoveryScreenProps) => {
   const {colors} = useTheme();
-  const status = useQuery({
-    queryKey: ['booking', 'order', order.orderId],
-    queryFn: () => bookingClient().getOrder(order.orderId),
-    refetchInterval: query =>
-      query.state.data === undefined || query.state.data.status === 'pending'
-        ? statusDelay(query.state.dataUpdateCount)
-        : false,
-    staleTime: 0,
-  });
+  const status = useOrderStatus(order.orderId);
   const result = status.data;
 
   useEffect(() => {
@@ -84,9 +75,7 @@ export const DisputeRecoveryScreen = ({
         </Text>
       </View>
       {status.isError && (
-        <Text style={{color: colors.status.danger}}>
-          {t('error.generic.subtitle')}
-        </Text>
+        <Text color="danger">{t('error.generic.subtitle')}</Text>
       )}
     </FlowScreen>
   );

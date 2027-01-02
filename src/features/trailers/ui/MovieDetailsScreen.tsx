@@ -6,6 +6,7 @@ import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {useCardStyle} from '@shared/theme/useCardStyle';
 import {useTheme} from '@shared/theme/useTheme';
+import {ChipRow} from '@shared/ui/ChipRow';
 import {ExpandableText} from '@shared/ui/ExpandableText';
 import {IconButton} from '@shared/ui/IconButton';
 import {ListFooter} from '@shared/ui/ListFooter';
@@ -68,7 +69,7 @@ export const MovieDetailsScreen = ({
           )}
         </QueryView>
         {primaryAction}
-        <View style={styles.actions}>{actions}</View>
+        <ChipRow>{actions}</ChipRow>
       </View>
       <PosterRail
         title={t('movies.list.similar')}
@@ -124,7 +125,6 @@ const styles = StyleSheet.create({
   content: {gap: spacing.md, paddingBottom: spacing.xxl},
   sections: {gap: spacing.lg},
   section: {gap: spacing.sm, paddingHorizontal: spacing.lg},
-  actions: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
   reviewSkeleton: {height: REVIEW_SKELETON_HEIGHT},
   review: {marginHorizontal: spacing.lg},
 });

@@ -1,5 +1,10 @@
 import {fontScale} from '../src/shared/theme/scale';
-import {ThemeColors, ThemeMode, themeColors} from '../src/shared/theme/themes';
+import {
+  ThemeColors,
+  ThemeMode,
+  themeColors,
+  typographyFor,
+} from '../src/shared/theme/themes';
 import {resolveMode} from '../src/shared/theme/useTheme';
 
 const luminance = (hex: string): number => {
@@ -75,4 +80,13 @@ describe('theme preference', () => {
 test('text on a tablet is not larger than 1.3 times the design size', () => {
   expect(fontScale(375, 835)).toBe(1);
   expect(fontScale(1024, 1366)).toBe(1.3);
+});
+
+test('the text styles follow the size of the window', () => {
+  const phone = typographyFor(375, 835);
+  expect(phone.body.fontSize).toBe(14);
+  expect(typographyFor(1024, 1366).body.fontSize).toBeCloseTo(14 * 1.3, 0);
+  // The same size gives the same objects, so a style does not change.
+  expect(typographyFor(375, 835)).toBe(typographyFor(375, 835));
+  expect(typographyFor(375, 835).body).toEqual(phone.body);
 });

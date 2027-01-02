@@ -1,6 +1,6 @@
 import React from 'react';
 import {useBookingStore} from '@entities/booking';
-import {formatDate, t} from '@shared/lib/i18n';
+import {formatDate, formatTime, t} from '@shared/lib/i18n';
 import {useCardStyle} from '@shared/theme/useCardStyle';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {Pressable} from '@shared/ui/Pressable';
@@ -24,7 +24,7 @@ export const TicketsScreen = ({onOpen, onBack}: TicketsScreenProps) => {
         tickets.map(ticket => {
           const when = `${formatDate(
             ticket.startsAt.slice(0, 10),
-          )} · ${ticket.startsAt.slice(11, 16)}`;
+          )} · ${formatTime(ticket.startsAt)}`;
           return (
             <Pressable
               key={ticket.id}

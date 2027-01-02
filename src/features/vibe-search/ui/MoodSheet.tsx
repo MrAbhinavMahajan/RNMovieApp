@@ -4,13 +4,14 @@ import React from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {isLoadError} from '@shared/lib/feed';
 import {fill, t} from '@shared/lib/i18n';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Pressable} from '@shared/ui/Pressable';
 import {Sheet} from '@shared/ui/Sheet';
 import {Skeleton} from '@shared/ui/Skeleton';
 import {ErrorView} from '@shared/ui/StateView';
 import {Text} from '@shared/ui/Text';
+import {hiddenFromScreenReader} from '@shared/ui/a11y';
 import {useMoods} from '../api/vibeApi';
 import {moodLabel} from '../model/vibe';
 
@@ -20,6 +21,9 @@ type MoodSheetProps = {
   onSelect: (mood: MoodName | null) => void;
   onClose: () => void;
 };
+
+const STRIP_WIDTH = 64;
+const STRIP_HEIGHT = 36;
 
 type RowProps = {
   label: string;
@@ -35,7 +39,7 @@ const Row = ({label, detail, swatches = [], selected, onPress}: RowProps) => {
     <Pressable
       accessibilityRole="radio"
       accessibilityLabel={detail ? `${label}, ${detail}` : label}
-      accessibilityState={{selected}}
+      accessibilityState={{checked: selected}}
       onPress={onPress}
       style={[
         styles.row,
@@ -43,8 +47,7 @@ const Row = ({label, detail, swatches = [], selected, onPress}: RowProps) => {
       ]}>
       {/* The name says the mood. The colors are for the eye only. */}
       <View
-        importantForAccessibility="no-hide-descendants"
-        accessibilityElementsHidden
+        {...hiddenFromScreenReader}
         style={[styles.strip, {borderColor: colors.border.subtle}]}>
         {swatches.map((hex, index) => (
           <View
@@ -120,15 +123,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderWidth: 1,
+    borderWidth: stroke.thin,
     borderRadius: radius.md,
     padding: spacing.sm,
   },
   strip: {
     flexDirection: 'row',
-    width: 64,
-    height: 36,
-    borderWidth: 1,
+    width: STRIP_WIDTH,
+    height: STRIP_HEIGHT,
+    borderWidth: stroke.thin,
     borderRadius: radius.md,
     overflow: 'hidden',
   },

@@ -8,5 +8,6 @@ export * from './model/totp';
 export * from './model/types';
 export {useBookingStore, useDraft} from './store';
 export type {Draft} from './store';
-export {LockBanner, useLockSeconds} from './ui/LockBanner';
+export {useLockSeconds} from './hooks/useSeatLock';
+export {LockBanner} from './ui/LockBanner';
 export {OrderSummary} from './ui/OrderSummary';

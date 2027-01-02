@@ -58,8 +58,7 @@ export const ProfileScreen = ({
         <View accessibilityRole="alert" accessibilityLiveRegion="polite">
           <StateView
             title={t('profile.error')}
-            actionLabel={t('common.retry')}
-            onAction={account.refetch}
+            action={{label: t('common.retry'), onPress: account.refetch}}
           />
         </View>
       ) : (

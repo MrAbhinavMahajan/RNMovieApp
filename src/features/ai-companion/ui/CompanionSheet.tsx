@@ -2,7 +2,6 @@ import React, {useEffect, useState} from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
-  Linking,
   ScrollView,
   StyleSheet,
   View,
@@ -13,7 +12,7 @@ import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {Chip} from '@shared/ui/Chip';
-import {Pressable} from '@shared/ui/Pressable';
+import {ExternalLink} from '@shared/ui/ExternalLink';
 import {QueryView} from '@shared/ui/QueryView';
 import {Sheet} from '@shared/ui/Sheet';
 import {Skeleton} from '@shared/ui/Skeleton';
@@ -99,11 +98,13 @@ export const CompanionSheet = ({
                   <>
                     <View style={styles.modes} accessibilityRole="radiogroup">
                       <Chip
+                        role="radio"
                         label={t('companion.mode.pre')}
                         selected={!seen}
                         onPress={() => setSeen(false)}
                       />
                       <Chip
+                        role="radio"
                         label={t('companion.mode.post')}
                         selected={seen}
                         onPress={() => setSeen(true)}
@@ -168,21 +169,14 @@ export const CompanionSheet = ({
                         {t('companion.answer.sources')}
                       </Text>
                       {answer.citations.map(url => (
-                        <Pressable
-                          key={url}
-                          accessibilityRole="link"
-                          accessibilityLabel={url}
-                          onPress={() => {
-                            Linking.openURL(url).catch(() => undefined);
-                          }}
-                          style={styles.source}>
+                        <ExternalLink key={url} url={url} label={url}>
                           <Text
                             variant="caption"
-                            numberOfLines={1}
-                            style={{color: colors.action.primary}}>
+                            color="link"
+                            numberOfLines={1}>
                             {url}
                           </Text>
-                        </Pressable>
+                        </ExternalLink>
                       ))}
                     </View>
                   )}
@@ -202,6 +196,5 @@ const styles = StyleSheet.create({
   modes: {flexDirection: 'row', gap: spacing.sm},
   loading: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
   sources: {gap: spacing.xs},
-  source: {justifyContent: 'center'},
   skeleton: {height: 120},
 });

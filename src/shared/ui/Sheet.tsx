@@ -2,7 +2,7 @@ import React, {ReactNode} from 'react';
 import {Modal, Pressable as RNPressable, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useReduceMotion} from '@shared/lib/useAccessibilitySetting';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {IconButton} from './IconButton';
 import {Heading} from './Text';
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   fill: {flex: 1},
   sheet: {
     maxHeight: '80%',
-    borderTopWidth: 1,
+    borderTopWidth: stroke.thin,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
     paddingHorizontal: spacing.lg,

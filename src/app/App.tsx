@@ -46,7 +46,7 @@ focusManager.setEventListener(setFocused => {
 });
 
 const App = () => {
-  const {mode} = useTheme();
+  const {isDark} = useTheme();
   const accountId = useSessionStore(state => state.accountId);
 
   // One account must not see the cached data or the tickets of a different
@@ -83,11 +83,7 @@ const App = () => {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <ErrorBoundary>
-          <StatusBar
-            barStyle={
-              mode === 'light-editorial' ? 'dark-content' : 'light-content'
-            }
-          />
+          <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
           <OfflineBanner />
           <RootNavigator />
         </ErrorBoundary>

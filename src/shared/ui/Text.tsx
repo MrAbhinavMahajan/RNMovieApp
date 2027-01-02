@@ -3,10 +3,20 @@ import {Text as RNText, TextProps as RNTextProps} from 'react-native';
 import {ThemeColors, TypographyVariant} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 
+type TextColor = keyof ThemeColors['text'] | 'danger' | 'link' | 'inverse';
+
 export type TextProps = RNTextProps & {
   variant?: TypographyVariant;
-  color?: keyof ThemeColors['text'];
+  color?: TextColor;
 };
+
+const textColor = (colors: ThemeColors, color: TextColor): string =>
+  ({
+    ...colors.text,
+    danger: colors.status.danger,
+    link: colors.action.primary,
+    inverse: colors.surface.canvas,
+  }[color]);
 
 export const Text = ({
   variant = 'body',
@@ -18,7 +28,7 @@ export const Text = ({
   return (
     <RNText
       maxFontSizeMultiplier={2}
-      style={[typography[variant], {color: colors.text[color]}, style]}
+      style={[typography[variant], {color: textColor(colors, color)}, style]}
       {...rest}
     />
   );
@@ -29,14 +39,11 @@ export const Heading = (props: TextProps) => (
 );
 
 // An error that a screen reader reads when it shows.
-export const ErrorText = ({style, ...rest}: TextProps) => {
-  const {colors} = useTheme();
-  return (
-    <Text
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
-      style={[{color: colors.status.danger}, style]}
-      {...rest}
-    />
-  );
-};
+export const ErrorText = (props: TextProps) => (
+  <Text
+    color="danger"
+    accessibilityRole="alert"
+    accessibilityLiveRegion="polite"
+    {...props}
+  />
+);

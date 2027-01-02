@@ -20,6 +20,3 @@ export const dateLabel = (date: string): string =>
     day: 'numeric',
     month: 'short',
   }).format(new Date(`${date}T12:00:00`));
-
-// A showtime has the time of the cinema, with no time zone.
-export const timeLabel = (startsAt: string): string => startsAt.slice(11, 16);

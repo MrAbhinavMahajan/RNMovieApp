@@ -7,17 +7,19 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import {MovieMeta, OpenMovie, imageUrl} from '@entities/movie';
+import {
+  MovieMeta,
+  OpenMovie,
+  PosterRow,
+  PosterRowSkeletons,
+} from '@entities/movie';
 import {trackEvent} from '@shared/lib/analytics';
 import {fill, t} from '@shared/lib/i18n';
-import {radius, spacing} from '@shared/theme/themes';
+import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {AttributionFooter} from '@shared/ui/AttributionFooter';
 import {Chip} from '@shared/ui/Chip';
 import {ListFooter, feedListProps} from '@shared/ui/ListFooter';
-import {Pressable} from '@shared/ui/Pressable';
-import {RemoteImage} from '@shared/ui/RemoteImage';
-import {Skeletons} from '@shared/ui/Skeleton';
 import {StateView} from '@shared/ui/StateView';
 import {Text} from '@shared/ui/Text';
 import {useVibeSearch} from '../hooks/useVibeSearch';
@@ -45,7 +47,6 @@ type VibeSearchScreenProps = {
   fallback: ReactNode;
 };
 
-const ROW_POSTER_WIDTH = 80;
 const SKELETON_COUNT = 4;
 
 type ResultRowProps = {
@@ -60,37 +61,28 @@ const ResultRow = memo(({result, position, onOpen}: ResultRowProps) => {
   const details = resultDetails(result);
   const where = whereToWatch(result);
   return (
-    <Pressable
-      accessibilityLabel={[result.title, details, where]
-        .filter(Boolean)
-        .join(', ')}
-      onPress={() => onOpen({id: result.tmdbId, title: result.title}, position)}
-      style={styles.row}>
-      <RemoteImage
-        uri={imageUrl(result.posterPath, 'w185')}
-        fallback={result.title.charAt(0)}
-        style={styles.rowPoster}
-      />
-      <View style={styles.rowText}>
-        <Text variant="title" numberOfLines={1}>
-          {result.title}
+    <PosterRow
+      title={result.title}
+      posterPath={result.posterPath}
+      label={[result.title, details, where].filter(Boolean).join(', ')}
+      onPress={() =>
+        onOpen({id: result.tmdbId, title: result.title}, position)
+      }>
+      {details !== '' && (
+        <Text variant="caption" numberOfLines={2}>
+          {details}
         </Text>
-        {details !== '' && (
-          <Text variant="caption" numberOfLines={2}>
-            {details}
-          </Text>
-        )}
-        <Text color="secondary" numberOfLines={2}>
-          {result.overview}
+      )}
+      <Text color="secondary" numberOfLines={2}>
+        {result.overview}
+      </Text>
+      <MovieMeta releaseDate={result.releaseDate} rating={result.rating} />
+      {where !== null && (
+        <Text variant="caption" color="secondary" numberOfLines={1}>
+          {where}
         </Text>
-        <MovieMeta releaseDate={result.releaseDate} rating={result.rating} />
-        {where !== null && (
-          <Text variant="caption" color="secondary" numberOfLines={1}>
-            {where}
-          </Text>
-        )}
-      </View>
-    </Pressable>
+      )}
+    </PosterRow>
   );
 });
 
@@ -189,7 +181,7 @@ export const VibeSearchScreen = ({
       {!showResults && <View style={styles.screen}>{fallback}</View>}
       {search.status === 'loading' && (
         <View accessibilityLabel={t('common.loading')} style={styles.results}>
-          <Skeletons count={SKELETON_COUNT} style={styles.rowPoster} />
+          <PosterRowSkeletons count={SKELETON_COUNT} />
         </View>
       )}
       {search.status === 'ready' && (
@@ -240,11 +232,4 @@ const styles = StyleSheet.create({
   },
   notice: {paddingHorizontal: spacing.lg, paddingBottom: spacing.sm},
   results: {gap: spacing.md, padding: spacing.lg},
-  row: {flexDirection: 'row', gap: spacing.md},
-  rowPoster: {
-    width: ROW_POSTER_WIDTH,
-    aspectRatio: 2 / 3,
-    borderRadius: radius.md,
-  },
-  rowText: {flex: 1, gap: spacing.xs},
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import {StyleSheet} from 'react-native';
 import {useBookingStore} from '@entities/booking';
 import {t} from '@shared/lib/i18n';
+import {touchTarget} from '@shared/theme/themes';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {QueryView} from '@shared/ui/QueryView';
 import {RadioRow} from '@shared/ui/RadioRow';
@@ -9,7 +10,6 @@ import {Skeletons} from '@shared/ui/Skeleton';
 import {useCities} from '../api/showtimesApi';
 
 const SKELETON_COUNT = 4;
-const ROW_HEIGHT = 44;
 
 type CitySelectScreenProps = {onSelected: () => void; onBack: () => void};
 
@@ -44,4 +44,4 @@ export const CitySelectScreen = ({
   );
 };
 
-const styles = StyleSheet.create({skeleton: {height: ROW_HEIGHT}});
+const styles = StyleSheet.create({skeleton: {height: touchTarget}});

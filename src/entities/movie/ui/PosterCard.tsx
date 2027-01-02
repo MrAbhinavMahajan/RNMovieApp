@@ -3,11 +3,9 @@ import {StyleSheet, View} from 'react-native';
 import {Icon, IconName} from '@shared/ui/Icon';
 import {Pressable} from '@shared/ui/Pressable';
 import {RemoteImage} from '@shared/ui/RemoteImage';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, ratio, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {OpenMovie, imageUrl} from '../model';
-
-export const POSTER_ASPECT_RATIO = 2 / 3;
 
 type PosterCardProps = {
   id: number;
@@ -45,7 +43,7 @@ export const PosterCard = memo(
 );
 
 const styles = StyleSheet.create({
-  poster: {aspectRatio: POSTER_ASPECT_RATIO, borderRadius: radius.md},
+  poster: {aspectRatio: ratio.poster, borderRadius: radius.md},
   badge: {
     position: 'absolute',
     top: spacing.xs,

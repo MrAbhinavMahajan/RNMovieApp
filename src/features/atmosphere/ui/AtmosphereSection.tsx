@@ -1,11 +1,11 @@
 import React from 'react';
-import {Linking, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {trackEvent} from '@shared/lib/analytics';
 import {fill, t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
-import {useTheme} from '@shared/theme/useTheme';
 import {Chip} from '@shared/ui/Chip';
-import {Pressable} from '@shared/ui/Pressable';
+import {ChipRow} from '@shared/ui/ChipRow';
+import {ExternalLink} from '@shared/ui/ExternalLink';
 import {ErrorText, Heading, Text} from '@shared/ui/Text';
 import {useAlerts, useAtmosphere, useSetAlert} from '../api/atmosphereApi';
 import {AlertKind, alertKindsOf, byKind, toggleKind} from '../model/atmosphere';
@@ -24,7 +24,6 @@ export const AtmosphereSection = ({
   movieId,
   cityId,
 }: AtmosphereSectionProps) => {
-  const {colors} = useTheme();
   const atmosphere = useAtmosphere(movieId);
   const alerts = useAlerts();
   const setAlert = useSetAlert(movieId, cityId);
@@ -37,7 +36,7 @@ export const AtmosphereSection = ({
       {alerts.data !== undefined && (
         <View style={styles.block}>
           <Heading>{t('atmosphere.alert.title')}</Heading>
-          <View style={styles.chips}>
+          <ChipRow>
             {KINDS.map(kind => (
               <Chip
                 key={kind}
@@ -52,7 +51,7 @@ export const AtmosphereSection = ({
                 }}
               />
             ))}
-          </View>
+          </ChipRow>
           {setAlert.isError && (
             <ErrorText>{t('error.generic.subtitle')}</ErrorText>
           )}
@@ -71,19 +70,15 @@ export const AtmosphereSection = ({
             return url === null ? (
               <Text key={line}>{line}</Text>
             ) : (
-              <Pressable
+              <ExternalLink
                 key={line}
-                accessibilityRole="link"
-                accessibilityLabel={fill(t('atmosphere.track.open'), {
-                  title: track.title,
-                })}
-                onPress={() => {
-                  trackEvent('atmosphere_link_opened', {kind: 'track'});
-                  Linking.openURL(url).catch(() => undefined);
-                }}
-                style={styles.link}>
-                <Text style={{color: colors.action.primary}}>{line}</Text>
-              </Pressable>
+                url={url}
+                label={fill(t('atmosphere.track.open'), {title: track.title})}
+                onOpen={() =>
+                  trackEvent('atmosphere_link_opened', {kind: 'track'})
+                }>
+                <Text color="link">{line}</Text>
+              </ExternalLink>
             );
           })}
         </View>
@@ -119,6 +114,4 @@ const styles = StyleSheet.create({
   section: {gap: spacing.lg},
   block: {gap: spacing.sm},
   group: {gap: spacing.xs},
-  chips: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
-  link: {justifyContent: 'center'},
 });

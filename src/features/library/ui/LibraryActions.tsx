@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {t} from '@shared/lib/i18n';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Icon, IconName} from '@shared/ui/Icon';
 import {Pressable} from '@shared/ui/Pressable';
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderWidth: 1,
+    borderWidth: stroke.thin,
     borderRadius: radius.md,
   },
   // The full width of the row, so the stars are on their own line.

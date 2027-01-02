@@ -1,5 +1,4 @@
 import React, {useMemo, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useBookingStore} from '@entities/booking';
 import {OpenMovie} from '@entities/movie';
@@ -11,9 +10,9 @@ import {RoomEntryScreen, RoomScreen} from '@features/group-consensus';
 import {useLibrary} from '@features/library';
 import {useFlag} from '@shared/lib/flags';
 import {t} from '@shared/lib/i18n';
-import {spacing} from '@shared/theme/themes';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
+import {ProfileLinks, useMovieNavigation} from './common';
 import {RootNavigation, RouteProps} from './types';
 
 // The routes and the entry points of the features that have a flag. A
@@ -21,12 +20,6 @@ import {RootNavigation, RouteProps} from './types';
 
 const useSignedIn = (): boolean =>
   useSessionStore(state => state.accountId !== null);
-
-const useOpenMovie = (): OpenMovie => {
-  const navigation = useNavigation<RootNavigation>();
-  return ({id, title}) =>
-    navigation.navigate('MovieDetails', {movieId: id, title});
-};
 
 // Goes back, or to the first screen when the room opened from a link.
 const useLeave = () => {
@@ -47,9 +40,7 @@ const useLeave = () => {
 export const RoomEntryRoute = withErrorBoundary(
   ({navigation}: RouteProps<'RoomEntry'>) => (
     <RoomEntryScreen
-      signedIn
-      cityId={useBookingStore(state => state.cityId)}
-      defaultName=""
+      entry={{mode: 'create', cityId: useBookingStore(state => state.cityId)}}
       onEntered={(roomId, displayName) =>
         navigation.replace('Room', {roomId, displayName})
       }
@@ -65,10 +56,7 @@ export const RoomJoinRoute = withErrorBoundary(
     const leave = useLeave();
     return (
       <RoomEntryScreen
-        roomId={route.params.roomId}
-        signedIn={signedIn}
-        cityId={null}
-        defaultName=""
+        entry={{mode: 'join', roomId: route.params.roomId, signedIn}}
         onEntered={(roomId, displayName) =>
           navigation.replace('Room', {roomId, displayName})
         }
@@ -81,7 +69,7 @@ export const RoomJoinRoute = withErrorBoundary(
 export const RoomRoute = withErrorBoundary(({route}: RouteProps<'Room'>) => {
   const signedIn = useSignedIn();
   const leave = useLeave();
-  const openMovie = useOpenMovie();
+  const {openMovie} = useMovieNavigation();
   return (
     <RoomScreen
       roomId={route.params.roomId}
@@ -95,7 +83,7 @@ export const RoomRoute = withErrorBoundary(({route}: RouteProps<'Room'>) => {
 export const CinemaDnaRoute = withErrorBoundary(
   ({route, navigation}: RouteProps<'CinemaDna'>) => {
     const accountId = useSessionStore(state => state.accountId) ?? '';
-    const openMovie = useOpenMovie();
+    const {openMovie} = useMovieNavigation();
     const rated = useLibrary('rated', accountId);
     const favorites = useLibrary('favorites', accountId);
     // A list that failed counts as empty, so the other list still gives a taste.
@@ -193,7 +181,7 @@ export const ProfileExtras = ({onOpenMovie}: {onOpenMovie: OpenMovie}) => {
     <>
       {atmosphere && <AlertsInbox onOpenMovie={onOpenMovie} />}
       {(rooms || dna) && (
-        <View style={styles.links}>
+        <ProfileLinks>
           {rooms && (
             <Button
               variant="secondary"
@@ -208,12 +196,8 @@ export const ProfileExtras = ({onOpenMovie}: {onOpenMovie: OpenMovie}) => {
               onPress={() => navigation.navigate('CinemaDna')}
             />
           )}
-        </View>
+        </ProfileLinks>
       )}
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  links: {gap: spacing.sm, paddingHorizontal: spacing.lg},
-});

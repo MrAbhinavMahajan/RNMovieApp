@@ -19,11 +19,12 @@ import {useTheme} from '@shared/theme/useTheme';
 import {AttributionFooter} from '@shared/ui/AttributionFooter';
 import {Button} from '@shared/ui/Button';
 import {Chip} from '@shared/ui/Chip';
+import {ChipRow} from '@shared/ui/ChipRow';
 import {Pressable} from '@shared/ui/Pressable';
 import {Screen} from '@shared/ui/Screen';
 import {StateView} from '@shared/ui/StateView';
 import {ErrorText, Heading, Text} from '@shared/ui/Text';
-import {useRoom} from '../hooks/useRoom';
+import {RoomController, useRoom} from '../hooks/useRoom';
 import {
   answeredCount,
   chipLabel,
@@ -46,6 +47,10 @@ type RoomScreenProps = {
   onLeave: () => void;
 };
 
+// The views of a room, one for each status. Each has the state of the
+// server, and the ones with controls have the controller.
+type StageProps = {room: RoomState; controller: RoomController};
+
 const joinUrl = (roomId: string) => `${APP_SCHEME}://room/${roomId}`;
 
 const People = ({room}: {room: RoomState}) => (
@@ -67,14 +72,212 @@ const People = ({room}: {room: RoomState}) => (
   </View>
 );
 
+// Before the first state of the server: its refusal, or the wait for it.
+const Entering = ({
+  errorCode,
+  onLeave,
+}: {
+  errorCode: string | null;
+  onLeave: () => void;
+}) => {
+  const {colors} = useTheme();
+  return errorCode !== null ? (
+    <View accessibilityRole="alert" accessibilityLiveRegion="polite">
+      <StateView
+        title={roomErrorMessage(errorCode)}
+        action={{label: t('common.back'), onPress: onLeave}}
+      />
+    </View>
+  ) : (
+    <View style={styles.center}>
+      <ActivityIndicator
+        accessibilityLabel={t('live.connecting')}
+        color={colors.text.primary}
+      />
+    </View>
+  );
+};
+
+const Lobby = ({room, controller}: StageProps) => {
+  const chips = me(room)?.chips ?? [];
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={t('room.share')}
+        onPress={() => {
+          Share.share({
+            message: fill(t('room.share.message'), {url: joinUrl(room.roomId)}),
+          }).catch(() => undefined);
+        }}
+      />
+      <People room={room} />
+      <View style={styles.section}>
+        <Heading>{t('room.vibes.title')}</Heading>
+        <ChipRow>
+          {VIBE_CHIPS.map(chip => (
+            <Chip
+              key={chip}
+              label={chipLabel(chip)}
+              selected={chips.includes(chip)}
+              onPress={() => controller.setChips(toggleChip(chips, chip))}
+            />
+          ))}
+        </ChipRow>
+      </View>
+      {isHost(room) ? (
+        <Button label={t('room.start')} onPress={controller.start} />
+      ) : (
+        <Text color="secondary" accessibilityLiveRegion="polite">
+          {t('room.start.wait')}
+        </Text>
+      )}
+    </>
+  );
+};
+
+const Voting = ({room, controller}: StageProps) => {
+  const card = nextCard(room);
+  return (
+    <>
+      {card !== null ? (
+        <>
+          <Text color="secondary" accessibilityLiveRegion="polite">
+            {fill(t('room.card.position'), {
+              position: answeredCount(room) + 1,
+              total: room.deck.length,
+            })}
+          </Text>
+          <SwipeCard
+            key={card.tmdbId}
+            card={card}
+            onAnswer={verdict => controller.swipe(card.tmdbId, verdict)}
+          />
+          <Text variant="caption" color="secondary">
+            {t('room.card.hint')}
+          </Text>
+        </>
+      ) : (
+        <Text accessibilityLiveRegion="polite">{t('room.waiting')}</Text>
+      )}
+      <People room={room} />
+      {isHost(room) && (
+        <Button
+          variant="secondary"
+          label={t('room.finish')}
+          onPress={controller.finish}
+        />
+      )}
+    </>
+  );
+};
+
+const Mediating = () => {
+  const {colors} = useTheme();
+  return (
+    <View style={styles.center} accessibilityLiveRegion="polite">
+      <ActivityIndicator color={colors.text.primary} />
+      <Text>{t('room.mediating')}</Text>
+    </View>
+  );
+};
+
+const Result = ({
+  room,
+  onOpenMovie,
+}: {
+  room: RoomState;
+  onOpenMovie?: OpenMovie;
+}) => {
+  const cardStyle = useCardStyle();
+  const picks = room.result?.picks ?? [];
+  if (picks.length === 0) {
+    return <StateView title={t('room.result.none')} />;
+  }
+  return (
+    <View style={styles.section}>
+      <Heading>{t('room.result.title')}</Heading>
+      {picks.map((pick, index) => {
+        const lines = [
+          whereLabel(pick),
+          pick.rationale,
+          fill(t('room.result.fit'), {percent: fitPercent(pick.minFit)}),
+        ].filter(Boolean);
+        const content = (
+          <>
+            <Text variant="title">{`${index + 1}. ${pick.title}`}</Text>
+            {lines.map(line => (
+              <Text key={line} color="secondary">
+                {line}
+              </Text>
+            ))}
+          </>
+        );
+        return onOpenMovie ? (
+          <Pressable
+            key={pick.tmdbId}
+            accessibilityLabel={[pick.title, ...lines].join(', ')}
+            onPress={() => onOpenMovie({id: pick.tmdbId, title: pick.title})}
+            style={cardStyle}>
+            {content}
+          </Pressable>
+        ) : (
+          <View key={pick.tmdbId} accessible style={cardStyle}>
+            {content}
+          </View>
+        );
+      })}
+      {/* The movies are of TMDB, and the streaming services of JustWatch. */}
+      <AttributionFooter
+        lines={[
+          t('attribution.tmdb'),
+          ...(picks.some(pick => pick.streamingOn.length > 0)
+            ? [t('attribution.justwatch')]
+            : []),
+        ]}
+      />
+    </View>
+  );
+};
+
+const Stage = ({
+  controller,
+  onOpenMovie,
+  onLeave,
+}: {
+  controller: RoomController;
+  onOpenMovie?: OpenMovie;
+  onLeave: () => void;
+}) => {
+  const {room, errorCode} = controller;
+  if (room === null) {
+    return <Entering errorCode={errorCode} onLeave={onLeave} />;
+  }
+  switch (room.status) {
+    case 'expired':
+      return (
+        <StateView
+          title={t('room.expired')}
+          action={{label: t('common.back'), onPress: onLeave}}
+        />
+      );
+    case 'lobby':
+      return <Lobby room={room} controller={controller} />;
+    case 'voting':
+      return <Voting room={room} controller={controller} />;
+    case 'mediating':
+      return <Mediating />;
+    default:
+      return <Result room={room} onOpenMovie={onOpenMovie} />;
+  }
+};
+
 export const RoomScreen = ({
   roomId,
   displayName,
   onOpenMovie,
   onLeave,
 }: RoomScreenProps) => {
-  const {colors} = useTheme();
-  const cardStyle = useCardStyle();
   const controller = useRoom(roomId, displayName);
   const {room, connection, errorCode} = controller;
   const people = room?.participants.length ?? 0;
@@ -108,163 +311,6 @@ export const RoomScreen = ({
     onLeave();
   };
 
-  let body: React.ReactNode;
-  if (room === null) {
-    body =
-      errorCode !== null ? (
-        <View accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <StateView
-            title={roomErrorMessage(errorCode)}
-            actionLabel={t('common.back')}
-            onAction={onLeave}
-          />
-        </View>
-      ) : (
-        <View style={styles.center}>
-          <ActivityIndicator
-            accessibilityLabel={t('live.connecting')}
-            color={colors.text.primary}
-          />
-        </View>
-      );
-  } else if (room.status === 'expired') {
-    body = (
-      <StateView
-        title={t('room.expired')}
-        actionLabel={t('common.back')}
-        onAction={onLeave}
-      />
-    );
-  } else if (room.status === 'lobby') {
-    const chips = me(room)?.chips ?? [];
-    body = (
-      <>
-        <Button
-          variant="secondary"
-          label={t('room.share')}
-          onPress={() => {
-            Share.share({
-              message: fill(t('room.share.message'), {url: joinUrl(roomId)}),
-            }).catch(() => undefined);
-          }}
-        />
-        <People room={room} />
-        <View style={styles.section}>
-          <Heading>{t('room.vibes.title')}</Heading>
-          <View style={styles.chips}>
-            {VIBE_CHIPS.map(chip => (
-              <Chip
-                key={chip}
-                label={chipLabel(chip)}
-                selected={chips.includes(chip)}
-                onPress={() => controller.setChips(toggleChip(chips, chip))}
-              />
-            ))}
-          </View>
-        </View>
-        {isHost(room) ? (
-          <Button label={t('room.start')} onPress={controller.start} />
-        ) : (
-          <Text color="secondary" accessibilityLiveRegion="polite">
-            {t('room.start.wait')}
-          </Text>
-        )}
-      </>
-    );
-  } else if (room.status === 'voting') {
-    const card = nextCard(room);
-    body = (
-      <>
-        {card !== null ? (
-          <>
-            <Text color="secondary" accessibilityLiveRegion="polite">
-              {fill(t('room.card.position'), {
-                position: answeredCount(room) + 1,
-                total: room.deck.length,
-              })}
-            </Text>
-            <SwipeCard
-              key={card.tmdbId}
-              card={card}
-              onAnswer={verdict => controller.swipe(card.tmdbId, verdict)}
-            />
-            <Text variant="caption" color="secondary">
-              {t('room.card.hint')}
-            </Text>
-          </>
-        ) : (
-          <Text accessibilityLiveRegion="polite">{t('room.waiting')}</Text>
-        )}
-        <People room={room} />
-        {isHost(room) && (
-          <Button
-            variant="secondary"
-            label={t('room.finish')}
-            onPress={controller.finish}
-          />
-        )}
-      </>
-    );
-  } else if (room.status === 'mediating') {
-    body = (
-      <View style={styles.center} accessibilityLiveRegion="polite">
-        <ActivityIndicator color={colors.text.primary} />
-        <Text>{t('room.mediating')}</Text>
-      </View>
-    );
-  } else {
-    const picks = room.result?.picks ?? [];
-    body =
-      picks.length === 0 ? (
-        <StateView title={t('room.result.none')} />
-      ) : (
-        <View style={styles.section}>
-          <Heading>{t('room.result.title')}</Heading>
-          {picks.map((pick, index) => {
-            const lines = [
-              whereLabel(pick),
-              pick.rationale,
-              fill(t('room.result.fit'), {percent: fitPercent(pick.minFit)}),
-            ].filter(Boolean);
-            const content = (
-              <>
-                <Text variant="title">{`${index + 1}. ${pick.title}`}</Text>
-                {lines.map(line => (
-                  <Text key={line} color="secondary">
-                    {line}
-                  </Text>
-                ))}
-              </>
-            );
-            return onOpenMovie ? (
-              <Pressable
-                key={pick.tmdbId}
-                accessibilityLabel={[pick.title, ...lines].join(', ')}
-                onPress={() =>
-                  onOpenMovie({id: pick.tmdbId, title: pick.title})
-                }
-                style={cardStyle}>
-                {content}
-              </Pressable>
-            ) : (
-              <View key={pick.tmdbId} accessible style={cardStyle}>
-                {content}
-              </View>
-            );
-          })}
-          {/* The movies are of TMDB, and the streaming services of JustWatch. */}
-          <AttributionFooter
-            lines={[
-              t('attribution.tmdb'),
-              ...(picks.some(pick => pick.streamingOn.length > 0)
-                ? [t('attribution.justwatch')]
-                : []),
-            ]}
-          />
-        </View>
-      );
-  }
-
   return (
     <Screen title={t('room.title')} onBack={leave}>
       {connection === 'offline' && (
@@ -281,7 +327,13 @@ export const RoomScreen = ({
           {roomErrorMessage(errorCode)}
         </ErrorText>
       )}
-      <ScrollView contentContainerStyle={styles.content}>{body}</ScrollView>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Stage
+          controller={controller}
+          onOpenMovie={onOpenMovie}
+          onLeave={onLeave}
+        />
+      </ScrollView>
     </Screen>
   );
 };
@@ -289,7 +341,6 @@ export const RoomScreen = ({
 const styles = StyleSheet.create({
   content: {gap: spacing.lg, padding: spacing.lg},
   section: {gap: spacing.sm},
-  chips: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
   center: {alignItems: 'center', gap: spacing.md, padding: spacing.xl},
   notice: {paddingHorizontal: spacing.lg, paddingTop: spacing.sm},
 });

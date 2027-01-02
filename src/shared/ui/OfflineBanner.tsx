@@ -24,7 +24,7 @@ export const OfflineBanner = () => {
           backgroundColor: colors.text.primary,
         },
       ]}>
-      <Text variant="caption" style={{color: colors.surface.canvas}}>
+      <Text variant="caption" color="inverse">
         {t('common.offline')}
       </Text>
     </View>

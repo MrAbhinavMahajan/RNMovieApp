@@ -1,6 +1,6 @@
 import React, {memo} from 'react';
 import {StyleSheet} from 'react-native';
-import {radius} from '@shared/theme/themes';
+import {iconSize, radius, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Icon, IconName} from '@shared/ui/Icon';
 import {Pressable} from '@shared/ui/Pressable';
@@ -40,7 +40,7 @@ export const SeatButton = memo(
           {borderColor: colors.text.primary, backgroundColor: background},
         ]}>
         {icon !== null ? (
-          <Icon name={icon} size={20} color={foreground} />
+          <Icon name={icon} size={iconSize.md} color={foreground} />
         ) : (
           <Text variant="caption">{number}</Text>
         )}
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   seat: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: stroke.thin,
     borderRadius: radius.md,
   },
 });

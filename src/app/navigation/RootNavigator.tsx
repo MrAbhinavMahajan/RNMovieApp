@@ -153,14 +153,14 @@ const MainTabs = () => {
 // or link can open them. A link that arrives then is kept, and it opens
 // after the sign-in ('lastUnhandled').
 export const RootNavigator = () => {
-  const {colors, mode} = useTheme();
+  const {colors, isDark} = useTheme();
   const isSignedIn = useSessionStore(state => state.accountId !== null);
   const rooms = useFlag('group_consensus');
   const cinemaDna = useFlag('cinema_dna');
   const theme = useMemo(
     () => ({
       ...DefaultTheme,
-      dark: mode !== 'light-editorial',
+      dark: isDark,
       colors: {
         ...DefaultTheme.colors,
         primary: colors.action.primary,
@@ -170,7 +170,7 @@ export const RootNavigator = () => {
         border: colors.border.subtle,
       },
     }),
-    [colors, mode],
+    [colors, isDark],
   );
   return (
     <NavigationContainer linking={linking} theme={theme}>

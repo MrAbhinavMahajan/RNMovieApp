@@ -22,7 +22,7 @@ import {
 } from '../src/features/group-consensus/model/room';
 import {BffError, bffGuestSignIn, bffRequest} from '../src/shared/lib/bff';
 import {installFakeSockets} from '../test-support/fakeSocket';
-import {renderScreen} from '../test-support/render';
+import {renderScreen, typeIn} from '../test-support/render';
 
 const bffMock = bffRequest as jest.Mock;
 const guestMock = bffGuestSignIn as jest.Mock;
@@ -146,13 +146,12 @@ describe('the screen that starts or joins a room', () => {
     const onEntered = jest.fn();
     const screen = await renderScreen(
       <RoomEntryScreen
-        signedIn
-        cityId={null}
-        defaultName="Asha"
+        entry={{mode: 'create', cityId: null}}
         onEntered={onEntered}
         onBack={jest.fn()}
       />,
     );
+    await typeIn(screen.renderer, 'Your name in the room', 'Asha');
     await screen.press('Start the room');
     expect(bffMock).not.toHaveBeenCalled();
     expect(onEntered).not.toHaveBeenCalled();
@@ -174,13 +173,12 @@ describe('the screen that starts or joins a room', () => {
   test('a new room with no name is not made', async () => {
     const screen = await renderScreen(
       <RoomEntryScreen
-        signedIn
-        cityId="BLR"
-        defaultName="  "
+        entry={{mode: 'create', cityId: 'BLR'}}
         onEntered={jest.fn()}
         onBack={jest.fn()}
       />,
     );
+    await typeIn(screen.renderer, 'Your name in the room', '  ');
     await screen.press('Start the room');
     expect(bffMock).not.toHaveBeenCalled();
   });
@@ -189,14 +187,12 @@ describe('the screen that starts or joins a room', () => {
     const onEntered = jest.fn();
     const screen = await renderScreen(
       <RoomEntryScreen
-        roomId={ROOM_ID}
-        signedIn={false}
-        cityId={null}
-        defaultName="Ben"
+        entry={{mode: 'join', roomId: ROOM_ID, signedIn: false}}
         onEntered={onEntered}
         onBack={jest.fn()}
       />,
     );
+    await typeIn(screen.renderer, 'Your name in the room', 'Ben');
     await screen.press('Join');
     expect(guestMock).toHaveBeenCalledWith(ROOM_ID);
     expect(onEntered).toHaveBeenCalledWith(ROOM_ID, 'Ben');
@@ -207,14 +203,12 @@ describe('the screen that starts or joins a room', () => {
     const onEntered = jest.fn();
     const guest = await renderScreen(
       <RoomEntryScreen
-        roomId={ROOM_ID}
-        signedIn={false}
-        cityId={null}
-        defaultName="Ben"
+        entry={{mode: 'join', roomId: ROOM_ID, signedIn: false}}
         onEntered={onEntered}
         onBack={jest.fn()}
       />,
     );
+    await typeIn(guest.renderer, 'Your name in the room', 'Ben');
     await guest.press('Join');
     expect(onEntered).not.toHaveBeenCalled();
     expect(
@@ -225,14 +219,12 @@ describe('the screen that starts or joins a room', () => {
     guestMock.mockClear();
     const member = await renderScreen(
       <RoomEntryScreen
-        roomId={ROOM_ID}
-        signedIn
-        cityId={null}
-        defaultName="Asha"
+        entry={{mode: 'join', roomId: ROOM_ID, signedIn: true}}
         onEntered={onEntered}
         onBack={jest.fn()}
       />,
     );
+    await typeIn(member.renderer, 'Your name in the room', 'Asha');
     await member.press('Join');
     expect(guestMock).not.toHaveBeenCalled();
     expect(onEntered).toHaveBeenCalledWith(ROOM_ID, 'Asha');

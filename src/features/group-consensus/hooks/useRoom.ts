@@ -1,6 +1,7 @@
 import type {RoomState, VibeChip} from '@contracts';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {LiveSocket, SocketStatus, openLiveSocket} from '@shared/lib/socket';
+import {isFatalError} from '../model/room';
 
 export interface RoomController {
   room: RoomState | null;
@@ -13,9 +14,6 @@ export interface RoomController {
   finish: () => void;
   leave: () => void;
 }
-
-// A refusal of these kinds ends the visit: the user cannot be in the room.
-const FATAL = ['room_full', 'room_closed', 'room_not_found', 'unauthorized'];
 
 // The live state of a room. The server sends the whole state after each
 // change, and again after a reconnection, so the hook keeps the newest one.
@@ -41,7 +39,7 @@ export const useRoom = (
         setErrorCode(null);
       } else if (event.type === 'error') {
         setErrorCode(event.code);
-        if (FATAL.includes(event.code)) {
+        if (isFatalError(event.code)) {
           socket.close();
         }
       }

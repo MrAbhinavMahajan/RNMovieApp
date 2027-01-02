@@ -5,6 +5,7 @@ import {onlineManager} from '@tanstack/react-query';
 import {withErrorBoundary} from '../src/app/ErrorBoundary';
 import {themeColors} from '../src/shared/theme/themes';
 import {useThemeStore} from '../src/shared/theme/useTheme';
+import {Chip} from '../src/shared/ui/Chip';
 import {ExpandableText} from '../src/shared/ui/ExpandableText';
 import {OfflineBanner} from '../src/shared/ui/OfflineBanner';
 import {Pressable} from '../src/shared/ui/Pressable';
@@ -128,4 +129,40 @@ test('the offline banner shows only without a connection', async () => {
 
   await ReactTestRenderer.act(() => onlineManager.setOnline(true));
   expect(renderer.toJSON()).toBeNull();
+});
+
+test('Text has the colors of an error, a link and the offline banner', async () => {
+  const dark = themeColors['dark-cinema'];
+  const colorOf = async (color: 'danger' | 'link' | 'inverse') => {
+    const renderer = await render(<Text color={color}>Words</Text>);
+    const text = renderer.root.find(node => (node.type as unknown) === 'Text');
+    return StyleSheet.flatten(text.props.style).color;
+  };
+  expect(await colorOf('danger')).toBe(dark.status.danger);
+  expect(await colorOf('link')).toBe(dark.action.primary);
+  expect(await colorOf('inverse')).toBe(dark.surface.canvas);
+});
+
+test('a chip is a button, a radio or a tab for a screen reader', async () => {
+  const chip = async (role?: 'radio' | 'tab') => {
+    const renderer = await render(
+      <Chip label="Chip" role={role} selected onPress={jest.fn()} />,
+    );
+    const {accessibilityRole, accessibilityState} = renderer.root.find(
+      node => node.props.accessibilityLabel === 'Chip',
+    ).props;
+    return {accessibilityRole, accessibilityState};
+  };
+  expect(await chip()).toEqual({
+    accessibilityRole: 'button',
+    accessibilityState: {selected: true},
+  });
+  expect(await chip('radio')).toEqual({
+    accessibilityRole: 'radio',
+    accessibilityState: {checked: true},
+  });
+  expect(await chip('tab')).toEqual({
+    accessibilityRole: 'tab',
+    accessibilityState: {selected: true},
+  });
 });

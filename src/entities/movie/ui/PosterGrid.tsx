@@ -2,13 +2,13 @@ import React from 'react';
 import {FlatList, StyleSheet, View, useWindowDimensions} from 'react-native';
 import {Feed} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
-import {spacing} from '@shared/theme/themes';
+import {ratio, spacing} from '@shared/theme/themes';
 import {IconName} from '@shared/ui/Icon';
 import {feedListProps} from '@shared/ui/ListFooter';
 import {Skeletons} from '@shared/ui/Skeleton';
 import {ErrorView, StateView} from '@shared/ui/StateView';
 import {Movie, OpenMovie} from '../model';
-import {POSTER_ASPECT_RATIO, PosterCard} from './PosterCard';
+import {PosterCard} from './PosterCard';
 
 const COLUMNS = 3;
 const GAP = spacing.sm;
@@ -44,7 +44,7 @@ export const PosterGrid = ({
       <View style={[styles.content, styles.row, styles.wrap]}>
         <Skeletons
           count={SKELETON_COUNT}
-          style={{width: cardWidth, aspectRatio: POSTER_ASPECT_RATIO}}
+          style={{width: cardWidth, aspectRatio: ratio.poster}}
         />
       </View>
     );

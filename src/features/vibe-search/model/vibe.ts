@@ -1,5 +1,5 @@
 import type {MoodName, VibeFilters, VibeParsed, VibeResult} from '@contracts';
-import {MessageKey, fill, t} from '@shared/lib/i18n';
+import {fill, t, tOr} from '@shared/lib/i18n';
 import {whereLabel} from '@shared/lib/watch';
 
 // A query shorter than this is not a description.
@@ -22,7 +22,7 @@ export interface VibeEdits {
 export const NO_EDITS: VibeEdits = {removed: [], mood: undefined};
 
 export const moodLabel = (mood: string): string =>
-  t(`vibe.mood.${mood}` as MessageKey) ?? mood;
+  tOr(`vibe.mood.${mood}`, mood);
 
 const yearsLabel = ({yearFrom, yearTo}: VibeFilters): string | null => {
   if (yearFrom !== null && yearTo !== null) {

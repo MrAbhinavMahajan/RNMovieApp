@@ -1,5 +1,4 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
 import {
   CommonActions,
   StackActions,
@@ -22,9 +21,9 @@ import {SeatMapScreen} from '@features/seat-map';
 import {CitySelectScreen, ShowtimesScreen} from '@features/showtimes';
 import {TicketScreen, TicketsScreen} from '@features/tickets';
 import {t} from '@shared/lib/i18n';
-import {spacing} from '@shared/theme/themes';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
+import {ProfileLinks} from './common';
 import {RootNavigation, RouteProps} from './types';
 
 // The booking flow: city, showtimes, waiting room, seats, snacks, offers,
@@ -292,7 +291,7 @@ export const BookingLinks = () => {
   const navigation = useNavigation<RootNavigation>();
   const hasPendingOrder = useBookingStore(state => state.pendingOrder !== null);
   return (
-    <View style={styles.links}>
+    <ProfileLinks>
       {hasPendingOrder && (
         <Button
           label={t('booking.pending.link')}
@@ -304,10 +303,6 @@ export const BookingLinks = () => {
         label={t('booking.tickets.title')}
         onPress={() => navigation.navigate('Tickets')}
       />
-    </View>
+    </ProfileLinks>
   );
 };
-
-const styles = StyleSheet.create({
-  links: {gap: spacing.sm, paddingHorizontal: spacing.lg},
-});

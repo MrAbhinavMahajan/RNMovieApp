@@ -1,9 +1,9 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Ticket} from '@entities/booking';
-import {formatDate, t} from '@shared/lib/i18n';
+import {formatDate, formatTime, t} from '@shared/lib/i18n';
 import {formatMoney} from '@shared/lib/money';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
@@ -29,7 +29,7 @@ export const TicketScreen = ({ticket, onDone}: TicketScreenProps) => {
         </Text>
         <Text color="secondary">
           {formatDate(ticket.startsAt.slice(0, 10))} ·{' '}
-          {ticket.startsAt.slice(11, 16)}
+          {formatTime(ticket.startsAt)}
         </Text>
       </View>
       <View
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     padding: spacing.lg,
-    borderWidth: 2,
+    borderWidth: stroke.thick,
     borderRadius: radius.lg,
   },
   digits: {letterSpacing: CODE_LETTER_SPACING},

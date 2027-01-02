@@ -1,20 +1,15 @@
 import React, {useState} from 'react';
-import {Linking, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import WebView from 'react-native-webview';
 import {APP_ORIGIN} from '@shared/config';
 import {getLocale, t} from '@shared/lib/i18n';
-import {radius} from '@shared/theme/themes';
-import {Pressable} from '@shared/ui/Pressable';
+import {radius, ratio} from '@shared/theme/themes';
+import {ExternalLink, openExternally} from '@shared/ui/ExternalLink';
 import {Skeleton} from '@shared/ui/Skeleton';
 import {StateView} from '@shared/ui/StateView';
 import {Text} from '@shared/ui/Text';
 import {useTrailerKey} from '../api/detailsApi';
 import {decideNavigation, trailerHtml, trailerWatchUrl} from '../model/trailer';
-
-const openExternally = (url: string) => {
-  // The promise rejects when no app can open the URL.
-  Linking.openURL(url).catch(() => undefined);
-};
 
 export const TrailerPlayer = ({movieId}: {movieId: number}) => {
   const {data: trailerKey, isPending} = useTrailerKey(movieId);
@@ -31,8 +26,7 @@ export const TrailerPlayer = ({movieId}: {movieId: number}) => {
       <View style={[styles.player, styles.failed]} accessibilityRole="alert">
         <StateView
           title={t('details.trailer.error')}
-          actionLabel={t('details.trailer.open')}
-          onAction={openInYouTube}
+          action={{label: t('details.trailer.open'), onPress: openInYouTube}}
         />
       </View>
     );
@@ -62,21 +56,20 @@ export const TrailerPlayer = ({movieId}: {movieId: number}) => {
         />
       </View>
       {/* YouTube shows some errors in the player, where the app cannot see them. */}
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={t('details.trailer.open')}
-        onPress={openInYouTube}
+      <ExternalLink
+        url={trailerWatchUrl(trailerKey)}
+        label={t('details.trailer.open')}
         style={styles.link}>
         <Text variant="caption" color="secondary">
           {t('details.trailer.open')}
         </Text>
-      </Pressable>
+      </ExternalLink>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  player: {aspectRatio: 16 / 9, borderRadius: radius.none},
+  player: {aspectRatio: ratio.video, borderRadius: radius.none},
   failed: {justifyContent: 'center'},
-  link: {alignSelf: 'flex-end', justifyContent: 'center'},
+  link: {alignSelf: 'flex-end'},
 });

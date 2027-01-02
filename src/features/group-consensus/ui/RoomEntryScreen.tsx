@@ -1,26 +1,19 @@
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {trackEvent} from '@shared/lib/analytics';
-import {BffError, bffGuestSignIn} from '@shared/lib/bff';
+import {BffError} from '@shared/lib/bff';
 import {t} from '@shared/lib/i18n';
-import {logError} from '@shared/lib/telemetry';
 import {spacing} from '@shared/theme/themes';
 import {Button} from '@shared/ui/Button';
 import {Chip} from '@shared/ui/Chip';
+import {ChipRow} from '@shared/ui/ChipRow';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {ErrorText, Heading, Text} from '@shared/ui/Text';
 import {TextField} from '@shared/ui/TextField';
-import {createRoom} from '../api/roomApi';
+import {RoomEntry, useEnterRoom} from '../hooks/useEnterRoom';
 import {SERVICES} from '../model/room';
 
 type RoomEntryScreenProps = {
-  // With a room id, the screen joins that room as a guest. Without it, the
-  // screen starts a new room.
-  roomId?: string;
-  // True: the user has an account, and joins with it.
-  signedIn: boolean;
-  cityId: string | null;
-  defaultName: string;
+  entry: RoomEntry;
   onEntered: (roomId: string, displayName: string) => void;
   onBack: () => void;
 };
@@ -28,56 +21,42 @@ type RoomEntryScreenProps = {
 const NAME_MAX = 24;
 
 export const RoomEntryScreen = ({
-  roomId,
-  signedIn,
-  cityId,
-  defaultName,
+  entry,
   onEntered,
   onBack,
 }: RoomEntryScreenProps) => {
-  const isJoin = roomId !== undefined;
-  const [name, setName] = useState(defaultName.slice(0, NAME_MAX));
+  const isJoin = entry.mode === 'join';
+  const [name, setName] = useState('');
   const [services, setServices] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // True: the host asked for a room with no service and no city.
+  const [needsSource, setNeedsSource] = useState(false);
+  const enter = useEnterRoom(entry, onEntered);
   const trimmed = name.trim();
 
-  const enter = async () => {
-    if (trimmed === '' || busy) {
+  const submit = () => {
+    if (trimmed === '' || enter.isPending) {
       return;
     }
-    if (!isJoin && services.length === 0 && cityId === null) {
-      setError(t('room.entry.error.need'));
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      if (isJoin) {
-        if (!signedIn) {
-          await bffGuestSignIn(roomId);
-        }
-        trackEvent('room_joined', {guest: !signedIn});
-        onEntered(roomId, trimmed);
-      } else {
-        const room = await createRoom({cityId, providerNames: services});
-        trackEvent('room_created', {
-          services: services.length,
-          theatres: cityId !== null,
-        });
-        onEntered(room.roomId, trimmed);
-      }
-    } catch (caught) {
-      logError(`Room not entered: ${caught}`);
-      setError(
-        isJoin && caught instanceof BffError && caught.status === 404
-          ? t('room.entry.error.link')
-          : t('error.generic.subtitle'),
-      );
-    } finally {
-      setBusy(false);
+    const hasNoSource =
+      entry.mode === 'create' && services.length === 0 && entry.cityId === null;
+    setNeedsSource(hasNoSource);
+    if (!hasNoSource) {
+      enter.mutate({name: trimmed, services});
     }
   };
+
+  const errorMessage = (): string | null => {
+    if (needsSource) {
+      return t('room.entry.error.need');
+    }
+    if (!enter.isError) {
+      return null;
+    }
+    const isDeadLink =
+      isJoin && enter.error instanceof BffError && enter.error.status === 404;
+    return t(isDeadLink ? 'room.entry.error.link' : 'error.generic.subtitle');
+  };
+  const error = errorMessage();
 
   return (
     <FlowScreen
@@ -93,10 +72,10 @@ export const RoomEntryScreen = ({
         maxLength={NAME_MAX}
         autoCapitalize="words"
       />
-      {!isJoin && (
+      {entry.mode === 'create' && (
         <View style={styles.section}>
           <Heading>{t('room.entry.services')}</Heading>
-          <View style={styles.chips}>
+          <ChipRow>
             {SERVICES.map(service => (
               <Chip
                 key={service.id}
@@ -111,9 +90,13 @@ export const RoomEntryScreen = ({
                 }
               />
             ))}
-          </View>
+          </ChipRow>
           <Text variant="caption" color="secondary">
-            {t(cityId === null ? 'room.entry.city.off' : 'room.entry.city.on')}
+            {t(
+              entry.cityId === null
+                ? 'room.entry.city.off'
+                : 'room.entry.city.on',
+            )}
           </Text>
         </View>
       )}
@@ -122,14 +105,11 @@ export const RoomEntryScreen = ({
         label={t(
           isJoin ? 'room.entry.join.action' : 'room.entry.create.action',
         )}
-        onPress={enter}
-        busy={busy}
+        onPress={submit}
+        busy={enter.isPending}
       />
     </FlowScreen>
   );
 };
 
-const styles = StyleSheet.create({
-  section: {gap: spacing.sm},
-  chips: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
-});
+const styles = StyleSheet.create({section: {gap: spacing.sm}});

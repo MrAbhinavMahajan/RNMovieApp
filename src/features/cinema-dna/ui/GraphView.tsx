@@ -1,10 +1,11 @@
 import type {GraphNeighbourhood, GraphNode} from '@contracts';
 import React from 'react';
 import {StyleSheet, View, useWindowDimensions} from 'react-native';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, spacing, stroke, touchTarget} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Pressable} from '@shared/ui/Pressable';
 import {Text} from '@shared/ui/Text';
+import {hiddenFromScreenReader} from '@shared/ui/a11y';
 import {edgeGeometry, openLabel, rolesLabel} from '../model/dna';
 
 type GraphViewProps = {
@@ -13,7 +14,7 @@ type GraphViewProps = {
 };
 
 const NODE_WIDTH = 92;
-const NODE_HEIGHT = 44;
+const NODE_HEIGHT = touchTarget;
 
 // The picture of one node and its links. The server gives the place of each
 // node, so nothing moves: no physics runs, with or without reduced motion.
@@ -29,8 +30,7 @@ export const GraphView = ({graph, onSelect}: GraphViewProps) => {
     <View style={{width: size, height: size}}>
       {/* The lines say nothing that the nodes do not say. */}
       <View
-        importantForAccessibility="no-hide-descendants"
-        accessibilityElementsHidden
+        {...hiddenFromScreenReader}
         pointerEvents="none"
         style={StyleSheet.absoluteFill}>
         {graph.neighbours.map(node => {
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     minHeight: NODE_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: stroke.thin,
     borderRadius: radius.md,
     paddingHorizontal: spacing.xs,
   },

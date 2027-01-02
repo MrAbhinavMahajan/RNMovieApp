@@ -1,9 +1,9 @@
 import React, {useMemo, useState} from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {Showtime} from '@entities/booking';
-import {t} from '@shared/lib/i18n';
+import {formatTime, t} from '@shared/lib/i18n';
 import {formatMoney} from '@shared/lib/money';
-import {radius, spacing} from '@shared/theme/themes';
+import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
@@ -13,7 +13,7 @@ import {Skeletons} from '@shared/ui/Skeleton';
 import {StateView} from '@shared/ui/StateView';
 import {Heading, Text} from '@shared/ui/Text';
 import {useCities, useShowtimes} from '../api/showtimesApi';
-import {dateLabel, nextDates, timeLabel} from '../model/dates';
+import {dateLabel, nextDates} from '../model/dates';
 import {groupByCinema} from '../model/showtimes';
 
 const DAYS = 5;
@@ -112,7 +112,7 @@ export const ShowtimesScreen = ({
                         key={showtime.id}
                         accessibilityLabel={[
                           cinema.cinemaName,
-                          timeLabel(showtime.startsAt),
+                          formatTime(showtime.startsAt),
                           ...details,
                         ].join(', ')}
                         accessibilityState={{disabled: isSoldOut}}
@@ -126,7 +126,7 @@ export const ShowtimesScreen = ({
                         <Text
                           variant="title"
                           color={isSoldOut ? 'secondary' : 'primary'}>
-                          {timeLabel(showtime.startsAt)}
+                          {formatTime(showtime.startsAt)}
                         </Text>
                         <Text variant="caption" color="secondary">
                           {details.join(' · ')}
@@ -152,10 +152,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderWidth: 1,
+    borderWidth: stroke.thin,
     borderRadius: radius.md,
   },
-  chipSelected: {borderWidth: 2},
+  chipSelected: {borderWidth: stroke.thick},
   showtime: {alignItems: 'flex-start'},
   cinema: {gap: spacing.sm},
   skeleton: {height: CINEMA_SKELETON_HEIGHT},

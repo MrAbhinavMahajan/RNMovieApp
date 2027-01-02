@@ -8,7 +8,7 @@ import {
   imageUrl,
   useGenres,
 } from '@entities/movie';
-import {spacing} from '@shared/theme/themes';
+import {ratio, spacing} from '@shared/theme/themes';
 import {Pressable} from '@shared/ui/Pressable';
 import {RemoteImage} from '@shared/ui/RemoteImage';
 import {Text} from '@shared/ui/Text';
@@ -86,10 +86,8 @@ export const HeroCarousel = ({
   );
 };
 
-export const HERO_ASPECT_RATIO = 16 / 9;
-
 const styles = StyleSheet.create({
-  backdrop: {aspectRatio: HERO_ASPECT_RATIO},
+  backdrop: {aspectRatio: ratio.video},
   caption: {
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,

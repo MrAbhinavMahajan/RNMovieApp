@@ -4,6 +4,7 @@ import {
   PressableProps as RNPressableProps,
   StyleSheet,
 } from 'react-native';
+import {touchTarget} from '@shared/theme/themes';
 
 export type PressableProps = RNPressableProps & {accessibilityLabel: string};
 
@@ -19,5 +20,5 @@ export const Pressable = ({style, ...rest}: PressableProps) => (
 );
 
 const styles = StyleSheet.create({
-  target: {minWidth: 44, minHeight: 44},
+  target: {minWidth: touchTarget, minHeight: touchTarget},
 });

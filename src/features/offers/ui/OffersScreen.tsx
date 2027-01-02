@@ -1,21 +1,19 @@
 import React, {useState} from 'react';
-import {useMutation} from '@tanstack/react-query';
 import {
   Draft,
   LockBanner,
   OfferError,
   OrderSummary,
-  bookingClient,
   priceOrder,
   useBookingStore,
   useLockSeconds,
 } from '@entities/booking';
 import {t} from '@shared/lib/i18n';
-import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {ErrorText, Text} from '@shared/ui/Text';
 import {TextField} from '@shared/ui/TextField';
+import {useFindOffer} from '../api/offerApi';
 import {BIN_LENGTH, cleanBin, isCompleteBin} from '../model/offerInput';
 
 type OffersScreenProps = {
@@ -31,7 +29,6 @@ export const OffersScreen = ({
   onSeatsTaken,
   onBack,
 }: OffersScreenProps) => {
-  const {colors} = useTheme();
   const updateDraft = useBookingStore(state => state.updateDraft);
   const isHeld = useLockSeconds() > 0;
   const [promoCode, setPromoCode] = useState('');
@@ -40,12 +37,7 @@ export const OffersScreen = ({
   const base = priceOrder(draft.seats, draft.cart, null);
   const price = priceOrder(draft.seats, draft.cart, draft.offer);
 
-  const find = useMutation({
-    networkMode: 'always',
-    mutationFn: (query: {promoCode: string} | {bin: string}) =>
-      bookingClient().findOffer(query, base.seats + base.food),
-    onSuccess: offer => updateDraft({offer}),
-  });
+  const find = useFindOffer(base.seats + base.food);
   const reason = find.error instanceof OfferError ? find.error.reason : null;
 
   return (
@@ -67,9 +59,7 @@ export const OffersScreen = ({
             {draft.offer.code}: {draft.offer.label}
           </Text>
           {!price.offerApplies && (
-            <Text
-              accessibilityRole="alert"
-              style={{color: colors.status.danger}}>
+            <Text accessibilityRole="alert" color="danger">
               {t('booking.offers.dropped')}
             </Text>
           )}

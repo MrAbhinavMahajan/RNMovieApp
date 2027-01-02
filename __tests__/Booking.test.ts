@@ -20,7 +20,8 @@ import {
 } from '../src/entities/booking';
 import {statusDelay} from '../src/features/dispute-recovery/model/backoff';
 import {cleanBin, isCompleteBin} from '../src/features/offers/model/offerInput';
-import {nextDates, timeLabel} from '../src/features/showtimes/model/dates';
+import {nextDates} from '../src/features/showtimes/model/dates';
+import {formatTime} from '../src/shared/lib/i18n';
 import {groupByCinema} from '../src/features/showtimes/model/showtimes';
 import {formatMoney} from '../src/shared/lib/money';
 import {setLocale} from '../src/shared/lib/i18n';
@@ -253,7 +254,7 @@ describe('small rules of the flow', () => {
       '2027-01-01',
       '2027-01-02',
     ]);
-    expect(timeLabel('2026-12-31T18:00:00')).toBe('18:00');
+    expect(formatTime('2026-12-31T18:00:00')).toBe('18:00');
   });
 });
 

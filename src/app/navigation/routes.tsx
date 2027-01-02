@@ -1,4 +1,4 @@
-import React, {useCallback, useMemo} from 'react';
+import React, {useCallback} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useHeaderHeight} from '@react-navigation/elements';
 import {
@@ -7,7 +7,7 @@ import {
   useNavigation,
 } from '@react-navigation/native';
 import {useBookingStore} from '@entities/booking';
-import {MovieSource, OpenMovie, listSource} from '@entities/movie';
+import {listSource} from '@entities/movie';
 import {SignInScreen, useSessionStore, useSignOut} from '@features/auth';
 import {
   ExploreScreen,
@@ -30,6 +30,7 @@ import {StateView} from '@shared/ui/StateView';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
 import {BookingLinks, useOpenBooking} from './bookingRoutes';
+import {useMovieNavigation} from './common';
 import {MovieExtras, ProfileExtras} from './featureRoutes';
 import {RootNavigation, RouteProps} from './types';
 
@@ -48,20 +49,6 @@ const usePageTelemetry = (pageID: string) =>
 // These routes render only when a user is signed in.
 const useAccountId = (): string =>
   useSessionStore(state => state.accountId) ?? '';
-
-const useMovieNavigation = () => {
-  const navigation = useNavigation<RootNavigation>();
-  return useMemo(() => {
-    const openMovie: OpenMovie = ({id, title}) =>
-      navigation.navigate('MovieDetails', {movieId: id, title});
-    return {
-      openMovie,
-      openList: (title: string, source: MovieSource) =>
-        navigation.navigate('MovieList', {title, source}),
-      back: () => navigation.goBack(),
-    };
-  }, [navigation]);
-};
 
 export const SignInRoute = withErrorBoundary(() => {
   const signIn = useSessionStore(state => state.signIn);

@@ -1,31 +1,15 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, StyleSheet, View} from 'react-native';
-import {useMutation} from '@tanstack/react-query';
 import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {useCardStyle} from '@shared/theme/useCardStyle';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {Text} from '@shared/ui/Text';
-import {bookingClient} from '../client';
-import {formatCountdown, milestoneCrossed, secondsLeft} from '../model/lock';
+import {useLockSeconds, useRelock} from '../hooks/useSeatLock';
+import {formatCountdown, milestoneCrossed} from '../model/lock';
 import {SeatsTakenError} from '../model/types';
-import {useBookingStore, useDraft} from '../store';
-
-// The seconds that stay of the seat lock. 0 when there is no lock.
-export const useLockSeconds = (): number => {
-  const expiresAt = useDraft()?.lock?.expiresAt;
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    if (expiresAt === undefined) {
-      return;
-    }
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [expiresAt]);
-  return expiresAt === undefined ? 0 : secondsLeft(expiresAt, now);
-};
+import {useDraft} from '../store';
 
 type LockBannerProps = {
   // The seats went to a different user while there was no lock.
@@ -38,7 +22,6 @@ export const LockBanner = ({onSeatsTaken}: LockBannerProps) => {
   const {colors} = useTheme();
   const cardStyle = useCardStyle();
   const draft = useDraft();
-  const updateDraft = useBookingStore(state => state.updateDraft);
   const seconds = useLockSeconds();
   const previous = useRef(seconds);
   const [milestone, setMilestone] = useState('');
@@ -53,24 +36,7 @@ export const LockBanner = ({onSeatsTaken}: LockBannerProps) => {
     }
   }, [seconds]);
 
-  const relock = useMutation({
-    networkMode: 'always',
-    mutationFn: () => {
-      if (!draft) {
-        throw new Error('No order');
-      }
-      return bookingClient().lockSeats(
-        draft.showtime.id,
-        draft.seats.map(seat => seat.id),
-      );
-    },
-    onSuccess: lock => updateDraft({lock}),
-    onError: error => {
-      if (error instanceof SeatsTakenError) {
-        onSeatsTaken();
-      }
-    },
-  });
+  const relock = useRelock(onSeatsTaken);
 
   if (!draft?.lock) {
     return null;
@@ -82,9 +48,7 @@ export const LockBanner = ({onSeatsTaken}: LockBannerProps) => {
         <View accessibilityRole="alert" style={styles.expired}>
           <Text>{t('booking.lock.expired')}</Text>
           {relock.isError && !(relock.error instanceof SeatsTakenError) && (
-            <Text style={{color: colors.status.danger}}>
-              {t('error.generic.subtitle')}
-            </Text>
+            <Text color="danger">{t('error.generic.subtitle')}</Text>
           )}
           <Button
             label={t('booking.lock.again')}

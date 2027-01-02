@@ -8,21 +8,19 @@ import {Text} from './Text';
 type StateViewProps = {
   title: string;
   message?: string;
-  actionLabel?: string;
-  onAction?: () => void;
+  action?: {label: string; onPress: () => void};
 };
 
-export const StateView = ({
-  title,
-  message,
-  actionLabel,
-  onAction,
-}: StateViewProps) => (
+export const StateView = ({title, message, action}: StateViewProps) => (
   <View style={styles.container}>
     <Text variant="title">{title}</Text>
     {message !== undefined && <Text color="secondary">{message}</Text>}
-    {actionLabel !== undefined && onAction !== undefined && (
-      <Button variant="secondary" label={actionLabel} onPress={onAction} />
+    {action !== undefined && (
+      <Button
+        variant="secondary"
+        label={action.label}
+        onPress={action.onPress}
+      />
     )}
   </View>
 );
@@ -37,8 +35,7 @@ export const ErrorView = ({onRetry}: {onRetry: () => void}) => {
       <StateView
         title={t('error.generic.title')}
         message={t('error.generic.subtitle')}
-        actionLabel={t('common.retry')}
-        onAction={onRetry}
+        action={{label: t('common.retry'), onPress: onRetry}}
       />
     </View>
   );
