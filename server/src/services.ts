@@ -1,6 +1,6 @@
 import type {EnrichedMovie} from '@cinema/contracts';
 import type {Adapters} from './adapters/registry';
-import type {Cache} from './cache/cache';
+import {Cache, readJson} from './cache/cache';
 import type {Db} from './db/db';
 import * as repo from './db/repo';
 import type {Logger} from './log';
@@ -42,12 +42,7 @@ export const createServices = (deps: {
   log: Logger;
 }): Services => {
   const {db, cache, log} = deps;
-  const pipeline: PipelineDeps = {
-    db,
-    adapters: deps.adapters,
-    regions: deps.regions,
-    log,
-  };
+  const pipeline: PipelineDeps = {db, adapters: deps.adapters, regions: deps.regions, log};
   // One enrichment for one movie, also when many users open its page.
   const running = new Map<number, Promise<void>>();
   const keyOf = (tmdbId: number, region: string) => `movie:${tmdbId}:enriched:${region}`;
@@ -79,13 +74,9 @@ export const createServices = (deps: {
   return {
     enrichedMovie: async (tmdbId, region) => {
       const key = keyOf(tmdbId, region);
-      try {
-        const cached = await cache.get(key);
-        if (cached !== null) {
-          return JSON.parse(cached) as EnrichedMovie;
-        }
-      } catch (error) {
-        log.warn('cache read failed', {key, error: String(error)});
+      const cached = await readJson<EnrichedMovie>(cache, log, key);
+      if (cached !== null) {
+        return cached;
       }
       const movie = await repo.getEnrichedMovie(db, tmdbId, region);
       if (movie === null) {

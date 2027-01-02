@@ -10,19 +10,18 @@ import {
   useBookingStore,
   useLockSeconds,
 } from '@entities/booking';
-import {isLoadError} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
 import {formatMoney} from '@shared/lib/money';
 import {spacing} from '@shared/theme/themes';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
-import {Skeleton} from '@shared/ui/Skeleton';
-import {ErrorView} from '@shared/ui/StateView';
+import {QueryView} from '@shared/ui/QueryView';
+import {Skeletons} from '@shared/ui/Skeleton';
 import {Stepper} from '@shared/ui/Stepper';
 import {Text} from '@shared/ui/Text';
 
 const MAX_OF_ONE_ITEM = 10;
-const SKELETONS = [0, 1, 2];
+const SKELETON_COUNT = 3;
 const ROW_HEIGHT = 44;
 
 type ConcessionsScreenProps = {
@@ -62,26 +61,26 @@ export const ConcessionsScreen = ({
         </>
       }>
       <LockBanner onSeatsTaken={onSeatsTaken} />
-      {isLoadError(menu) ? (
-        <ErrorView onRetry={menu.refetch} />
-      ) : menu.data === undefined ? (
-        SKELETONS.map(key => <Skeleton key={key} style={styles.skeleton} />)
-      ) : (
-        menu.data.map(item => (
-          <View key={item.id} style={styles.row}>
-            <View style={styles.grow}>
-              <Text variant="title">{item.name}</Text>
-              <Text color="secondary">{formatMoney(item.price)}</Text>
+      <QueryView
+        query={menu}
+        skeleton={<Skeletons count={SKELETON_COUNT} style={styles.skeleton} />}>
+        {items =>
+          items.map(item => (
+            <View key={item.id} style={styles.row}>
+              <View style={styles.grow}>
+                <Text variant="title">{item.name}</Text>
+                <Text color="secondary">{formatMoney(item.price)}</Text>
+              </View>
+              <Stepper
+                label={item.name}
+                value={quantityOf(item.id)}
+                max={MAX_OF_ONE_ITEM}
+                onChange={quantity => setQuantity(item, quantity)}
+              />
             </View>
-            <Stepper
-              label={item.name}
-              value={quantityOf(item.id)}
-              max={MAX_OF_ONE_ITEM}
-              onChange={quantity => setQuantity(item, quantity)}
-            />
-          </View>
-        ))
-      )}
+          ))
+        }
+      </QueryView>
     </FlowScreen>
   );
 };

@@ -3,7 +3,9 @@ import {StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
 import {radius} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 
-export const Skeleton = ({style}: {style?: StyleProp<ViewStyle>}) => {
+type SkeletonProps = {style?: StyleProp<ViewStyle>};
+
+export const Skeleton = ({style}: SkeletonProps) => {
   const {colors} = useTheme();
   return (
     <View
@@ -17,5 +19,13 @@ export const Skeleton = ({style}: {style?: StyleProp<ViewStyle>}) => {
     />
   );
 };
+
+export const Skeletons = ({count, style}: SkeletonProps & {count: number}) => (
+  <>
+    {Array.from({length: count}, (_, index) => (
+      <Skeleton key={index} style={style} />
+    ))}
+  </>
+);
 
 const styles = StyleSheet.create({block: {borderRadius: radius.md}});

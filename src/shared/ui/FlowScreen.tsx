@@ -3,7 +3,7 @@ import {ScrollView, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
-import {ScreenHeader} from './ScreenHeader';
+import {Screen} from './Screen';
 
 type FlowScreenProps = {
   title: string;
@@ -14,17 +14,11 @@ type FlowScreenProps = {
 };
 
 // A step of a flow: a header, content that scrolls, and a fixed footer.
-export const FlowScreen = ({
-  title,
-  onBack,
-  children,
-  footer,
-}: FlowScreenProps) => {
+export const FlowScreen = ({children, footer, ...header}: FlowScreenProps) => {
   const {colors} = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.screen, {backgroundColor: colors.surface.canvas}]}>
-      <ScreenHeader title={title} onBack={onBack} />
+    <Screen {...header}>
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
@@ -43,12 +37,11 @@ export const FlowScreen = ({
           {footer}
         </View>
       )}
-    </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: {flex: 1},
   content: {gap: spacing.lg, padding: spacing.lg},
   footer: {
     gap: spacing.sm,

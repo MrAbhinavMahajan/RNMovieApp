@@ -6,11 +6,15 @@ export interface HttpConfig {
   onUnauthorized: () => void;
 }
 
-export interface RequestOptions {
-  method?: 'GET' | 'POST' | 'DELETE';
+export interface FetchOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   query?: Record<string, string | number | boolean | undefined>;
   body?: unknown;
   signal?: AbortSignal;
+}
+
+export interface RequestOptions extends FetchOptions {
+  method?: 'GET' | 'POST' | 'DELETE';
   auth?: HttpAuth;
   // For a request that has a fallback: a 401 then does not end the session.
   keepSession?: boolean;
@@ -35,7 +39,7 @@ export const configureHttp = (value: HttpConfig): void => {
   config = value;
 };
 
-const toQueryString = (query: RequestOptions['query'] = {}): string => {
+const toQueryString = (query: FetchOptions['query'] = {}): string => {
   const pairs = Object.entries(query)
     .filter(([, value]) => value !== undefined)
     .map(
@@ -46,7 +50,7 @@ const toQueryString = (query: RequestOptions['query'] = {}): string => {
 };
 
 // Aborts when the caller aborts or when the time limit ends.
-export const withTimeout = (callerSignal?: AbortSignal) => {
+const withTimeout = (callerSignal?: AbortSignal) => {
   const controller = new AbortController();
   let timedOut = false;
   const abort = () => controller.abort();
@@ -68,22 +72,41 @@ export const withTimeout = (callerSignal?: AbortSignal) => {
   };
 };
 
+// One request with the time limit. `toError` gives the error of a response
+// that is not OK. Returns unknown so that each slice must validate the response.
+export const fetchJson = async (
+  url: string,
+  {method = 'GET', query, body, signal}: FetchOptions,
+  headers: Record<string, string>,
+  toError: (response: Response) => HttpError | Promise<HttpError>,
+): Promise<unknown> => {
+  const timeout = withTimeout(signal);
+  try {
+    const response = await fetch(url + toQueryString(query), {
+      method,
+      headers: {accept: 'application/json', ...headers},
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: timeout.signal,
+    });
+    if (!response.ok) {
+      throw await toError(response);
+    }
+    return await response.json();
+  } catch (error) {
+    throw timeout.didTimeOut() ? new Error('The request timed out') : error;
+  } finally {
+    timeout.release();
+  }
+};
+
 const retryAfterMs = (response: Response): number | undefined => {
   const seconds = Number(response.headers?.get('retry-after'));
   return response.status === 429 && seconds > 0 ? seconds * 1000 : undefined;
 };
 
-// Returns unknown so that each slice must validate the response.
 export async function request(
   path: string,
-  {
-    method = 'GET',
-    query,
-    body,
-    signal,
-    auth = 'app',
-    keepSession = false,
-  }: RequestOptions = {},
+  {auth = 'app', keepSession = false, ...options}: RequestOptions = {},
 ): Promise<unknown> {
   if (!config) {
     throw new Error('configureHttp was not called');
@@ -96,45 +119,23 @@ export async function request(
     expireUser();
     throw new HttpError(401);
   }
-  const timeout = withTimeout(signal);
-  try {
-    const response = await fetch(config.baseUrl + path + toQueryString(query), {
-      method,
-      headers: {
-        accept: 'application/json',
-        'content-type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: timeout.signal,
-    });
-    if (!response.ok) {
-      if (response.status === 401) {
-        expireUser();
-      }
-      throw new HttpError(response.status, retryAfterMs(response));
+  const headers = {
+    'content-type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
+  return fetchJson(config.baseUrl + path, options, headers, response => {
+    if (response.status === 401) {
+      expireUser();
     }
-    return await response.json();
-  } catch (error) {
-    if (timeout.didTimeOut()) {
-      throw new Error('The request timed out');
-    }
-    throw error;
-  } finally {
-    timeout.release();
-  }
+    return new HttpError(response.status, retryAfterMs(response));
+  });
 }
 
 // A 4xx response does not change on a retry. 429 is the exception.
 export const shouldRetry = (failureCount: number, error: unknown): boolean => {
-  if (
-    error instanceof HttpError &&
-    error.status < 500 &&
-    error.status !== 429
-  ) {
-    return false;
-  }
-  return failureCount < 2;
+  const isFinal =
+    error instanceof HttpError && error.status < 500 && error.status !== 429;
+  return !isFinal && failureCount < 2;
 };
 
 const MAX_RETRY_DELAY_MS = 30000;

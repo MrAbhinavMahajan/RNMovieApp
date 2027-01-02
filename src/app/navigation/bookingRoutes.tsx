@@ -6,7 +6,6 @@ import {
   useNavigation,
   usePreventRemove,
 } from '@react-navigation/native';
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {
   PaymentResult,
   Showtime,
@@ -26,16 +25,11 @@ import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
-import {RootNavigation, RootParamList} from './types';
+import {RootNavigation, RouteProps} from './types';
 
 // The booking flow: city, showtimes, waiting room, seats, snacks, offers,
 // payment, then the ticket or the pending-payment screen. The order is in the
 // booking store, so each route reads it there and not from its params.
-
-type RouteProps<Name extends keyof RootParamList> = NativeStackScreenProps<
-  RootParamList,
-  Name
->;
 
 // Opens the showtimes of a movie. The first time, the city comes first.
 export const useOpenBooking = () => {

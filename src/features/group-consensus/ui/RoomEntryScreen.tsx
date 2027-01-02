@@ -1,17 +1,16 @@
 import React, {useState} from 'react';
-import {ScrollView, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {trackEvent} from '@shared/lib/analytics';
-import {BffError} from '@shared/lib/bff';
+import {BffError, bffGuestSignIn} from '@shared/lib/bff';
 import {t} from '@shared/lib/i18n';
 import {logError} from '@shared/lib/telemetry';
 import {spacing} from '@shared/theme/themes';
-import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {Chip} from '@shared/ui/Chip';
-import {ScreenHeader} from '@shared/ui/ScreenHeader';
-import {Text} from '@shared/ui/Text';
+import {FlowScreen} from '@shared/ui/FlowScreen';
+import {ErrorText, Heading, Text} from '@shared/ui/Text';
 import {TextField} from '@shared/ui/TextField';
-import {createRoom, signInAsGuest} from '../api/roomApi';
+import {createRoom} from '../api/roomApi';
 import {SERVICES} from '../model/room';
 
 type RoomEntryScreenProps = {
@@ -36,7 +35,6 @@ export const RoomEntryScreen = ({
   onEntered,
   onBack,
 }: RoomEntryScreenProps) => {
-  const {colors} = useTheme();
   const isJoin = roomId !== undefined;
   const [name, setName] = useState(defaultName.slice(0, NAME_MAX));
   const [services, setServices] = useState<string[]>([]);
@@ -57,7 +55,7 @@ export const RoomEntryScreen = ({
     try {
       if (isJoin) {
         if (!signedIn) {
-          await signInAsGuest(roomId);
+          await bffGuestSignIn(roomId);
         }
         trackEvent('room_joined', {guest: !signedIn});
         onEntered(roomId, trimmed);
@@ -82,75 +80,56 @@ export const RoomEntryScreen = ({
   };
 
   return (
-    <View style={[styles.screen, {backgroundColor: colors.surface.canvas}]}>
-      <ScreenHeader
-        title={t(isJoin ? 'room.entry.join.title' : 'room.entry.create.title')}
-        onBack={onBack}
+    <FlowScreen
+      title={t(isJoin ? 'room.entry.join.title' : 'room.entry.create.title')}
+      onBack={onBack}>
+      <Text color="secondary">
+        {t(isJoin ? 'room.entry.join.intro' : 'room.entry.create.intro')}
+      </Text>
+      <TextField
+        label={t('room.entry.name')}
+        value={name}
+        onChangeText={setName}
+        maxLength={NAME_MAX}
+        autoCapitalize="words"
       />
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled">
-        <Text color="secondary">
-          {t(isJoin ? 'room.entry.join.intro' : 'room.entry.create.intro')}
-        </Text>
-        <TextField
-          label={t('room.entry.name')}
-          value={name}
-          onChangeText={setName}
-          maxLength={NAME_MAX}
-          autoCapitalize="words"
-        />
-        {!isJoin && (
-          <View style={styles.section}>
-            <Text variant="title" accessibilityRole="header">
-              {t('room.entry.services')}
-            </Text>
-            <View style={styles.chips}>
-              {SERVICES.map(service => (
-                <Chip
-                  key={service.id}
-                  label={service.label}
-                  selected={services.includes(service.id)}
-                  onPress={() =>
-                    setServices(current =>
-                      current.includes(service.id)
-                        ? current.filter(id => id !== service.id)
-                        : [...current, service.id],
-                    )
-                  }
-                />
-              ))}
-            </View>
-            <Text variant="caption" color="secondary">
-              {t(
-                cityId === null ? 'room.entry.city.off' : 'room.entry.city.on',
-              )}
-            </Text>
+      {!isJoin && (
+        <View style={styles.section}>
+          <Heading>{t('room.entry.services')}</Heading>
+          <View style={styles.chips}>
+            {SERVICES.map(service => (
+              <Chip
+                key={service.id}
+                label={service.label}
+                selected={services.includes(service.id)}
+                onPress={() =>
+                  setServices(current =>
+                    current.includes(service.id)
+                      ? current.filter(id => id !== service.id)
+                      : [...current, service.id],
+                  )
+                }
+              />
+            ))}
           </View>
-        )}
-        {error !== null && (
-          <Text
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-            style={{color: colors.status.danger}}>
-            {error}
+          <Text variant="caption" color="secondary">
+            {t(cityId === null ? 'room.entry.city.off' : 'room.entry.city.on')}
           </Text>
+        </View>
+      )}
+      {error !== null && <ErrorText>{error}</ErrorText>}
+      <Button
+        label={t(
+          isJoin ? 'room.entry.join.action' : 'room.entry.create.action',
         )}
-        <Button
-          label={t(
-            isJoin ? 'room.entry.join.action' : 'room.entry.create.action',
-          )}
-          onPress={enter}
-          busy={busy}
-        />
-      </ScrollView>
-    </View>
+        onPress={enter}
+        busy={busy}
+      />
+    </FlowScreen>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: {flex: 1},
-  content: {gap: spacing.lg, padding: spacing.lg},
   section: {gap: spacing.sm},
   chips: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
 });

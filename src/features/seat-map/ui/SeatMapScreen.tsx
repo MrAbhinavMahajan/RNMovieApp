@@ -13,16 +13,14 @@ import {
   toSelectedSeats,
   useBookingStore,
 } from '@entities/booking';
-import {isLoadError} from '@shared/lib/feed';
 import {MessageKey, t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
-import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {Skeleton} from '@shared/ui/Skeleton';
 import {Stepper} from '@shared/ui/Stepper';
 import {ErrorView} from '@shared/ui/StateView';
-import {Text} from '@shared/ui/Text';
+import {ErrorText, Text} from '@shared/ui/Text';
 import {useLockSeats, useSeatLayout} from '../api/seatApi';
 import {seatAccessibilityLabel, seatIcon, seatState} from '../model/seatView';
 import {SeatButton} from './SeatButton';
@@ -47,7 +45,6 @@ export const SeatMapScreen = ({
   onLocked,
   onBack,
 }: SeatMapScreenProps) => {
-  const {colors} = useTheme();
   const layout = useSeatLayout(showtime.id);
   const lock = useLockSeats(showtime.id);
   const updateDraft = useBookingStore(state => state.updateDraft);
@@ -68,17 +65,14 @@ export const SeatMapScreen = ({
     );
   }, []);
 
-  if (isLoadError(layout)) {
-    return (
-      <FlowScreen title={t('booking.seats.title')} onBack={onBack}>
-        <ErrorView onRetry={layout.refetch} />
-      </FlowScreen>
-    );
-  }
   if (layout.data === undefined) {
     return (
       <FlowScreen title={t('booking.seats.title')} onBack={onBack}>
-        <Skeleton style={styles.skeleton} />
+        {layout.isError ? (
+          <ErrorView onRetry={layout.refetch} />
+        ) : (
+          <Skeleton style={styles.skeleton} />
+        )}
       </FlowScreen>
     );
   }
@@ -128,14 +122,7 @@ export const SeatMapScreen = ({
       onBack={onBack}
       footer={
         <>
-          {message !== null && (
-            <Text
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-              style={{color: colors.status.danger}}>
-              {t(message)}
-            </Text>
-          )}
+          {message !== null && <ErrorText>{t(message)}</ErrorText>}
           {seats.length > 0 && (
             <OrderSummary price={priceOrder(seats, [], null)} />
           )}

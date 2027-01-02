@@ -2,7 +2,8 @@ import React, {useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, StyleSheet, View} from 'react-native';
 import {useMutation} from '@tanstack/react-query';
 import {t} from '@shared/lib/i18n';
-import {radius, spacing} from '@shared/theme/themes';
+import {spacing} from '@shared/theme/themes';
+import {useCardStyle} from '@shared/theme/useCardStyle';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {Text} from '@shared/ui/Text';
@@ -35,6 +36,7 @@ type LockBannerProps = {
 // the user can hold the same seats again.
 export const LockBanner = ({onSeatsTaken}: LockBannerProps) => {
   const {colors} = useTheme();
+  const cardStyle = useCardStyle();
   const draft = useDraft();
   const updateDraft = useBookingStore(state => state.updateDraft);
   const seconds = useLockSeconds();
@@ -75,14 +77,7 @@ export const LockBanner = ({onSeatsTaken}: LockBannerProps) => {
   }
   const isExpired = seconds === 0;
   return (
-    <View
-      style={[
-        styles.banner,
-        {
-          borderColor: isExpired ? colors.status.danger : colors.border.subtle,
-          backgroundColor: colors.surface.elevated,
-        },
-      ]}>
+    <View style={[cardStyle, isExpired && {borderColor: colors.status.danger}]}>
       {isExpired ? (
         <View accessibilityRole="alert" style={styles.expired}>
           <Text>{t('booking.lock.expired')}</Text>
@@ -116,11 +111,5 @@ export const LockBanner = ({onSeatsTaken}: LockBannerProps) => {
 };
 
 const styles = StyleSheet.create({
-  banner: {
-    gap: spacing.xs,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderRadius: radius.md,
-  },
   expired: {gap: spacing.sm},
 });

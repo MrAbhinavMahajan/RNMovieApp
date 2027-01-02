@@ -5,7 +5,7 @@ export const isLoadError = (query: {isError: boolean; data: unknown}) =>
   query.isError && query.data === undefined;
 
 // Maps an infinite query to the props that a paged list needs.
-export const toFeed = <T>(query: UseInfiniteQueryResult<T[]>) => ({
+export const toFeed = <T>(query: UseInfiniteQueryResult<T>) => ({
   items: query.data,
   isError: isLoadError(query),
   isRefreshing: query.isRefetching && !query.isFetchingNextPage,
@@ -20,3 +20,5 @@ export const toFeed = <T>(query: UseInfiniteQueryResult<T[]>) => ({
     query.refetch();
   },
 });
+
+export type Feed = Omit<ReturnType<typeof toFeed>, 'items'>;

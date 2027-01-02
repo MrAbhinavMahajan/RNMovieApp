@@ -2,7 +2,8 @@ import type {MoodsResponse, VibeParsed, VibeSearchResponse, z} from '@cinema/con
 import type {VibeSearchRequestSchema} from '@cinema/contracts';
 import type {Adapters} from './adapters/registry';
 import {VibeParser, createVibeParser} from './ai/vibeParser';
-import type {Cache} from './cache/cache';
+import {dayOf} from './budget';
+import {Cache, readJson} from './cache/cache';
 import type {Db} from './db/db';
 import {ATTRIBUTION} from './db/repo';
 import {listMoods, loadVibeResults, rankVibe} from './db/vibeRepo';
@@ -50,7 +51,7 @@ export const createVibeService = (deps: {
         if (request.filters.availability === 'theatres' && request.cityId) {
           theatreIds = await adapters.showtimes.nowPlaying(
             request.cityId,
-            new Date(now()).toISOString().slice(0, 10),
+            dayOf(now()),
             theatreIds,
           );
         }
@@ -94,13 +95,9 @@ export const createVibeService = (deps: {
 
     moods: async () => {
       const key = 'vibe:moods';
-      try {
-        const cached = await cache.get(key);
-        if (cached !== null) {
-          return JSON.parse(cached) as MoodsResponse;
-        }
-      } catch (error) {
-        log.warn('cache read failed', {key, error: String(error)});
+      const cached = await readJson<MoodsResponse>(cache, log, key);
+      if (cached !== null) {
+        return cached;
       }
       const body: MoodsResponse = {moods: await listMoods(db)};
       cache.set(key, JSON.stringify(body), MOODS_TTL_MS).catch(() => undefined);

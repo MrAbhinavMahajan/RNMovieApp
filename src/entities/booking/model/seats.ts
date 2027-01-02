@@ -59,9 +59,9 @@ export const orphanSeats = (layout: SeatLayout, seatIds: string[]): Seat[] => {
         }
         const left = block[index - 1];
         const right = block[index + 1];
-        const nextToSelection =
-          (left !== undefined && selected.has(left.id)) ||
-          (right !== undefined && selected.has(right.id));
+        const nextToSelection = [left, right].some(
+          neighbour => neighbour !== undefined && selected.has(neighbour.id),
+        );
         return (
           nextToSelection &&
           !isFree(left, selected) &&

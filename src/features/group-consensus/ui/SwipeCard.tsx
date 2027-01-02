@@ -3,12 +3,12 @@ import React, {useMemo, useRef} from 'react';
 import {Animated, PanResponder, StyleSheet, View} from 'react-native';
 import {imageUrl} from '@entities/movie';
 import {fill, t} from '@shared/lib/i18n';
-import {useReduceMotion} from '@shared/lib/useReduceMotion';
+import {useReduceMotion} from '@shared/lib/useAccessibilitySetting';
 import {radius, spacing} from '@shared/theme/themes';
-import {useTheme} from '@shared/theme/useTheme';
+import {useCardStyle} from '@shared/theme/useCardStyle';
 import {Button} from '@shared/ui/Button';
 import {RemoteImage} from '@shared/ui/RemoteImage';
-import {Text} from '@shared/ui/Text';
+import {Heading, Text} from '@shared/ui/Text';
 
 type SwipeCardProps = {
   card: RoomCard;
@@ -23,7 +23,7 @@ const SWIPE_DISTANCE = 96;
 // and each person who does not want to swipe. With reduced motion the card
 // does not move with the finger.
 export const SwipeCard = ({card, onAnswer}: SwipeCardProps) => {
-  const {colors} = useTheme();
+  const cardStyle = useCardStyle();
   const reduceMotion = useReduceMotion();
   const offset = useRef(new Animated.Value(0)).current;
   const answerRef = useRef(onAnswer);
@@ -56,23 +56,14 @@ export const SwipeCard = ({card, onAnswer}: SwipeCardProps) => {
     <View style={styles.wrap}>
       <Animated.View
         {...responder.panHandlers}
-        style={[
-          styles.card,
-          {
-            backgroundColor: colors.surface.elevated,
-            borderColor: colors.border.subtle,
-            transform: [{translateX: offset}],
-          },
-        ]}>
+        style={[cardStyle, styles.card, {transform: [{translateX: offset}]}]}>
         <RemoteImage
           uri={imageUrl(card.posterPath, 'w342')}
           fallback={card.title.charAt(0)}
           style={styles.poster}
         />
         <View style={styles.text}>
-          <Text variant="title" accessibilityRole="header">
-            {card.title}
-          </Text>
+          <Heading>{card.title}</Heading>
           {card.runtimeMin !== null && (
             <Text variant="caption" color="secondary">
               {fill(t('vibe.result.runtime'), {minutes: card.runtimeMin})}
@@ -113,9 +104,7 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     gap: spacing.md,
-    borderWidth: 1,
     borderRadius: radius.lg,
-    padding: spacing.md,
   },
   poster: {width: 112, aspectRatio: 2 / 3, borderRadius: radius.md},
   text: {flex: 1, gap: spacing.xs},

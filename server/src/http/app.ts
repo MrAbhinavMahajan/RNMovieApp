@@ -98,6 +98,12 @@ const errorBody = (problem: HttpProblem): ErrorBody => ({
   },
 });
 
+// The status of a refusal of a room. Each other refusal is a conflict.
+const ROOM_ERROR_STATUS: Partial<Record<RoomError['code'], number>> = {
+  room_not_found: 404,
+  rate_limited: 429,
+};
+
 const MovieParams = z.object({id: z.coerce.number().int().positive()});
 const RegionQuery = z.object({
   region: z
@@ -132,6 +138,13 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
       now,
     });
   });
+
+  const defaultRegion = deps.regions[0] ?? 'IN';
+  // The region of a request, if the server has it.
+  const regionOf = (wanted: string | undefined): string => {
+    const region = wanted?.toUpperCase();
+    return region && deps.regions.includes(region) ? region : defaultRegion;
+  };
 
   const parse = <Schema extends z.ZodType>(schema: Schema, value: unknown): z.infer<Schema> => {
     const result = schema.safeParse(value);
@@ -193,43 +206,46 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
     await limit(`principal:${payload.sub}`, PRINCIPAL_LIMIT);
   };
 
+  const sendProblem = (reply: FastifyReply, problem: HttpProblem) =>
+    reply.status(problem.status).send(errorBody(problem));
+
   app.setErrorHandler((error, _request, reply) => {
     if (error instanceof HttpProblem) {
       if (error.retryAfterMs !== undefined) {
         reply.header('retry-after', Math.ceil(error.retryAfterMs / 1000));
       }
-      return reply.status(error.status).send(errorBody(error));
+      return sendProblem(reply, error);
     }
     if (error instanceof RoomError) {
-      const status =
-        error.code === 'room_not_found' ? 404 : error.code === 'rate_limited' ? 429 : 409;
-      return reply
-        .status(status)
-        .send(errorBody(new HttpProblem(status, error.code, error.message)));
+      return sendProblem(
+        reply,
+        new HttpProblem(ROOM_ERROR_STATUS[error.code] ?? 409, error.code, error.message),
+      );
     }
     if (error instanceof ProviderError) {
-      const problem = new HttpProblem(
-        error.reason === 'rate-limited' || error.reason === 'quota' ? 429 : 502,
-        `provider_${error.reason.replace('-', '_')}`,
-        `The provider ${error.provider} is not available`,
-        error.retryable,
+      return sendProblem(
+        reply,
+        new HttpProblem(
+          error.reason === 'rate-limited' || error.reason === 'quota' ? 429 : 502,
+          `provider_${error.reason.replace('-', '_')}`,
+          `The provider ${error.provider} is not available`,
+          error.retryable,
+        ),
       );
-      return reply.status(problem.status).send(errorBody(problem));
     }
     const status = (error as {statusCode?: number}).statusCode;
     if (typeof status === 'number' && status >= 400 && status < 500) {
-      return reply
-        .status(status)
-        .send(errorBody(new HttpProblem(status, 'invalid_request', 'The request is not valid')));
+      return sendProblem(
+        reply,
+        new HttpProblem(status, 'invalid_request', 'The request is not valid'),
+      );
     }
     log.error('request failed', {error: String(error)});
-    return reply
-      .status(500)
-      .send(errorBody(new HttpProblem(500, 'internal', 'The server failed', true)));
+    return sendProblem(reply, new HttpProblem(500, 'internal', 'The server failed', true));
   });
 
   app.setNotFoundHandler((_request, reply) =>
-    reply.status(404).send(errorBody(new HttpProblem(404, 'not_found', 'No such route'))),
+    sendProblem(reply, new HttpProblem(404, 'not_found', 'No such route')),
   );
 
   app.get('/v1/health', async () => {
@@ -343,15 +359,10 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
       {preHandler: requireFlag('vibe_search')},
       async (request, reply) => {
         const {query, region} = parse(VibeParseRequestSchema, request.body);
-        const wanted = region?.toUpperCase();
         return send(
           reply,
           VibeParsedSchema,
-          await deps.vibe.parse(
-            query,
-            wanted && deps.regions.includes(wanted) ? wanted : deps.regions[0] ?? 'IN',
-            request.principalId as string,
-          ),
+          await deps.vibe.parse(query, regionOf(region), request.principalId as string),
         );
       },
     );
@@ -379,11 +390,10 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
       {preHandler: requireFlag('group_consensus')},
       async (request, reply) => {
         const body = parse(CreateRoomRequestSchema, request.body);
-        const wanted = body.region?.toUpperCase();
         const room = await deps.rooms.create(request.principalId as string, {
           cityId: body.cityId,
           providerNames: body.providerNames,
-          region: wanted && deps.regions.includes(wanted) ? wanted : deps.regions[0] ?? 'IN',
+          region: regionOf(body.region),
         });
         return send(reply, CreateRoomResponseSchema, {
           roomId: room.roomId,
@@ -421,7 +431,7 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
         const info = await deps.companion.info(id);
         if (info.degraded.includes('enrichment')) {
           // The read of the movie page starts the enrichment.
-          await services.enrichedMovie(id, deps.regions[0] ?? 'IN');
+          await services.enrichedMovie(id, defaultRegion);
         }
         return send(reply, CompanionInfoSchema, info);
       },
@@ -472,6 +482,9 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
     );
 
     // ---- Atmosphere ----
+    const sendAlerts = async (request: FastifyRequest, reply: FastifyReply) =>
+      send(reply, AlertsSchema, await deps.atmosphere.alerts(request.principalId as string));
+
     secured.get(
       '/v1/movies/:id/atmosphere',
       {preHandler: requireFlag('atmosphere')},
@@ -479,7 +492,7 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
         const {id} = parse(MovieParams, request.params);
         const body = await deps.atmosphere.atmosphere(id);
         if (body === null) {
-          await services.enrichedMovie(id, deps.regions[0] ?? 'IN');
+          await services.enrichedMovie(id, defaultRegion);
           return send(reply, AtmosphereSchema, {
             tmdbId: id,
             tracks: [],
@@ -496,20 +509,15 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
       {preHandler: requireFlag('atmosphere')},
       async (request, reply) => {
         const {id} = parse(MovieParams, request.params);
-        const region = deps.regions[0] ?? 'IN';
         await deps.atmosphere.setAlert(
           request.principalId as string,
           id,
-          region,
+          defaultRegion,
           parse(AlertRequestSchema, request.body),
         );
         // The alert needs the title and the providers of the movie.
-        await services.enrichedMovie(id, region);
-        return send(
-          reply,
-          AlertsSchema,
-          await deps.atmosphere.alerts(request.principalId as string),
-        );
+        await services.enrichedMovie(id, defaultRegion);
+        return sendAlerts(request, reply);
       },
     );
 
@@ -519,17 +527,11 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
       async (request, reply) => {
         const {id} = parse(MovieParams, request.params);
         await deps.atmosphere.removeAlert(request.principalId as string, id);
-        return send(
-          reply,
-          AlertsSchema,
-          await deps.atmosphere.alerts(request.principalId as string),
-        );
+        return sendAlerts(request, reply);
       },
     );
 
-    secured.get('/v1/alerts', {preHandler: requireFlag('atmosphere')}, async (request, reply) =>
-      send(reply, AlertsSchema, await deps.atmosphere.alerts(request.principalId as string)),
-    );
+    secured.get('/v1/alerts', {preHandler: requireFlag('atmosphere')}, sendAlerts);
 
     // ---- Telemetry ----
     secured.post('/v1/telemetry', async (request, reply) => {
@@ -562,11 +564,7 @@ export const buildApp = (deps: AppDeps): FastifyInstance => {
 
     secured.get('/v1/movies/:id/enriched', async (request, reply) => {
       const {id} = parse(MovieParams, request.params);
-      const region = (
-        parse(RegionQuery, request.query).region ??
-        deps.regions[0] ??
-        'IN'
-      ).toUpperCase();
+      const region = (parse(RegionQuery, request.query).region ?? defaultRegion).toUpperCase();
       return send(reply, EnrichedMovieSchema, await services.enrichedMovie(id, region));
     });
 

@@ -2,9 +2,10 @@ import {MOOD_NAMES, z} from '@cinema/contracts';
 import type {VibeFilters, VibeParsed} from '@cinema/contracts';
 import {createHash} from 'node:crypto';
 import type {Adapters} from '../adapters/registry';
+import {spendDailyBudget} from '../budget';
 import type {Cache} from '../cache/cache';
 import type {Db} from '../db/db';
-import {recordLlmUsage} from '../db/repo';
+import {recordLlmFallback, recordLlmUsage} from '../db/repo';
 import {TROPE_VOCABULARY, keepKnownTropes} from '../domain/tropes';
 import {isMood, parseVibeRules} from '../domain/vibeRules';
 import type {Logger} from '../log';
@@ -14,7 +15,6 @@ import type {Logger} from '../log';
 export const VIBE_PARSES_PER_DAY = 20;
 export const VIBE_PARSE_TIMEOUT_MS = 1500;
 const PARSE_TTL_MS = 24 * 60 * 60 * 1000;
-const BUDGET_TTL_MS = 36 * 60 * 60 * 1000;
 
 const SYSTEM =
   'You read a search query for movies and fill the tool `set_search`. Put in the fields only what ' +
@@ -146,9 +146,7 @@ export const createVibeParser = (deps: {
         if (cached !== null) {
           return JSON.parse(cached) as VibeParsed;
         }
-        const day = new Date(now()).toISOString().slice(0, 10);
-        const used = await cache.incr(`budget:vibe:${principalId}:${day}`, 1, BUDGET_TTL_MS);
-        if (used > VIBE_PARSES_PER_DAY) {
+        if ((await spendDailyBudget(cache, 'vibe', principalId, now())) > VIBE_PARSES_PER_DAY) {
           return rules();
         }
       } catch (error) {
@@ -175,15 +173,12 @@ export const createVibeParser = (deps: {
         return parsed;
       } catch (error) {
         log.warn('vibe parse fell back to the rules', {error: String(error)});
-        await recordLlmUsage(db, {
+        await recordLlmFallback(db, {
           feature: 'vibe_parse',
           principalId,
           model: adapters.llm.model,
-          inputTokens: 0,
-          outputTokens: 0,
           latencyMs: now() - startedAt,
-          outcome: 'fallback',
-        }).catch(() => undefined);
+        });
         return rules();
       }
     },

@@ -1,6 +1,6 @@
 import {z} from '@cinema/contracts';
 import type {ProviderGuard} from '../resilience/guard';
-import {fetchJson, parseWith} from './http';
+import {fetchParsed} from './http';
 
 const PROVIDER = 'tastedive';
 export const TASTEDIVE_BASE = 'https://tastedive.com';
@@ -44,15 +44,12 @@ export const createTasteDiveAdapter = (guard: ProviderGuard, apiKey: string): Ta
         staleMs: 90 * DAY,
       },
       async () => {
-        const items = parseWith(
-          PROVIDER,
+        const items = await fetchParsed(
           ResponseSchema,
-          await fetchJson(
-            `${TASTEDIVE_BASE}/api/similar?q=${encodeURIComponent(
-              `movie:${movieTitle}`,
-            )}&type=${kind}&limit=${limit}&k=${encodeURIComponent(apiKey)}`,
-            {provider: PROVIDER},
-          ),
+          `${TASTEDIVE_BASE}/api/similar?q=${encodeURIComponent(
+            `movie:${movieTitle}`,
+          )}&type=${kind}&limit=${limit}&k=${encodeURIComponent(apiKey)}`,
+          {provider: PROVIDER},
         );
         return items
           .filter(item => item.name !== '')

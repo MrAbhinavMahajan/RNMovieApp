@@ -4,7 +4,7 @@ import {OpenMovie} from '@entities/movie';
 import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {Pressable} from '@shared/ui/Pressable';
-import {Text} from '@shared/ui/Text';
+import {Heading, Text} from '@shared/ui/Text';
 import {useAlerts} from '../api/atmosphereApi';
 import {firedAlerts, firedMessage} from '../model/atmosphere';
 
@@ -16,9 +16,7 @@ export const AlertsInbox = ({onOpenMovie}: {onOpenMovie: OpenMovie}) => {
   }
   return (
     <View style={styles.section} accessibilityLiveRegion="polite">
-      <Text variant="title" accessibilityRole="header">
-        {t('atmosphere.alerts.title')}
-      </Text>
+      <Heading>{t('atmosphere.alerts.title')}</Heading>
       {fired.map(alert => (
         <Pressable
           key={`${alert.tmdbId}-${alert.kind}`}

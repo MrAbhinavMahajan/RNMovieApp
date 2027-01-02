@@ -14,7 +14,7 @@ import {t} from '@shared/lib/i18n';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
-import {Text} from '@shared/ui/Text';
+import {ErrorText, Text} from '@shared/ui/Text';
 import {TextField} from '@shared/ui/TextField';
 import {BIN_LENGTH, cleanBin, isCompleteBin} from '../model/offerInput';
 
@@ -109,16 +109,13 @@ export const OffersScreen = ({
         />
       )}
       {find.isError && (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={{color: colors.status.danger}}>
+        <ErrorText>
           {t(
             reason
               ? `booking.offers.error.${reason}`
               : 'error.generic.subtitle',
           )}
-        </Text>
+        </ErrorText>
       )}
     </FlowScreen>
   );

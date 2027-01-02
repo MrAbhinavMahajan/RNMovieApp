@@ -1,4 +1,5 @@
 import {NavigationProp, NavigatorScreenParams} from '@react-navigation/native';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {MovieSource} from '@entities/movie';
 import {LibraryKind} from '@features/library';
 
@@ -38,3 +39,6 @@ export type RootParamList = {
 };
 
 export type RootNavigation = NavigationProp<RootParamList>;
+
+export type RouteProps<Name extends keyof RootParamList> =
+  NativeStackScreenProps<RootParamList, Name>;

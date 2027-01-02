@@ -3,9 +3,11 @@ import {ROOM_MAX_PARTICIPANTS} from '@cinema/contracts';
 import {randomBytes} from 'node:crypto';
 import {readJsonObject} from './adapters/llm';
 import type {Adapters} from './adapters/registry';
+import {dayOf, spendDailyBudget} from './budget';
 import type {Cache} from './cache/cache';
 import type {Db} from './db/db';
-import {recordLlmUsage} from './db/repo';
+import {recordLlmFallback, recordLlmUsage} from './db/repo';
+import {STREAMING_OFFERS, likePattern} from './db/sql';
 import {Candidate, Voter, dealDeck, rankPicks} from './domain/consensus';
 import type {TextEmbedder} from './embedText';
 import type {Logger} from './log';
@@ -16,7 +18,6 @@ export const MEDIATIONS_PER_DAY = 5;
 export const MEDIATION_TIMEOUT_MS = 5000;
 const DECK_SIZE = 6;
 const PICKS = 3;
-const STREAMING_OFFERS = "('flatrate', 'free', 'ads')";
 
 export class RoomError extends Error {
   constructor(
@@ -183,14 +184,13 @@ export const createRoomsService = (deps: {
       try {
         theatreIds = await adapters.showtimes.nowPlaying(
           room.cityId,
-          new Date(now()).toISOString().slice(0, 10),
+          dayOf(now()),
           await adapters.tmdb.listIds('now_playing'),
         );
       } catch (error) {
         log.warn('theatre list not read', {error: String(error)});
       }
     }
-    const patterns = room.providerNames.map(name => `%${name.replace(/[\\%_]/g, c => `\\${c}`)}%`);
     const rows = await db.query<{
       tmdb_id: number;
       title: string;
@@ -211,7 +211,7 @@ export const createRoomsService = (deps: {
                  AND lower(w.provider_name) LIKE ANY($2::text[])) AS streaming_on
        FROM movies_enriched m LEFT JOIN color_palettes p ON p.tmdb_id = m.tmdb_id
        WHERE m.enriched_at IS NOT NULL`,
-      [room.region, patterns],
+      [room.region, room.providerNames.map(likePattern)],
     );
     const inTheatres = new Set(theatreIds);
     return rows
@@ -265,9 +265,7 @@ export const createRoomsService = (deps: {
     room: Room,
     rows: CandidateRow[],
   ): Promise<Map<number, string>> => {
-    const day = new Date(now()).toISOString().slice(0, 10);
-    const used = await cache.incr(`budget:room:${room.hostId}:${day}`, 1, 36 * 60 * 60 * 1000);
-    if (used > MEDIATIONS_PER_DAY) {
+    if ((await spendDailyBudget(cache, 'room', room.hostId, now())) > MEDIATIONS_PER_DAY) {
       return new Map();
     }
     const startedAt = now();
@@ -308,15 +306,12 @@ export const createRoomsService = (deps: {
       return sentences;
     } catch (error) {
       log.warn('room rationale fell back to the template', {error: String(error)});
-      await recordLlmUsage(db, {
+      await recordLlmFallback(db, {
         feature: 'room_rationale',
         principalId: room.hostId,
         model: adapters.llm.model,
-        inputTokens: 0,
-        outputTokens: 0,
         latencyMs: now() - startedAt,
-        outcome: 'fallback',
-      }).catch(() => undefined);
+      });
       return new Map();
     }
   };
@@ -416,6 +411,16 @@ export const createRoomsService = (deps: {
     running.add(job);
     job.finally(() => running.delete(job)).catch(() => undefined);
     return job;
+  };
+
+  // The room, for an action that only its host can take.
+  const hostRoom = (roomId: string, participantId: string, refusal: string): Room => {
+    const room = live(roomId);
+    member(room, participantId);
+    if (participantId !== room.hostId) {
+      throw new RoomError('not_host', refusal);
+    }
+    return room;
   };
 
   const everyoneAnswered = (room: Room): boolean =>
@@ -523,11 +528,7 @@ export const createRoomsService = (deps: {
     },
 
     start: async (roomId, participantId) => {
-      const room = live(roomId);
-      member(room, participantId);
-      if (participantId !== room.hostId) {
-        throw new RoomError('not_host', 'Only the host can start');
-      }
+      const room = hostRoom(roomId, participantId, 'Only the host can start');
       if (room.status !== 'lobby') {
         throw new RoomError('wrong_state', 'The room has started');
       }
@@ -569,11 +570,7 @@ export const createRoomsService = (deps: {
     },
 
     finish: async (roomId, participantId) => {
-      const room = live(roomId);
-      member(room, participantId);
-      if (participantId !== room.hostId) {
-        throw new RoomError('not_host', 'Only the host can end the cards');
-      }
+      const room = hostRoom(roomId, participantId, 'Only the host can end the cards');
       if (room.status !== 'voting') {
         throw new RoomError('wrong_state', 'The cards are not open');
       }

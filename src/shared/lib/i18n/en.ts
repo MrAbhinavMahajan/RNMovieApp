@@ -315,7 +315,6 @@ export const en = {
   'dna.role.writer': 'Writer',
   'dna.role.cast': 'Cast',
   'dna.role.company': 'Production house',
-  'atmosphere.title': 'Atmosphere',
   'atmosphere.tracks': 'Soundtrack',
   'atmosphere.track.open': 'Open {title} in a music app',
   'atmosphere.cross': 'If you like the feel of this movie',

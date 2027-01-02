@@ -1,5 +1,5 @@
 import React, {memo, useState} from 'react';
-import {FlatList, RefreshControl, StyleSheet, View} from 'react-native';
+import {FlatList, StyleSheet, View} from 'react-native';
 import {
   Movie,
   MovieMeta,
@@ -14,7 +14,7 @@ import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
-import {ListFooter} from '@shared/ui/ListFooter';
+import {feedListProps} from '@shared/ui/ListFooter';
 import {RemoteImage} from '@shared/ui/RemoteImage';
 import {Skeleton} from '@shared/ui/Skeleton';
 import {ErrorView} from '@shared/ui/StateView';
@@ -96,22 +96,8 @@ export const ExploreScreen = ({onOpenMovie}: ExploreScreenProps) => {
           windowSize={3}
           initialNumToRender={1}
           maxToRenderPerBatch={2}
-          onEndReached={feed.onEndReached}
-          onEndReachedThreshold={2}
           showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={feed.isRefreshing}
-              onRefresh={feed.onRefresh}
-            />
-          }
-          ListFooterComponent={
-            <ListFooter
-              isLoading={feed.isFetchingNextPage}
-              failed={feed.nextPageFailed}
-              onRetry={feed.onEndReached}
-            />
-          }
+          {...feedListProps(feed)}
         />
       )}
     </View>

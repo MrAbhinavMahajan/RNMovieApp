@@ -2,10 +2,9 @@ import type {VibeFilters, VibeResult} from '@cinema/contracts';
 import {fuseRanks} from '../domain/fusion';
 import type {Swatch} from '../domain/palette';
 import {Db, toVector} from './db';
+import {STREAMING_OFFERS, escapeLike} from './sql';
 
 const LIST_SIZE = 100;
-// The offers that count as streaming: a rental and a purchase do not.
-const STREAMING_OFFERS = "('flatrate', 'free', 'ads')";
 
 export interface VibeQuery {
   filters: VibeFilters;
@@ -17,8 +16,6 @@ export interface VibeQuery {
   // The movies in theatres now. Null: not known.
   theatreIds: number[] | null;
 }
-
-const escapeLike = (text: string): string => text.replace(/[\\%_]/g, character => `\\${character}`);
 
 // The words of the text as an OR query of the text search.
 export const toTsQuery = (text: string): string | null => {

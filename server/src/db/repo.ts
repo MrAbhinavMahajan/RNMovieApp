@@ -320,6 +320,16 @@ export const recordLlmUsage = (
     ],
   );
 
+// The model did not answer, and the feature used its fallback. A ledger that
+// fails must not fail the fallback.
+export const recordLlmFallback = (
+  db: Queryable,
+  usage: {feature: string; principalId: string | null; model: string; latencyMs: number},
+) =>
+  recordLlmUsage(db, {...usage, inputTokens: 0, outputTokens: 0, outcome: 'fallback'}).catch(
+    () => undefined,
+  );
+
 export const upsertPrincipal = async (db: Queryable, tmdbAccountId: string): Promise<string> => {
   const principalId = `tmdb:${tmdbAccountId}`;
   await db.query(

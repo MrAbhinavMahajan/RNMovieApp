@@ -7,11 +7,10 @@ import {t} from '@shared/lib/i18n';
 import {ThemeMode, spacing, themeColors} from '@shared/theme/themes';
 import {ThemePreference, useTheme, useThemeStore} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
-import {Icon} from '@shared/ui/Icon';
-import {Pressable} from '@shared/ui/Pressable';
+import {RadioRow} from '@shared/ui/RadioRow';
 import {RemoteImage} from '@shared/ui/RemoteImage';
 import {StateView} from '@shared/ui/StateView';
-import {Text} from '@shared/ui/Text';
+import {ErrorText, Heading, Text} from '@shared/ui/Text';
 import {useAccount} from '../api/accountApi';
 import {displayName} from '../model/account';
 
@@ -77,40 +76,21 @@ export const ProfileScreen = ({
       )}
 
       <View style={styles.section} accessibilityRole="radiogroup">
-        <Text variant="title" accessibilityRole="header">
-          {t('profile.theme')}
-        </Text>
+        <Heading>{t('profile.theme')}</Heading>
         {PREFERENCES.map(option => (
-          <Pressable
+          <RadioRow
             key={option}
-            accessibilityRole="radio"
-            accessibilityLabel={t(`profile.theme.${option}`)}
-            accessibilityState={{checked: option === preference}}
+            label={t(`profile.theme.${option}`)}
+            checked={option === preference}
             onPress={() => setMode(option)}
-            style={styles.option}>
-            <Icon
-              name={
-                option === preference
-                  ? 'radio-button-checked'
-                  : 'radio-button-unchecked'
-              }
-            />
-            <Text>{t(`profile.theme.${option}`)}</Text>
-          </Pressable>
+          />
         ))}
       </View>
 
       {library}
 
       <View style={styles.section}>
-        {signOutFailed && (
-          <Text
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-            style={{color: colors.status.danger}}>
-            {t('error.generic.subtitle')}
-          </Text>
-        )}
+        {signOutFailed && <ErrorText>{t('error.generic.subtitle')}</ErrorText>}
         <Button
           variant="secondary"
           label={t('auth.signOut.title')}
@@ -135,5 +115,4 @@ const styles = StyleSheet.create({
     borderRadius: AVATAR_SIZE / 2,
   },
   section: {gap: spacing.sm, paddingHorizontal: spacing.lg},
-  option: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
 });

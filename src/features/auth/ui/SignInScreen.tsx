@@ -2,10 +2,11 @@ import React from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {MessageKey, t} from '@shared/lib/i18n';
-import {radius, spacing} from '@shared/theme/themes';
+import {spacing} from '@shared/theme/themes';
+import {useCardStyle} from '@shared/theme/useCardStyle';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
-import {Text} from '@shared/ui/Text';
+import {ErrorText, Text} from '@shared/ui/Text';
 import {Session} from '../model/session';
 import {useSignIn} from '../hooks/useSignIn';
 
@@ -21,6 +22,7 @@ type SignInScreenProps = {
 
 export const SignInScreen = ({onSignedIn}: SignInScreenProps) => {
   const {colors} = useTheme();
+  const cardStyle = useCardStyle();
   const insets = useSafeAreaInsets();
   const {state, start, openApproval, finish, restart} = useSignIn(onSignedIn);
 
@@ -52,14 +54,7 @@ export const SignInScreen = ({onSignedIn}: SignInScreenProps) => {
       </Text>
       <Text color="secondary">{t('auth.signIn.intro')}</Text>
 
-      <View
-        style={[
-          styles.steps,
-          {
-            backgroundColor: colors.surface.elevated,
-            borderColor: colors.border.subtle,
-          },
-        ]}>
+      <View style={[cardStyle, styles.steps]}>
         {STEP_KEYS.map((key, index) => {
           const isDone = index < currentStep;
           const isCurrent = index === currentStep;
@@ -78,14 +73,7 @@ export const SignInScreen = ({onSignedIn}: SignInScreenProps) => {
         })}
       </View>
 
-      {error && (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={{color: colors.status.danger}}>
-          {t(`auth.signIn.error.${error}`)}
-        </Text>
-      )}
+      {error && <ErrorText>{t(`auth.signIn.error.${error}`)}</ErrorText>}
 
       <Button
         label={primaryAction.label}
@@ -112,10 +100,5 @@ export const SignInScreen = ({onSignedIn}: SignInScreenProps) => {
 
 const styles = StyleSheet.create({
   content: {flexGrow: 1, gap: spacing.lg, paddingHorizontal: spacing.lg},
-  steps: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    gap: spacing.md,
-    padding: spacing.lg,
-  },
+  steps: {gap: spacing.md, padding: spacing.lg},
 });

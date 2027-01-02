@@ -1,7 +1,6 @@
 import React, {useMemo, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useBookingStore} from '@entities/booking';
 import {OpenMovie} from '@entities/movie';
 import {CompanionSheet, hasWatchedTicket} from '@features/ai-companion';
@@ -15,20 +14,24 @@ import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
-import {RootNavigation, RootParamList} from './types';
+import {RootNavigation, RouteProps} from './types';
 
 // The routes and the entry points of the features that have a flag. A
 // feature whose flag is off has no route and no button.
 
-type RouteProps<Name extends keyof RootParamList> = NativeStackScreenProps<
-  RootParamList,
-  Name
->;
+const useSignedIn = (): boolean =>
+  useSessionStore(state => state.accountId !== null);
+
+const useOpenMovie = (): OpenMovie => {
+  const navigation = useNavigation<RootNavigation>();
+  return ({id, title}) =>
+    navigation.navigate('MovieDetails', {movieId: id, title});
+};
 
 // Goes back, or to the first screen when the room opened from a link.
 const useLeave = () => {
   const navigation = useNavigation<RootNavigation>();
-  const signedIn = useSessionStore(state => state.accountId !== null);
+  const signedIn = useSignedIn();
   return () => {
     if (navigation.canGoBack()) {
       navigation.goBack();
@@ -58,7 +61,7 @@ export const RoomEntryRoute = withErrorBoundary(
 // The screen of a room link. A user with no account joins as a guest.
 export const RoomJoinRoute = withErrorBoundary(
   ({route, navigation}: RouteProps<'RoomJoin'>) => {
-    const signedIn = useSessionStore(state => state.accountId !== null);
+    const signedIn = useSignedIn();
     const leave = useLeave();
     return (
       <RoomEntryScreen
@@ -75,26 +78,24 @@ export const RoomJoinRoute = withErrorBoundary(
   },
 );
 
-export const RoomRoute = withErrorBoundary(
-  ({route, navigation}: RouteProps<'Room'>) => {
-    const signedIn = useSessionStore(state => state.accountId !== null);
-    const leave = useLeave();
-    const openMovie: OpenMovie = ({id, title}) =>
-      navigation.navigate('MovieDetails', {movieId: id, title});
-    return (
-      <RoomScreen
-        roomId={route.params.roomId}
-        displayName={route.params.displayName}
-        onOpenMovie={signedIn ? openMovie : undefined}
-        onLeave={leave}
-      />
-    );
-  },
-);
+export const RoomRoute = withErrorBoundary(({route}: RouteProps<'Room'>) => {
+  const signedIn = useSignedIn();
+  const leave = useLeave();
+  const openMovie = useOpenMovie();
+  return (
+    <RoomScreen
+      roomId={route.params.roomId}
+      displayName={route.params.displayName}
+      onOpenMovie={signedIn ? openMovie : undefined}
+      onLeave={leave}
+    />
+  );
+});
 
 export const CinemaDnaRoute = withErrorBoundary(
   ({route, navigation}: RouteProps<'CinemaDna'>) => {
     const accountId = useSessionStore(state => state.accountId) ?? '';
+    const openMovie = useOpenMovie();
     const rated = useLibrary('rated', accountId);
     const favorites = useLibrary('favorites', accountId);
     // A list that failed counts as empty, so the other list still gives a taste.
@@ -119,9 +120,7 @@ export const CinemaDnaRoute = withErrorBoundary(
         startKey={route.params?.nodeKey}
         startLabel={route.params?.label}
         tasteMovieIds={tasteMovieIds}
-        onOpenMovie={({id, title}) =>
-          navigation.navigate('MovieDetails', {movieId: id, title})
-        }
+        onOpenMovie={openMovie}
         onBack={() => navigation.goBack()}
       />
     );

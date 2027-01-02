@@ -1,4 +1,3 @@
-import {Paise} from '@shared/lib/money';
 import type {BookingClient} from './client';
 import {
   LockExpiredError,
@@ -134,8 +133,6 @@ export const createMockBookingClient = ({
       }, latencyMs),
     );
 
-  const basePrice = (showtime: Showtime): Paise => showtime.priceFrom;
-
   // A ticket of open seating ('open-1') is not a seat of the map, so the
   // rule that sells one seat in six does not apply to it. With the rule, the
   // open seating failed on the dates whose showtime id gave that hash.
@@ -149,7 +146,7 @@ export const createMockBookingClient = ({
     showtimeId: showtime.id,
     seating: showtime.seating,
     openAvailable: showtime.seating === 'open' ? 40 : 0,
-    openPrice: basePrice(showtime),
+    openPrice: showtime.priceFrom,
     rows:
       showtime.seating === 'open'
         ? []
@@ -158,15 +155,16 @@ export const createMockBookingClient = ({
               {length: BLOCK_SIZE * 2},
               (_, index): Seat => {
                 const number = index + 1;
+                const id = `${row}${number}`;
                 const kind = seatKind(row, number);
                 return {
-                  id: `${row}${number}`,
+                  id,
                   row,
                   number,
                   kind,
-                  isSold: isSold(showtime.id, `${row}${number}`),
+                  isSold: isSold(showtime.id, id),
                   isObstructed: row === 'C' && number === 10,
-                  price: basePrice(showtime) + (kind === 'premium' ? 8000 : 0),
+                  price: showtime.priceFrom + (kind === 'premium' ? 8000 : 0),
                 };
               },
             );
@@ -232,9 +230,8 @@ export const createMockBookingClient = ({
 
     lockSeats: (showtimeId, seatIds) =>
       respond(() => {
-        const contested = `${showtimeId}/${CONTESTED_SEAT}`;
-        if (seatIds.includes(CONTESTED_SEAT) && !takenByOthers.has(contested)) {
-          takenByOthers.add(contested);
+        if (seatIds.includes(CONTESTED_SEAT)) {
+          takenByOthers.add(`${showtimeId}/${CONTESTED_SEAT}`);
         }
         const taken = seatIds.filter(seatId => isSold(showtimeId, seatId));
         if (taken.length > 0) {

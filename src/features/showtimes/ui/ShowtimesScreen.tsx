@@ -1,7 +1,6 @@
 import React, {useMemo, useState} from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
 import {Showtime} from '@entities/booking';
-import {isLoadError} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
 import {formatMoney} from '@shared/lib/money';
 import {radius, spacing} from '@shared/theme/themes';
@@ -9,15 +8,16 @@ import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {Pressable} from '@shared/ui/Pressable';
-import {Skeleton} from '@shared/ui/Skeleton';
-import {ErrorView, StateView} from '@shared/ui/StateView';
-import {Text} from '@shared/ui/Text';
+import {QueryView} from '@shared/ui/QueryView';
+import {Skeletons} from '@shared/ui/Skeleton';
+import {StateView} from '@shared/ui/StateView';
+import {Heading, Text} from '@shared/ui/Text';
 import {useCities, useShowtimes} from '../api/showtimesApi';
 import {dateLabel, nextDates, timeLabel} from '../model/dates';
 import {groupByCinema} from '../model/showtimes';
 
 const DAYS = 5;
-const SKELETONS = [0, 1, 2];
+const SKELETON_COUNT = 3;
 const CINEMA_SKELETON_HEIGHT = 96;
 
 // The words that say why a showtime is not a usual one. Color is not the
@@ -56,9 +56,9 @@ export const ShowtimesScreen = ({
   return (
     <FlowScreen title={title} onBack={onBack}>
       <View style={styles.city}>
-        <Text variant="title" accessibilityRole="header" style={styles.grow}>
+        <Heading style={styles.grow}>
           {city?.name ?? t('booking.showtimes.title')}
-        </Text>
+        </Heading>
         <Button
           variant="secondary"
           label={t('booking.city.change')}
@@ -89,57 +89,57 @@ export const ShowtimesScreen = ({
           </Pressable>
         ))}
       </ScrollView>
-      {isLoadError(showtimes) ? (
-        <ErrorView onRetry={showtimes.refetch} />
-      ) : showtimes.data === undefined ? (
-        SKELETONS.map(key => <Skeleton key={key} style={styles.skeleton} />)
-      ) : showtimes.data.length === 0 ? (
-        <StateView title={t('booking.showtimes.empty')} />
-      ) : (
-        groupByCinema(showtimes.data).map(cinema => (
-          <View key={cinema.cinemaId} style={styles.cinema}>
-            <Text variant="title" accessibilityRole="header">
-              {cinema.cinemaName}
-            </Text>
-            <View style={styles.chips}>
-              {cinema.showtimes.map(showtime => {
-                const isSoldOut = showtime.availability === 'soldOut';
-                const details = [
-                  showtime.format,
-                  formatMoney(showtime.priceFrom),
-                  ...notes(showtime),
-                ];
-                return (
-                  <Pressable
-                    key={showtime.id}
-                    accessibilityLabel={[
-                      cinema.cinemaName,
-                      timeLabel(showtime.startsAt),
-                      ...details,
-                    ].join(', ')}
-                    accessibilityState={{disabled: isSoldOut}}
-                    disabled={isSoldOut}
-                    onPress={() => onSelect(showtime)}
-                    style={[
-                      styles.chip,
-                      styles.showtime,
-                      {borderColor: colors.border.subtle},
-                    ]}>
-                    <Text
-                      variant="title"
-                      color={isSoldOut ? 'secondary' : 'primary'}>
-                      {timeLabel(showtime.startsAt)}
-                    </Text>
-                    <Text variant="caption" color="secondary">
-                      {details.join(' · ')}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        ))
-      )}
+      <QueryView
+        query={showtimes}
+        skeleton={<Skeletons count={SKELETON_COUNT} style={styles.skeleton} />}>
+        {items =>
+          items.length === 0 ? (
+            <StateView title={t('booking.showtimes.empty')} />
+          ) : (
+            groupByCinema(items).map(cinema => (
+              <View key={cinema.cinemaId} style={styles.cinema}>
+                <Heading>{cinema.cinemaName}</Heading>
+                <View style={styles.chips}>
+                  {cinema.showtimes.map(showtime => {
+                    const isSoldOut = showtime.availability === 'soldOut';
+                    const details = [
+                      showtime.format,
+                      formatMoney(showtime.priceFrom),
+                      ...notes(showtime),
+                    ];
+                    return (
+                      <Pressable
+                        key={showtime.id}
+                        accessibilityLabel={[
+                          cinema.cinemaName,
+                          timeLabel(showtime.startsAt),
+                          ...details,
+                        ].join(', ')}
+                        accessibilityState={{disabled: isSoldOut}}
+                        disabled={isSoldOut}
+                        onPress={() => onSelect(showtime)}
+                        style={[
+                          styles.chip,
+                          styles.showtime,
+                          {borderColor: colors.border.subtle},
+                        ]}>
+                        <Text
+                          variant="title"
+                          color={isSoldOut ? 'secondary' : 'primary'}>
+                          {timeLabel(showtime.startsAt)}
+                        </Text>
+                        <Text variant="caption" color="secondary">
+                          {details.join(' · ')}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            ))
+          )
+        }
+      </QueryView>
     </FlowScreen>
   );
 };

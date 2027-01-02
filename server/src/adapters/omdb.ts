@@ -3,7 +3,7 @@ import type {Ratings} from '@cinema/contracts';
 import {parseScore} from '../domain/ratings';
 import {ProviderError} from '../resilience/errors';
 import type {ProviderGuard} from '../resilience/guard';
-import {fetchJson, parseWith} from './http';
+import {fetchParsed} from './http';
 
 const PROVIDER = 'omdb';
 export const OMDB_BASE = 'https://www.omdbapi.com';
@@ -29,13 +29,10 @@ export const createOmdbAdapter = (guard: ProviderGuard, apiKey: string): OmdbAda
     const {value} = await guard.cached(
       {key: `ratings:${imdbId}`, freshMs: 7 * DAY, staleMs: 30 * DAY},
       async () => {
-        const title = parseWith(
-          PROVIDER,
+        const title = await fetchParsed(
           TitleSchema,
-          await fetchJson(
-            `${OMDB_BASE}/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(apiKey)}`,
-            {provider: PROVIDER},
-          ),
+          `${OMDB_BASE}/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(apiKey)}`,
+          {provider: PROVIDER},
         );
         if (title.Response !== 'True') {
           // OMDb answers 200 for a key that is wrong and for a limit that is reached.

@@ -1,6 +1,6 @@
 import {z} from '@cinema/contracts';
 import type {ProviderGuard} from '../resilience/guard';
-import {fetchJson, parseWith} from './http';
+import {fetchParsed} from './http';
 
 const PROVIDER = 'watchmode';
 export const WATCHMODE_BASE = 'https://api.watchmode.com';
@@ -48,15 +48,12 @@ export const createWatchmodeAdapter = (guard: ProviderGuard, apiKey: string): Wa
     const {value} = await guard.cached(
       {key: `sources:${tmdbId}:${regions.join(',')}`, freshMs: DAY, staleMs: 30 * DAY},
       async () => {
-        const rows = parseWith(
-          PROVIDER,
+        const rows = await fetchParsed(
           z.array(SourceSchema),
-          await fetchJson(
-            `${WATCHMODE_BASE}/v1/title/movie-${tmdbId}/sources/?apiKey=${encodeURIComponent(
-              apiKey,
-            )}&regions=${encodeURIComponent(regions.join(','))}`,
-            {provider: PROVIDER},
-          ),
+          `${WATCHMODE_BASE}/v1/title/movie-${tmdbId}/sources/?apiKey=${encodeURIComponent(
+            apiKey,
+          )}&regions=${encodeURIComponent(regions.join(','))}`,
+          {provider: PROVIDER},
         );
         return rows
           .filter(row => OFFERS[row.type] !== undefined)

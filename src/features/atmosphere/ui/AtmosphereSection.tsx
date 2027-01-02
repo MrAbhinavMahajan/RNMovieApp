@@ -6,7 +6,7 @@ import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Chip} from '@shared/ui/Chip';
 import {Pressable} from '@shared/ui/Pressable';
-import {Text} from '@shared/ui/Text';
+import {ErrorText, Heading, Text} from '@shared/ui/Text';
 import {useAlerts, useAtmosphere, useSetAlert} from '../api/atmosphereApi';
 import {AlertKind, alertKindsOf, byKind, toggleKind} from '../model/atmosphere';
 
@@ -36,9 +36,7 @@ export const AtmosphereSection = ({
     <View style={styles.section}>
       {alerts.data !== undefined && (
         <View style={styles.block}>
-          <Text variant="title" accessibilityRole="header">
-            {t('atmosphere.alert.title')}
-          </Text>
+          <Heading>{t('atmosphere.alert.title')}</Heading>
           <View style={styles.chips}>
             {KINDS.map(kind => (
               <Chip
@@ -56,12 +54,7 @@ export const AtmosphereSection = ({
             ))}
           </View>
           {setAlert.isError && (
-            <Text
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-              style={{color: colors.status.danger}}>
-              {t('error.generic.subtitle')}
-            </Text>
+            <ErrorText>{t('error.generic.subtitle')}</ErrorText>
           )}
           <Text variant="caption" color="secondary">
             {t('atmosphere.alert.note')}
@@ -71,9 +64,7 @@ export const AtmosphereSection = ({
 
       {tracks.length > 0 && (
         <View style={styles.block}>
-          <Text variant="title" accessibilityRole="header">
-            {t('atmosphere.tracks')}
-          </Text>
+          <Heading>{t('atmosphere.tracks')}</Heading>
           {tracks.map(track => {
             const line = `${track.title} · ${track.artist}`;
             const url = track.externalUrl;
@@ -100,9 +91,7 @@ export const AtmosphereSection = ({
 
       {groups.length > 0 && (
         <View style={styles.block}>
-          <Text variant="title" accessibilityRole="header">
-            {t('atmosphere.cross')}
-          </Text>
+          <Heading>{t('atmosphere.cross')}</Heading>
           {groups.map(group => (
             <View key={group.kind} style={styles.group}>
               <Text variant="caption" color="secondary">

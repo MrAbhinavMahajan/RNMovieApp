@@ -1,4 +1,5 @@
 import {Redis} from 'ioredis';
+import type {Logger} from '../log';
 
 // The small part of Redis that the server needs. Values are strings.
 export interface Cache {
@@ -66,4 +67,16 @@ export const createRedisCache = (url: string): Cache => {
       await redis.quit();
     },
   };
+};
+
+// Reads a JSON value. A cache that fails must not fail the request, so a
+// failure reads as null.
+export const readJson = async <T>(cache: Cache, log: Logger, key: string): Promise<T | null> => {
+  try {
+    const cached = await cache.get(key);
+    return cached === null ? null : (JSON.parse(cached) as T);
+  } catch (error) {
+    log.warn('cache read failed', {key, error: String(error)});
+    return null;
+  }
 };

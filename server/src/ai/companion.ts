@@ -2,9 +2,10 @@ import {COMPANION_QUESTION_MAX} from '@cinema/contracts';
 import type {CompanionInfo, CompanionRefusal, ServerEvent} from '@cinema/contracts';
 import {readJsonObject} from '../adapters/llm';
 import type {Adapters} from '../adapters/registry';
+import {spendDailyBudget} from '../budget';
 import type {Cache} from '../cache/cache';
 import {Db, toVector} from '../db/db';
-import {getRecap, recordLlmUsage} from '../db/repo';
+import {getRecap, recordLlmFallback, recordLlmUsage} from '../db/repo';
 import type {PostCredits} from '../domain/credits';
 import type {TextEmbedder} from '../embedText';
 import type {Logger} from '../log';
@@ -124,12 +125,7 @@ export const createCompanionService = (deps: {
         return refuse('spoiler_gate');
       }
       try {
-        const day = new Date(now()).toISOString().slice(0, 10);
-        const used = await cache.incr(
-          `budget:companion:${principalId}:${day}`,
-          1,
-          36 * 60 * 60 * 1000,
-        );
+        const used = await spendDailyBudget(cache, 'companion', principalId, now());
         if (used > COMPANION_TURNS_PER_DAY) {
           return refuse('budget');
         }
@@ -175,15 +171,12 @@ export const createCompanionService = (deps: {
         // The model did not answer: the user gets the stored text that is
         // nearest to the question, as it is.
         log.warn('companion fell back to the stored text', {error: String(error)});
-        await recordLlmUsage(db, {
+        await recordLlmFallback(db, {
           feature: 'companion',
           principalId,
           model: adapters.llm.model,
-          inputTokens: 0,
-          outputTokens: 0,
           latencyMs: now() - startedAt,
-          outcome: 'fallback',
-        }).catch(() => undefined);
+        });
         const first = chunks[0]!;
         sentences = [{text: first.body, cites: [first.id]}];
         fallback = true;

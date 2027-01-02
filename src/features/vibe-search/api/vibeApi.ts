@@ -5,14 +5,7 @@ import {
 } from '@contracts';
 import type {VibeParsed} from '@contracts';
 import {useInfiniteQuery, useQuery} from '@tanstack/react-query';
-import {bffRequest} from '@shared/lib/bff';
-
-export const vibeKeys = {
-  parse: (query: string) => ['vibe', 'parse', query] as const,
-  search: (parsed: VibeParsed, cityId: string | null) =>
-    ['vibe', 'search', parsed, cityId] as const,
-  moods: ['vibe', 'moods'] as const,
-};
+import {bffRead} from '@shared/lib/bffRead';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -20,15 +13,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // does the same, so a query that the user sends again costs nothing.
 export const useVibeParse = (query: string | null) =>
   useQuery({
-    queryKey: vibeKeys.parse(query ?? ''),
-    queryFn: async ({signal}) =>
-      VibeParsedSchema.parse(
-        await bffRequest('/v1/vibe/parse', {
-          method: 'POST',
-          body: {query},
-          signal,
-        }),
-      ),
+    queryKey: ['vibe', 'parse', query ?? ''],
+    queryFn: ({signal}) =>
+      bffRead(VibeParsedSchema, '/v1/vibe/parse', {
+        method: 'POST',
+        body: {query},
+        signal,
+      }),
     enabled: query !== null,
     staleTime: DAY_MS,
   });
@@ -39,21 +30,19 @@ export const useVibeResults = (
   cityId: string | null,
 ) =>
   useInfiniteQuery({
-    queryKey: vibeKeys.search(parsed as VibeParsed, cityId),
-    queryFn: async ({pageParam, signal}) =>
-      VibeSearchResponseSchema.parse(
-        await bffRequest('/v1/vibe/search', {
-          method: 'POST',
-          body: {
-            filters: parsed?.filters,
-            semanticText: parsed?.semanticText,
-            tropes: parsed?.tropes,
-            ...(cityId === null ? {} : {cityId}),
-            ...(pageParam === null ? {} : {cursor: pageParam}),
-          },
-          signal,
-        }),
-      ),
+    queryKey: ['vibe', 'search', parsed, cityId],
+    queryFn: ({pageParam, signal}) =>
+      bffRead(VibeSearchResponseSchema, '/v1/vibe/search', {
+        method: 'POST',
+        body: {
+          filters: parsed?.filters,
+          semanticText: parsed?.semanticText,
+          tropes: parsed?.tropes,
+          ...(cityId !== null && {cityId}),
+          ...(pageParam !== null && {cursor: pageParam}),
+        },
+        signal,
+      }),
     initialPageParam: null as string | null,
     getNextPageParam: lastPage => lastPage.nextCursor,
     enabled: parsed !== null,
@@ -61,9 +50,8 @@ export const useVibeResults = (
 
 export const useMoods = () =>
   useQuery({
-    queryKey: vibeKeys.moods,
+    queryKey: ['vibe', 'moods'],
     queryFn: async ({signal}) =>
-      MoodsResponseSchema.parse(await bffRequest('/v1/vibe/moods', {signal}))
-        .moods,
+      (await bffRead(MoodsResponseSchema, '/v1/vibe/moods', {signal})).moods,
     staleTime: 10 * 60 * 1000,
   });

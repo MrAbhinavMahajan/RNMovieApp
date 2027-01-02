@@ -1,11 +1,11 @@
 import React, {ReactNode} from 'react';
 import {Modal, Pressable as RNPressable, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {useReduceMotion} from '@shared/lib/useReduceMotion';
+import {useReduceMotion} from '@shared/lib/useAccessibilitySetting';
 import {radius, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {IconButton} from './IconButton';
-import {Text} from './Text';
+import {Heading} from './Text';
 
 type SheetProps = {
   visible: boolean;
@@ -53,12 +53,7 @@ export const Sheet = ({
             },
           ]}>
           <View style={styles.header}>
-            <Text
-              variant="title"
-              accessibilityRole="header"
-              style={styles.title}>
-              {title}
-            </Text>
+            <Heading style={styles.title}>{title}</Heading>
             <IconButton icon="close" label={closeLabel} onPress={onClose} />
           </View>
           {children}

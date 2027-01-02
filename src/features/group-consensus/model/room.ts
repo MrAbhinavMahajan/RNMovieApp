@@ -1,6 +1,5 @@
-import type {RoomCard, RoomState} from '@contracts';
+import type {RoomCard, RoomState, VibeChip} from '@contracts';
 import {ROOM_MAX_CHIPS} from '@contracts';
-import type {VibeChip} from '@contracts';
 import {fill, t} from '@shared/lib/i18n';
 
 // The streaming services that a host can select, as the server reads them.
@@ -29,14 +28,15 @@ export const me = (room: RoomState) =>
 
 export const isHost = (room: RoomState): boolean => room.you === room.hostId;
 
+const isAnswered = (room: RoomState, card: RoomCard): boolean =>
+  room.yourVotes[String(card.tmdbId)] !== undefined;
+
 // The first card that the user did not answer. Null: each card has an answer.
 export const nextCard = (room: RoomState): RoomCard | null =>
-  room.deck.find(card => room.yourVotes[String(card.tmdbId)] === undefined) ??
-  null;
+  room.deck.find(card => !isAnswered(room, card)) ?? null;
 
 export const answeredCount = (room: RoomState): number =>
-  room.deck.filter(card => room.yourVotes[String(card.tmdbId)] !== undefined)
-    .length;
+  room.deck.filter(card => isAnswered(room, card)).length;
 
 export const personLabel = (
   room: RoomState,
@@ -52,20 +52,7 @@ export const personLabel = (
 
 export const fitPercent = (fit: number): number => Math.round(fit * 100);
 
-export const whereLabel = (pick: {
-  inTheatres: boolean;
-  streamingOn: string[];
-}): string =>
-  [
-    pick.inTheatres ? t('vibe.result.inTheatres') : null,
-    pick.streamingOn.length > 0
-      ? fill(t('vibe.result.streamingOn'), {
-          names: pick.streamingOn.join(', '),
-        })
-      : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+export {whereLabel} from '@shared/lib/watch';
 
 const ERROR_KEYS = ['room_full', 'room_closed', 'room_not_found'] as const;
 

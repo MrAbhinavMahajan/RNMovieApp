@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import type {Adapters} from './adapters/registry';
-import type {Cache} from './cache/cache';
+import {Cache, readJson} from './cache/cache';
 import type {Logger} from './log';
 
 const VECTOR_TTL_MS = 24 * 60 * 60 * 1000;
@@ -14,13 +14,9 @@ export const createTextEmbedder =
   async text => {
     const model = deps.adapters.embeddings.model;
     const key = `vec:${model}:${createHash('sha1').update(text).digest('hex')}`;
-    try {
-      const cached = await deps.cache.get(key);
-      if (cached !== null) {
-        return JSON.parse(cached) as number[];
-      }
-    } catch (error) {
-      deps.log.warn('cache read failed', {key, error: String(error)});
+    const cached = await readJson<number[]>(deps.cache, deps.log, key);
+    if (cached !== null) {
+      return cached;
     }
     const [vector] = await deps.adapters.embeddings.embed([text]);
     if (!vector) {

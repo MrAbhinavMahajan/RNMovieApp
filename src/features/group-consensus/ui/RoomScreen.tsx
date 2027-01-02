@@ -12,15 +12,16 @@ import {
 import {OpenMovie} from '@entities/movie';
 import {trackEvent} from '@shared/lib/analytics';
 import {fill, t} from '@shared/lib/i18n';
-import {radius, spacing} from '@shared/theme/themes';
+import {spacing} from '@shared/theme/themes';
+import {useCardStyle} from '@shared/theme/useCardStyle';
 import {useTheme} from '@shared/theme/useTheme';
 import {AttributionFooter} from '@shared/ui/AttributionFooter';
 import {Button} from '@shared/ui/Button';
 import {Chip} from '@shared/ui/Chip';
 import {Pressable} from '@shared/ui/Pressable';
-import {ScreenHeader} from '@shared/ui/ScreenHeader';
+import {Screen} from '@shared/ui/Screen';
 import {StateView} from '@shared/ui/StateView';
-import {Text} from '@shared/ui/Text';
+import {ErrorText, Heading, Text} from '@shared/ui/Text';
 import {useRoom} from '../hooks/useRoom';
 import {
   answeredCount,
@@ -48,12 +49,9 @@ const joinUrl = (roomId: string) => `rn-movie-app://room/${roomId}`;
 
 const People = ({room}: {room: RoomState}) => (
   <View style={styles.section}>
-    <Text
-      variant="title"
-      accessibilityRole="header"
-      accessibilityLiveRegion="polite">
+    <Heading accessibilityLiveRegion="polite">
       {`${t('room.people')} · ${room.participants.length}`}
-    </Text>
+    </Heading>
     {room.participants.map(person => (
       <Text key={person.id} color="secondary">
         {room.status === 'voting'
@@ -75,6 +73,7 @@ export const RoomScreen = ({
   onLeave,
 }: RoomScreenProps) => {
   const {colors} = useTheme();
+  const cardStyle = useCardStyle();
   const controller = useRoom(roomId, displayName);
   const {room, connection, errorCode} = controller;
   const people = room?.participants.length ?? 0;
@@ -150,9 +149,7 @@ export const RoomScreen = ({
         />
         <People room={room} />
         <View style={styles.section}>
-          <Text variant="title" accessibilityRole="header">
-            {t('room.vibes.title')}
-          </Text>
+          <Heading>{t('room.vibes.title')}</Heading>
           <View style={styles.chips}>
             {VIBE_CHIPS.map(chip => (
               <Chip
@@ -221,9 +218,7 @@ export const RoomScreen = ({
         <StateView title={t('room.result.none')} />
       ) : (
         <View style={styles.section}>
-          <Text variant="title" accessibilityRole="header">
-            {t('room.result.title')}
-          </Text>
+          <Heading>{t('room.result.title')}</Heading>
           {picks.map((pick, index) => {
             const lines = [
               whereLabel(pick),
@@ -240,13 +235,6 @@ export const RoomScreen = ({
                 ))}
               </>
             );
-            const style = [
-              styles.pick,
-              {
-                backgroundColor: colors.surface.elevated,
-                borderColor: colors.border.subtle,
-              },
-            ];
             return onOpenMovie ? (
               <Pressable
                 key={pick.tmdbId}
@@ -254,11 +242,11 @@ export const RoomScreen = ({
                 onPress={() =>
                   onOpenMovie({id: pick.tmdbId, title: pick.title})
                 }
-                style={style}>
+                style={cardStyle}>
                 {content}
               </Pressable>
             ) : (
-              <View key={pick.tmdbId} accessible style={style}>
+              <View key={pick.tmdbId} accessible style={cardStyle}>
                 {content}
               </View>
             );
@@ -277,8 +265,7 @@ export const RoomScreen = ({
   }
 
   return (
-    <View style={[styles.screen, {backgroundColor: colors.surface.canvas}]}>
-      <ScreenHeader title={t('room.title')} onBack={leave} />
+    <Screen title={t('room.title')} onBack={leave}>
       {connection === 'offline' && (
         <Text
           color="secondary"
@@ -289,29 +276,19 @@ export const RoomScreen = ({
         </Text>
       )}
       {room !== null && errorCode !== null && (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={[styles.notice, {color: colors.status.danger}]}>
+        <ErrorText style={styles.notice}>
           {roomErrorMessage(errorCode)}
-        </Text>
+        </ErrorText>
       )}
       <ScrollView contentContainerStyle={styles.content}>{body}</ScrollView>
-    </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: {flex: 1},
   content: {gap: spacing.lg, padding: spacing.lg},
   section: {gap: spacing.sm},
   chips: {flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm},
   center: {alignItems: 'center', gap: spacing.md, padding: spacing.xl},
   notice: {paddingHorizontal: spacing.lg, paddingTop: spacing.sm},
-  pick: {
-    gap: spacing.xs,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
 });

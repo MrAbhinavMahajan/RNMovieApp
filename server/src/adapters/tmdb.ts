@@ -1,6 +1,6 @@
 import {z} from '@cinema/contracts';
 import type {ProviderGuard} from '../resilience/guard';
-import {fetchBytes, fetchJson, parseWith} from './http';
+import {fetchBytes, fetchJson, fetchParsed} from './http';
 
 const PROVIDER = 'tmdb';
 export const TMDB_BASE = 'https://api.themoviedb.org';
@@ -177,29 +177,27 @@ const LIST_PATHS = {
 };
 
 export const createTmdbAdapter = (guard: ProviderGuard, readToken: string): TmdbAdapter => {
-  const get = (path: string, token = readToken) =>
-    fetchJson(`${TMDB_BASE}${path}`, {
-      provider: PROVIDER,
-      headers: {Authorization: `Bearer ${token}`},
-    });
+  const request = (token: string) => ({
+    provider: PROVIDER,
+    headers: {Authorization: `Bearer ${token}`},
+  });
+  const get = <Schema extends z.ZodType>(schema: Schema, path: string, token = readToken) =>
+    fetchParsed(schema, `${TMDB_BASE}${path}`, request(token));
   return {
     listIds: async (list, page = 1) => {
       const {value} = await guard.cached(
         {key: `list:${list}:${page}`, freshMs: HOUR, staleMs: DAY},
-        async () => parseWith(PROVIDER, PageSchema, await get(`${LIST_PATHS[list]}?page=${page}`)),
+        () => get(PageSchema, `${LIST_PATHS[list]}?page=${page}`),
       );
       return value.results.map(item => item.id);
     },
     details: async tmdbId => {
       const {value} = await guard.cached(
         {key: `details:${tmdbId}`, freshMs: 6 * HOUR, staleMs: 7 * DAY},
-        async () =>
-          parseWith(
-            PROVIDER,
+        () =>
+          get(
             DetailsSchema,
-            await get(
-              `/3/movie/${tmdbId}?append_to_response=credits,keywords,reviews,watch/providers,external_ids`,
-            ),
+            `/3/movie/${tmdbId}?append_to_response=credits,keywords,reviews,watch/providers,external_ids`,
           ),
       );
       return value;
@@ -207,18 +205,14 @@ export const createTmdbAdapter = (guard: ProviderGuard, readToken: string): Tmdb
     collection: async collectionId => {
       const {value} = await guard.cached(
         {key: `collection:${collectionId}`, freshMs: DAY, staleMs: 30 * DAY},
-        async () =>
-          parseWith(PROVIDER, CollectionSchema, await get(`/3/collection/${collectionId}`)),
+        () => get(CollectionSchema, `/3/collection/${collectionId}`),
       );
       return value;
     },
     backdrop: path =>
       guard.call(() => fetchBytes(`${TMDB_IMAGE_BASE}/t/p/w300${path}`, {provider: PROVIDER})),
     // Not cached: the answer belongs to one user.
-    account: userAccessToken =>
-      guard.call(async () =>
-        parseWith(PROVIDER, AccountSchema, await get('/3/account', userAccessToken)),
-      ),
+    account: userAccessToken => guard.call(() => get(AccountSchema, '/3/account', userAccessToken)),
     proxy: async (path, query) => {
       if (!isProxyPath(path)) {
         return null;
@@ -226,7 +220,7 @@ export const createTmdbAdapter = (guard: ProviderGuard, readToken: string): Tmdb
       const search = proxyQuery(query);
       const {value, from} = await guard.cached(
         {key: `proxy:${path}${search}`, freshMs: 10 * 60 * 1000, staleMs: DAY},
-        () => get(`${path}${search}`),
+        () => fetchJson(`${TMDB_BASE}${path}${search}`, request(readToken)),
       );
       return {body: value, from};
     },

@@ -126,11 +126,9 @@ export const openLiveSocket = (onReady: () => void = () => {}): LiveSocket => {
     send: event => {
       if (status === 'ready' && socket) {
         socket.send(JSON.stringify(event));
-      } else if (status !== 'closed') {
+      } else if (status !== 'closed' && event.type !== 'room.join') {
         // Sent after the connection. A join is not kept: `onReady` sends it.
-        if (event.type !== 'room.join') {
-          queue.push(event);
-        }
+        queue.push(event);
       }
     },
     onEvent: listener => {

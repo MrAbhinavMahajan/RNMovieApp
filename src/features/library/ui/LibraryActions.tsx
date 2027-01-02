@@ -5,7 +5,7 @@ import {radius, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Icon, IconName} from '@shared/ui/Icon';
 import {Pressable} from '@shared/ui/Pressable';
-import {Text} from '@shared/ui/Text';
+import {ErrorText, Text} from '@shared/ui/Text';
 import {
   useLibraryMembership,
   useRating,
@@ -76,14 +76,7 @@ const Rating = ({accountId, movieId}: LibraryActionsProps) => {
           </Pressable>
         ))}
       </View>
-      {saveFailed && (
-        <Text
-          accessibilityRole="alert"
-          accessibilityLiveRegion="polite"
-          style={{color: colors.status.danger}}>
-          {t('error.generic.subtitle')}
-        </Text>
-      )}
+      {saveFailed && <ErrorText>{t('error.generic.subtitle')}</ErrorText>}
     </View>
   );
 };

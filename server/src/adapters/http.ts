@@ -78,3 +78,10 @@ export const parseWith = <Schema extends z.ZodType>(
   }
   return result.data;
 };
+
+// Reads JSON from a provider, and checks it against its schema.
+export const fetchParsed = async <Schema extends z.ZodType>(
+  schema: Schema,
+  url: string,
+  options: FetchOptions,
+): Promise<z.infer<Schema>> => parseWith(options.provider, schema, await fetchJson(url, options));

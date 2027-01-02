@@ -1,9 +1,7 @@
 import React from 'react';
-import {StyleSheet} from 'react-native';
 import {useBookingStore} from '@entities/booking';
 import {formatDate, t} from '@shared/lib/i18n';
-import {radius, spacing} from '@shared/theme/themes';
-import {useTheme} from '@shared/theme/useTheme';
+import {useCardStyle} from '@shared/theme/useCardStyle';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {Pressable} from '@shared/ui/Pressable';
 import {StateView} from '@shared/ui/StateView';
@@ -16,7 +14,7 @@ type TicketsScreenProps = {
 
 // The tickets are on the device, so this list needs no network.
 export const TicketsScreen = ({onOpen, onBack}: TicketsScreenProps) => {
-  const {colors} = useTheme();
+  const cardStyle = useCardStyle();
   const tickets = useBookingStore(state => state.tickets);
   return (
     <FlowScreen title={t('booking.tickets.title')} onBack={onBack}>
@@ -32,13 +30,7 @@ export const TicketsScreen = ({onOpen, onBack}: TicketsScreenProps) => {
               key={ticket.id}
               accessibilityLabel={`${ticket.movieTitle}, ${ticket.cinemaName}, ${when}`}
               onPress={() => onOpen(ticket.id)}
-              style={[
-                styles.ticket,
-                {
-                  backgroundColor: colors.surface.elevated,
-                  borderColor: colors.border.subtle,
-                },
-              ]}>
+              style={cardStyle}>
               <Text variant="title">{ticket.movieTitle}</Text>
               <Text color="secondary">
                 {ticket.cinemaName} · {when}
@@ -50,12 +42,3 @@ export const TicketsScreen = ({onOpen, onBack}: TicketsScreenProps) => {
     </FlowScreen>
   );
 };
-
-const styles = StyleSheet.create({
-  ticket: {
-    gap: spacing.xs,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderRadius: radius.md,
-  },
-});

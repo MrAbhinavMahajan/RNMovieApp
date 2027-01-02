@@ -2,6 +2,7 @@ import type {MoodName} from '@contracts';
 import {MoodSchema} from '@contracts';
 import React from 'react';
 import {ScrollView, StyleSheet, View} from 'react-native';
+import {isLoadError} from '@shared/lib/feed';
 import {fill, t} from '@shared/lib/i18n';
 import {radius, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
@@ -78,7 +79,7 @@ export const MoodSheet = ({
       title={t('vibe.mood.label')}
       closeLabel={t('vibe.mood.close')}
       onClose={onClose}>
-      {moods.isError && moods.data === undefined ? (
+      {isLoadError(moods) ? (
         <ErrorView onRetry={moods.refetch} />
       ) : (
         <ScrollView
@@ -90,26 +91,23 @@ export const MoodSheet = ({
             selected={selected === null}
             onPress={() => choose(null)}
           />
-          {moods.data === undefined ? (
-            <Skeleton style={styles.skeleton} />
-          ) : (
-            moods.data.flatMap(item => {
-              // A mood that this version of the app does not know is left out.
-              const mood = MoodSchema.safeParse(item.mood);
-              return mood.success
-                ? [
-                    <Row
-                      key={item.mood}
-                      label={moodLabel(item.mood)}
-                      detail={fill(t('vibe.mood.count'), {count: item.count})}
-                      swatches={item.swatches}
-                      selected={selected === mood.data}
-                      onPress={() => choose(mood.data)}
-                    />,
-                  ]
-                : [];
-            })
-          )}
+          {moods.data === undefined && <Skeleton style={styles.skeleton} />}
+          {moods.data?.map(item => {
+            // A mood that this version of the app does not know is left out.
+            const mood = MoodSchema.safeParse(item.mood).data;
+            return (
+              mood && (
+                <Row
+                  key={mood}
+                  label={moodLabel(mood)}
+                  detail={fill(t('vibe.mood.count'), {count: item.count})}
+                  swatches={item.swatches}
+                  selected={selected === mood}
+                  onPress={() => choose(mood)}
+                />
+              )
+            );
+          })}
         </ScrollView>
       )}
     </Sheet>

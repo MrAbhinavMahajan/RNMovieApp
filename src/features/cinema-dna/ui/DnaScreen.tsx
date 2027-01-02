@@ -5,17 +5,18 @@ import {OpenMovie} from '@entities/movie';
 import {trackEvent} from '@shared/lib/analytics';
 import {isLoadError} from '@shared/lib/feed';
 import {fill, t} from '@shared/lib/i18n';
-import {useScreenReader} from '@shared/lib/useScreenReader';
+import {useScreenReader} from '@shared/lib/useAccessibilitySetting';
 import {radius, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {AttributionFooter} from '@shared/ui/AttributionFooter';
 import {Button} from '@shared/ui/Button';
 import {Chip} from '@shared/ui/Chip';
 import {Pressable} from '@shared/ui/Pressable';
-import {ScreenHeader} from '@shared/ui/ScreenHeader';
+import {QueryView} from '@shared/ui/QueryView';
+import {Screen} from '@shared/ui/Screen';
 import {Skeleton} from '@shared/ui/Skeleton';
 import {ErrorView, StateView} from '@shared/ui/StateView';
-import {Text} from '@shared/ui/Text';
+import {Heading, Text} from '@shared/ui/Text';
 import {TextField} from '@shared/ui/TextField';
 import {
   useGraphNode,
@@ -28,6 +29,7 @@ import {
   groupByRole,
   parseNodeKey,
   roleLabel,
+  openLabel,
   rolesLabel,
 } from '../model/dna';
 import {GraphView} from './GraphView';
@@ -94,68 +96,64 @@ const Explore = ({
     }
   }, [center]);
 
-  if (isLoadError(graph)) {
-    return <ErrorView onRetry={graph.refetch} />;
-  }
-  if (graph.data === undefined) {
-    return <Skeleton style={styles.skeleton} />;
-  }
-  if (graph.data === null) {
-    return <StateView title={t('dna.empty')} />;
-  }
-  const data = graph.data;
   return (
-    <View style={styles.section}>
-      <View style={styles.toolbar}>
-        <Chip
-          label={t(showList ? 'dna.view.graph' : 'dna.view.list')}
-          onPress={() => setAsList(!showList)}
-        />
-        {data.center.type === 'movie' && (
-          <Chip
-            label={t('dna.node.movie')}
-            onPress={() =>
-              onOpenMovie({id: data.center.id, title: data.center.label})
-            }
-          />
-        )}
-      </View>
-      {showList ? (
-        <>
-          <Text variant="title" accessibilityRole="header">
-            {data.center.label}
-          </Text>
-          {groupByRole(data.neighbours).map(group => (
-            <View key={group.role} style={styles.group}>
-              <Text
-                variant="caption"
-                color="secondary"
-                accessibilityRole="header">
-                {roleLabel(group.role)}
-              </Text>
-              {group.nodes.map(node => (
-                <NodeRow
-                  key={node.key}
-                  node={node}
-                  detail={node.roles.length > 1 ? rolesLabel(node.roles) : ''}
-                  label={`${fill(t('dna.node.open'), {
-                    label: node.label,
-                  })}, ${rolesLabel(node.roles)}`}
-                  onPress={() => onSelect(node)}
+    <QueryView query={graph} skeleton={<Skeleton style={styles.skeleton} />}>
+      {data =>
+        data === null ? (
+          <StateView title={t('dna.empty')} />
+        ) : (
+          <View style={styles.section}>
+            <View style={styles.toolbar}>
+              <Chip
+                label={t(showList ? 'dna.view.graph' : 'dna.view.list')}
+                onPress={() => setAsList(!showList)}
+              />
+              {data.center.type === 'movie' && (
+                <Chip
+                  label={t('dna.node.movie')}
+                  onPress={() =>
+                    onOpenMovie({id: data.center.id, title: data.center.label})
+                  }
                 />
-              ))}
+              )}
             </View>
-          ))}
-        </>
-      ) : (
-        <GraphView graph={data} onSelect={onSelect} />
-      )}
-      {data.truncated && (
-        <Text variant="caption" color="secondary">
-          {t('dna.truncated')}
-        </Text>
-      )}
-    </View>
+            {showList ? (
+              <>
+                <Heading>{data.center.label}</Heading>
+                {groupByRole(data.neighbours).map(group => (
+                  <View key={group.role} style={styles.group}>
+                    <Text
+                      variant="caption"
+                      color="secondary"
+                      accessibilityRole="header">
+                      {roleLabel(group.role)}
+                    </Text>
+                    {group.nodes.map(node => (
+                      <NodeRow
+                        key={node.key}
+                        node={node}
+                        detail={
+                          node.roles.length > 1 ? rolesLabel(node.roles) : ''
+                        }
+                        label={openLabel(node, rolesLabel(node.roles))}
+                        onPress={() => onSelect(node)}
+                      />
+                    ))}
+                  </View>
+                ))}
+              </>
+            ) : (
+              <GraphView graph={data} onSelect={onSelect} />
+            )}
+            {data.truncated && (
+              <Text variant="caption" color="secondary">
+                {t('dna.truncated')}
+              </Text>
+            )}
+          </View>
+        )
+      }
+    </QueryView>
   );
 };
 
@@ -204,7 +202,6 @@ const Path = ({
   const [from, setFrom] = useState<GraphNode | null>(start);
   const [to, setTo] = useState<GraphNode | null>(null);
   const path = useGraphPath(from?.key ?? null, to?.key ?? null);
-  const steps = path.data ? path.data.length - 1 : null;
 
   useEffect(() => {
     if (path.data === undefined) {
@@ -233,29 +230,22 @@ const Path = ({
       ) : (
         path.data !== undefined && (
           <View style={styles.group}>
-            <Text variant="title" accessibilityRole="header">
-              {fill(t('dna.path.steps'), {count: steps ?? 0})}
-            </Text>
-            {path.data.map(node => (
-              <NodeRow
-                key={node.key}
-                node={node}
-                detail={
-                  node.linkToNext === null
-                    ? ''
-                    : `↓ ${rolesLabel(node.linkToNext.split(', '))}`
-                }
-                label={[
-                  fill(t('dna.node.open'), {label: node.label}),
-                  node.linkToNext === null
-                    ? null
-                    : rolesLabel(node.linkToNext.split(', ')),
-                ]
-                  .filter(Boolean)
-                  .join(', ')}
-                onPress={() => onSelect(node)}
-              />
-            ))}
+            <Heading>
+              {fill(t('dna.path.steps'), {count: path.data.length - 1})}
+            </Heading>
+            {path.data.map(node => {
+              const link = node.linkToNext?.split(', ');
+              const roles = link && rolesLabel(link);
+              return (
+                <NodeRow
+                  key={node.key}
+                  node={node}
+                  detail={roles && `↓ ${roles}`}
+                  label={openLabel(node, roles)}
+                  onPress={() => onSelect(node)}
+                />
+              );
+            })}
           </View>
         )
       )}
@@ -270,37 +260,34 @@ const Taste = ({
   movieIds: number[] | undefined;
   onSelect: (node: GraphNode) => void;
 }) => {
-  const taste = useTaste(movieIds, true);
-  if (isLoadError(taste)) {
-    return <ErrorView onRetry={taste.refetch} />;
-  }
-  if (taste.data === undefined) {
-    return <Skeleton style={styles.skeleton} />;
-  }
-  if (taste.data.clusters.length === 0) {
-    return <StateView title={t('dna.taste.none')} />;
-  }
+  const taste = useTaste(movieIds);
   return (
-    <View style={styles.section}>
-      <Text color="secondary">{t('dna.taste.intro')}</Text>
-      {taste.data.clusters.map(cluster => {
-        const detail = `${rolesLabel(cluster.roles)} · ${fill(
-          t('dna.taste.movies'),
-          {count: cluster.movies.length},
-        )}: ${cluster.movies.map(movie => movie.title).join(', ')}`;
-        return (
-          <NodeRow
-            key={cluster.person.key}
-            node={cluster.person}
-            detail={detail}
-            label={`${fill(t('dna.node.open'), {
-              label: cluster.person.label,
-            })}, ${detail}`}
-            onPress={() => onSelect(cluster.person)}
-          />
-        );
-      })}
-    </View>
+    <QueryView query={taste} skeleton={<Skeleton style={styles.skeleton} />}>
+      {({clusters}) =>
+        clusters.length === 0 ? (
+          <StateView title={t('dna.taste.none')} />
+        ) : (
+          <View style={styles.section}>
+            <Text color="secondary">{t('dna.taste.intro')}</Text>
+            {clusters.map(cluster => {
+              const detail = `${rolesLabel(cluster.roles)} · ${fill(
+                t('dna.taste.movies'),
+                {count: cluster.movies.length},
+              )}: ${cluster.movies.map(movie => movie.title).join(', ')}`;
+              return (
+                <NodeRow
+                  key={cluster.person.key}
+                  node={cluster.person}
+                  detail={detail}
+                  label={openLabel(cluster.person, detail)}
+                  onPress={() => onSelect(cluster.person)}
+                />
+              );
+            })}
+          </View>
+        )
+      }
+    </QueryView>
   );
 };
 
@@ -311,7 +298,6 @@ export const DnaScreen = ({
   onOpenMovie,
   onBack,
 }: DnaScreenProps) => {
-  const {colors} = useTheme();
   const [tab, setTab] = useState<DnaTab>(startKey ? 'explore' : 'taste');
   const [nodeKey, setNodeKey] = useState(startKey);
   const startParsed = startKey ? parseNodeKey(startKey) : null;
@@ -330,8 +316,7 @@ export const DnaScreen = ({
   };
 
   return (
-    <View style={[styles.screen, {backgroundColor: colors.surface.canvas}]}>
-      <ScreenHeader title={t('dna.title')} onBack={onBack} />
+    <Screen title={t('dna.title')} onBack={onBack}>
       <View style={styles.tabs} accessibilityRole="tablist">
         {TABS.map(item => (
           <Chip
@@ -368,12 +353,11 @@ export const DnaScreen = ({
         )}
         <AttributionFooter lines={[t('attribution.tmdb')]} />
       </ScrollView>
-    </View>
+    </Screen>
   );
 };
 
 const styles = StyleSheet.create({
-  screen: {flex: 1},
   tabs: {
     flexDirection: 'row',
     gap: spacing.sm,

@@ -23,3 +23,20 @@ export const Text = ({
     />
   );
 };
+
+export const Heading = (props: TextProps) => (
+  <Text variant="title" accessibilityRole="header" {...props} />
+);
+
+// An error that a screen reader reads when it shows.
+export const ErrorText = ({style, ...rest}: TextProps) => {
+  const {colors} = useTheme();
+  return (
+    <Text
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      style={[{color: colors.status.danger}, style]}
+      {...rest}
+    />
+  );
+};

@@ -1,7 +1,7 @@
 import {z} from '@cinema/contracts';
 import {ProviderError} from '../resilience/errors';
 import type {ProviderGuard} from '../resilience/guard';
-import {fetchJson, parseWith} from './http';
+import {fetchParsed} from './http';
 
 const PROVIDER = 'embeddings';
 export const MOCK_EMBEDDINGS_BASE = 'https://embeddings.mock.invalid/v1';
@@ -28,16 +28,12 @@ export const createEmbeddingsAdapter = (
     texts.length === 0
       ? Promise.resolve([])
       : guard.call(async () => {
-          const response = parseWith(
-            PROVIDER,
-            ResponseSchema,
-            await fetchJson(`${options.baseUrl}/embeddings`, {
-              provider: PROVIDER,
-              method: 'POST',
-              headers: {Authorization: `Bearer ${options.apiKey}`},
-              body: {model: options.model, input: texts, dimensions: options.dimension},
-            }),
-          );
+          const response = await fetchParsed(ResponseSchema, `${options.baseUrl}/embeddings`, {
+            provider: PROVIDER,
+            method: 'POST',
+            headers: {Authorization: `Bearer ${options.apiKey}`},
+            body: {model: options.model, input: texts, dimensions: options.dimension},
+          });
           const vectors = [...response.data]
             .sort((a, b) => a.index - b.index)
             .map(item => item.embedding);

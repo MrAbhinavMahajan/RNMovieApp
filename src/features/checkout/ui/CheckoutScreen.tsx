@@ -12,12 +12,10 @@ import {
 import {t} from '@shared/lib/i18n';
 import {formatMoney} from '@shared/lib/money';
 import {spacing} from '@shared/theme/themes';
-import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
-import {Icon} from '@shared/ui/Icon';
-import {Pressable} from '@shared/ui/Pressable';
-import {Text} from '@shared/ui/Text';
+import {RadioRow} from '@shared/ui/RadioRow';
+import {ErrorText, Heading, Text} from '@shared/ui/Text';
 import {usePay} from '../hooks/usePay';
 
 const METHODS: PaymentMethod[] = ['upi', 'card', 'netbanking', 'wallet'];
@@ -35,7 +33,6 @@ export const CheckoutScreen = ({
   onSeatsTaken,
   onBack,
 }: CheckoutScreenProps) => {
-  const {colors} = useTheme();
   const isHeld = useLockSeconds() > 0;
   const [method, setMethod] = useState<PaymentMethod>('upi');
   const pay = usePay(draft, onResult);
@@ -49,16 +46,13 @@ export const CheckoutScreen = ({
       footer={
         <>
           {(pay.isError || wasDeclined) && (
-            <Text
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-              style={{color: colors.status.danger}}>
+            <ErrorText>
               {t(
                 wasDeclined
                   ? 'booking.checkout.declined'
                   : 'booking.checkout.failed',
               )}
-            </Text>
+            </ErrorText>
           )}
           {pay.isPending && (
             <Text color="secondary" accessibilityLiveRegion="polite">
@@ -76,9 +70,7 @@ export const CheckoutScreen = ({
       }>
       <LockBanner onSeatsTaken={onSeatsTaken} />
       <View>
-        <Text variant="title" accessibilityRole="header">
-          {draft.movieTitle}
-        </Text>
+        <Heading>{draft.movieTitle}</Heading>
         <Text color="secondary">
           {draft.showtime.cinemaName} ·{' '}
           {draft.seats.map(seat => seat.label).join(', ')}
@@ -86,30 +78,15 @@ export const CheckoutScreen = ({
       </View>
       <OrderSummary price={price} />
       <View accessibilityRole="radiogroup" style={styles.methods}>
-        <Text variant="title" accessibilityRole="header">
-          {t('booking.checkout.method')}
-        </Text>
+        <Heading>{t('booking.checkout.method')}</Heading>
         {METHODS.map(option => (
-          <Pressable
+          <RadioRow
             key={option}
-            accessibilityRole="radio"
-            accessibilityLabel={t(`booking.checkout.method.${option}`)}
-            accessibilityState={{
-              checked: option === method,
-              disabled: pay.isPending,
-            }}
+            label={t(`booking.checkout.method.${option}`)}
+            checked={option === method}
             disabled={pay.isPending}
             onPress={() => setMethod(option)}
-            style={styles.method}>
-            <Icon
-              name={
-                option === method
-                  ? 'radio-button-checked'
-                  : 'radio-button-unchecked'
-              }
-            />
-            <Text>{t(`booking.checkout.method.${option}`)}</Text>
-          </Pressable>
+          />
         ))}
         <Text variant="caption" color="secondary">
           {t('booking.checkout.note')}
@@ -119,7 +96,4 @@ export const CheckoutScreen = ({
   );
 };
 
-const styles = StyleSheet.create({
-  methods: {gap: spacing.xs},
-  method: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-});
+const styles = StyleSheet.create({methods: {gap: spacing.xs}});

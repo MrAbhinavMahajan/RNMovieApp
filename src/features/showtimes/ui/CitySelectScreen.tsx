@@ -1,18 +1,14 @@
 import React from 'react';
 import {StyleSheet} from 'react-native';
 import {useBookingStore} from '@entities/booking';
-import {isLoadError} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
-import {spacing} from '@shared/theme/themes';
 import {FlowScreen} from '@shared/ui/FlowScreen';
-import {Icon} from '@shared/ui/Icon';
-import {Pressable} from '@shared/ui/Pressable';
-import {Skeleton} from '@shared/ui/Skeleton';
-import {ErrorView} from '@shared/ui/StateView';
-import {Text} from '@shared/ui/Text';
+import {QueryView} from '@shared/ui/QueryView';
+import {RadioRow} from '@shared/ui/RadioRow';
+import {Skeletons} from '@shared/ui/Skeleton';
 import {useCities} from '../api/showtimesApi';
 
-const SKELETONS = [0, 1, 2, 3];
+const SKELETON_COUNT = 4;
 const ROW_HEIGHT = 44;
 
 type CitySelectScreenProps = {onSelected: () => void; onBack: () => void};
@@ -26,38 +22,26 @@ export const CitySelectScreen = ({
   const setCity = useBookingStore(state => state.setCity);
   return (
     <FlowScreen title={t('booking.city.title')} onBack={onBack}>
-      {isLoadError(cities) ? (
-        <ErrorView onRetry={cities.refetch} />
-      ) : cities.data === undefined ? (
-        SKELETONS.map(key => <Skeleton key={key} style={styles.skeleton} />)
-      ) : (
-        cities.data.map(city => (
-          <Pressable
-            key={city.id}
-            accessibilityRole="radio"
-            accessibilityLabel={city.name}
-            accessibilityState={{checked: city.id === cityId}}
-            onPress={() => {
-              setCity(city.id);
-              onSelected();
-            }}
-            style={styles.row}>
-            <Icon
-              name={
-                city.id === cityId
-                  ? 'radio-button-checked'
-                  : 'radio-button-unchecked'
-              }
+      <QueryView
+        query={cities}
+        skeleton={<Skeletons count={SKELETON_COUNT} style={styles.skeleton} />}>
+        {items =>
+          items.map(city => (
+            <RadioRow
+              key={city.id}
+              label={city.name}
+              variant="title"
+              checked={city.id === cityId}
+              onPress={() => {
+                setCity(city.id);
+                onSelected();
+              }}
             />
-            <Text variant="title">{city.name}</Text>
-          </Pressable>
-        ))
-      )}
+          ))
+        }
+      </QueryView>
     </FlowScreen>
   );
 };
 
-const styles = StyleSheet.create({
-  row: {flexDirection: 'row', alignItems: 'center', gap: spacing.sm},
-  skeleton: {height: ROW_HEIGHT},
-});
+const styles = StyleSheet.create({skeleton: {height: ROW_HEIGHT}});

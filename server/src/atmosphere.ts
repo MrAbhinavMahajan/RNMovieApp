@@ -1,10 +1,12 @@
 import type {Alerts, Atmosphere} from '@cinema/contracts';
 import type {Adapters} from './adapters/registry';
+import {dayOf} from './budget';
 import type {Db} from './db/db';
 import type {CrossMedia} from './db/repo';
+import {STREAMING_OFFERS, likePattern} from './db/sql';
 import type {Logger} from './log';
 
-const STREAMING_OFFERS = "('flatrate', 'free', 'ads')";
+const DELETE_ALERTS = 'DELETE FROM drop_alerts WHERE principal_id = $1 AND tmdb_id = $2';
 
 export interface AlertRequest {
   kinds: ('theatre' | 'ott')[];
@@ -65,10 +67,7 @@ export const createAtmosphereService = (deps: {
 
     setAlert: async (principalId, tmdbId, region, {kinds, cityId, providerNames}) => {
       await db.transaction(async tx => {
-        await tx.query('DELETE FROM drop_alerts WHERE principal_id = $1 AND tmdb_id = $2', [
-          principalId,
-          tmdbId,
-        ]);
+        await tx.query(DELETE_ALERTS, [principalId, tmdbId]);
         for (const kind of new Set(kinds)) {
           await tx.query(
             `INSERT INTO drop_alerts (principal_id, tmdb_id, kind, region, city_id, provider_names)
@@ -80,10 +79,7 @@ export const createAtmosphereService = (deps: {
     },
 
     removeAlert: async (principalId, tmdbId) => {
-      await db.query('DELETE FROM drop_alerts WHERE principal_id = $1 AND tmdb_id = $2', [
-        principalId,
-        tmdbId,
-      ]);
+      await db.query(DELETE_ALERTS, [principalId, tmdbId]);
     },
 
     alerts: async principalId => {
@@ -130,7 +126,7 @@ export const createAtmosphereService = (deps: {
       } catch (error) {
         log.warn('theatre list not read: the theatre alerts wait', {error: String(error)});
       }
-      const today = new Date(now()).toISOString().slice(0, 10);
+      const today = dayOf(now());
       const fired: {principalId: string; tmdbId: number; kind: string}[] = [];
       for (const alert of open) {
         let isThere = false;
@@ -143,9 +139,6 @@ export const createAtmosphereService = (deps: {
                   .length > 0;
             }
           } else {
-            const patterns = alert.provider_names.map(
-              name => `%${name.replace(/[\\%_]/g, c => `\\${c}`)}%`,
-            );
             isThere =
               (
                 await db.query(
@@ -153,7 +146,7 @@ export const createAtmosphereService = (deps: {
                    WHERE w.tmdb_id = $1 AND w.region = $2 AND w.offer IN ${STREAMING_OFFERS}
                      AND (cardinality($3::text[]) = 0 OR lower(w.provider_name) LIKE ANY($3::text[]))
                    LIMIT 1`,
-                  [alert.tmdb_id, alert.region ?? 'IN', patterns],
+                  [alert.tmdb_id, alert.region ?? 'IN', alert.provider_names.map(likePattern)],
                 )
               ).length > 0;
           }

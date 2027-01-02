@@ -5,9 +5,9 @@ import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {IconButton} from './IconButton';
-import {Text} from './Text';
+import {Heading} from './Text';
 
-type ScreenHeaderProps = {
+export type ScreenHeaderProps = {
   title: string;
   onBack: () => void;
   right?: ReactNode;
@@ -27,13 +27,9 @@ export const ScreenHeader = ({title, onBack, right}: ScreenHeaderProps) => {
         },
       ]}>
       <IconButton icon="arrow-back" label={t('common.back')} onPress={onBack} />
-      <Text
-        variant="title"
-        numberOfLines={1}
-        accessibilityRole="header"
-        style={styles.title}>
+      <Heading numberOfLines={1} style={styles.title}>
         {title}
-      </Text>
+      </Heading>
       {right}
     </View>
   );

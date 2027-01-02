@@ -7,181 +7,115 @@ const ZUSTAND_KEYS = ['app-store', 'movie-store'];
 const USER_KEYS = ['accountId', 'accessToken'];
 const MAX_PAGE_SIZE = 16 * 1024;
 
+const encryptionKey = process.env.MMKV_STORAGE_ENCRYPTION_KEY || 'STORAGE';
+const openStorage = (id: string) => new MMKV({id, encryptionKey});
+
 // Copies before the caller clears the source, so an interrupted move is retried.
-function copyMissingKeys(from: MMKV, to: MMKV, keys: string[]): void {
+const copyMissingKeys = (from: MMKV, to: MMKV, keys: string[]): void =>
   keys.forEach(key => {
     const value = from.getString(key);
     if (value !== undefined && !to.contains(key)) {
       to.set(key, value);
     }
   });
-}
+
+// Older versions saved user data in an unencrypted store.
+const migrateUserKeys = (id: string, userStorage: MMKV): void => {
+  const legacyStorage = new MMKV({id: `user${id}storage`});
+  if (legacyStorage.getAllKeys().length > 0) {
+    copyMissingKeys(legacyStorage, userStorage, USER_KEYS);
+    // clearAll() shrinks the file to one page but leaves the token readable.
+    legacyStorage.clearAll();
+    legacyStorage.set('erased', '0'.repeat(MAX_PAGE_SIZE));
+    legacyStorage.clearAll();
+  }
+};
 
 class Storage {
-  private static instance: Storage;
-  private static encryptionKey: string;
-  private appStorageInstance: MMKV | null;
-  private userStorageInstance: MMKV | null;
-  private userId: string | null;
-  private zustandStorageInstance: MMKV | null;
+  private readonly app = openStorage('app-storage');
+  private readonly zustand = openStorage('zustand-storage');
+  private user: MMKV | null = null;
+  private userId: string | null = null;
 
-  private constructor(encryptionKey: string) {
-    Storage.encryptionKey = encryptionKey;
-    this.appStorageInstance = null;
-    this.userStorageInstance = null;
-    this.userId = null;
-    this.zustandStorageInstance = null;
-    this.initializeStorage();
+  constructor() {
+    logDebug('App Storage | INIT');
+    // Older versions saved zustand state in App Storage.
+    copyMissingKeys(this.app, this.zustand, ZUSTAND_KEYS);
+    ZUSTAND_KEYS.filter(key => this.app.contains(key)).forEach(key =>
+      this.app.delete(key),
+    );
+    logDebug('Zustand Storage | INIT');
+    const id = this.app.getString('id');
+    if (id) {
+      this.setUserStorageInstance(id);
+    }
+    logDebug(`User Storage | INIT - ${id ? 'restored' : 'none'}`);
   }
 
-  public static getInstance(encryptionKey: string): Storage {
-    if (!Storage.instance) {
-      Storage.instance = new Storage(encryptionKey);
-    }
-    return Storage.instance;
-  }
-
-  private initializeStorage(): void {
-    if (!this.appStorageInstance) {
-      // App Storage init
-      this.appStorageInstance = new MMKV({
-        id: 'app-storage',
-        encryptionKey: Storage.encryptionKey,
-      });
-      logDebug('App Storage | INIT');
-    }
-    if (!this.zustandStorageInstance) {
-      // Zustand Storage init
-      this.zustandStorageInstance = new MMKV({
-        id: 'zustand-storage',
-        encryptionKey: Storage.encryptionKey,
-      });
-      this.migrateZustandKeys(
-        this.appStorageInstance,
-        this.zustandStorageInstance,
-      );
-      logDebug('Zustand Storage | INIT');
-    }
-    if (!this.userStorageInstance) {
-      // User Storage init
-      const id: string | undefined = this.appStorageInstance?.getString('id');
-      if (id) {
-        this.setUserStorageInstance(id);
-      }
-      logDebug(`User Storage | INIT - ${id ? 'restored' : 'none'}`);
-    }
-  }
-
-  public setUserStorageInstance(id: string): void {
+  setUserStorageInstance(id: string): void {
     if (this.userId === id) {
       return;
     }
-    const userStorage = new MMKV({
-      id: `user${id}storage-encrypted`,
-      encryptionKey: Storage.encryptionKey,
-    });
-    this.migrateUserKeys(id, userStorage);
-    this.userStorageInstance = userStorage;
+    const userStorage = openStorage(`user${id}storage-encrypted`);
+    migrateUserKeys(id, userStorage);
+    this.user = userStorage;
     this.userId = id;
-    this.saveToAppStorage('id', id); // Storing to App Storage for init
+    this.saveToAppStorage('id', id); // The next start opens this user again.
   }
 
-  // Older versions saved zustand state in App Storage.
-  private migrateZustandKeys(appStorage: MMKV, zustandStorage: MMKV): void {
-    copyMissingKeys(appStorage, zustandStorage, ZUSTAND_KEYS);
-    ZUSTAND_KEYS.filter(key => appStorage.contains(key)).forEach(key =>
-      appStorage.delete(key),
-    );
-  }
-
-  // Older versions saved user data in an unencrypted store.
-  private migrateUserKeys(id: string, userStorage: MMKV): void {
-    const legacyStorage = new MMKV({id: `user${id}storage`});
-    if (legacyStorage.getAllKeys().length > 0) {
-      copyMissingKeys(legacyStorage, userStorage, USER_KEYS);
-      // clearAll() shrinks the file to one page but leaves the token readable.
-      legacyStorage.clearAll();
-      legacyStorage.set('erased', '0'.repeat(MAX_PAGE_SIZE));
-      legacyStorage.clearAll();
-    }
-  }
-
-  public saveToUserStorage(
-    key: string,
-    value: string | number | boolean,
-  ): void {
-    this.userStorageInstance?.set(key, value);
+  saveToUserStorage(key: string, value: string | number | boolean): void {
+    this.user?.set(key, value);
     logDebug(`User Storage | SET - key: ${key}`);
   }
 
-  public saveToAppStorage(key: string, value: string | number | boolean): void {
-    this.appStorageInstance?.set(key, value);
+  saveToAppStorage(key: string, value: string | number | boolean): void {
+    this.app.set(key, value);
     logDebug(`App Storage | SET - key: ${key}`);
   }
 
-  public getUserStorageInstance(): MMKV | null {
-    if (!this.userStorageInstance) {
+  getUserStorageInstance(): MMKV | null {
+    if (!this.user) {
       logError('User storage not initialized');
-      return null;
     }
-    return this.userStorageInstance;
+    return this.user;
   }
 
-  public getAppStorageInstance(): MMKV | null {
-    if (!this.appStorageInstance) {
-      logError('App storage not initialized');
-      return null;
-    }
-    return this.appStorageInstance;
+  getAppStorageInstance(): MMKV {
+    return this.app;
   }
 
-  public getZustandStorageInstance(): MMKV | null {
-    if (!this.zustandStorageInstance) {
-      logError('Zustand storage not initialized');
-      return null;
-    }
-    return this.zustandStorageInstance;
+  getZustandStorageInstance(): MMKV {
+    return this.zustand;
   }
 
   // Removes the data of the signed-in user. Device settings such as the theme stay.
-  public clearSession(): void {
-    if (this.appStorageInstance) {
-      this.appStorageInstance.clearAll();
-      logDebug('App storage | CLEAR_ALL');
-    }
-    if (this.userStorageInstance) {
-      this.userStorageInstance.clearAll();
-      this.userStorageInstance = null;
+  clearSession(): void {
+    this.app.clearAll();
+    logDebug('App storage | CLEAR_ALL');
+    if (this.user) {
+      this.user.clearAll();
+      this.user = null;
       this.userId = null;
       logDebug('User storage | CLEAR_ALL');
     }
   }
 
-  public clearAll(): void {
+  clearAll(): void {
     this.clearSession();
-    if (this.zustandStorageInstance) {
-      this.zustandStorageInstance.clearAll();
-      logDebug('Zustand storage | CLEAR_ALL');
-    }
+    this.zustand.clearAll();
+    logDebug('Zustand storage | CLEAR_ALL');
   }
 }
 
-const encryptionKey = process.env.MMKV_STORAGE_ENCRYPTION_KEY || 'STORAGE';
-const storageInstance = Storage.getInstance(encryptionKey);
+const storageInstance = new Storage();
 export default storageInstance;
 export const getUserStorage = () => storageInstance.getUserStorageInstance();
 export const getZustandStateStorage = (): StateStorage => {
   const storage = storageInstance.getZustandStorageInstance();
   return {
-    setItem: (name: string, value: string) => {
-      return storage?.set(name, value);
-    },
-    getItem: (name: string) => {
-      // null tells zustand that nothing is saved. An empty string is not valid JSON.
-      return storage?.getString(name) ?? null;
-    },
-    removeItem: (name: string) => {
-      return storage?.delete(name);
-    },
+    setItem: (name, value) => storage.set(name, value),
+    // null tells zustand that nothing is saved. An empty string is not valid JSON.
+    getItem: name => storage.getString(name) ?? null,
+    removeItem: name => storage.delete(name),
   };
 };

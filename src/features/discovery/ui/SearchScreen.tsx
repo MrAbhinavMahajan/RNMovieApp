@@ -1,5 +1,5 @@
 import React, {memo} from 'react';
-import {FlatList, RefreshControl, StyleSheet, View} from 'react-native';
+import {FlatList, StyleSheet, View} from 'react-native';
 import {
   Movie,
   MovieMeta,
@@ -12,10 +12,10 @@ import {toFeed} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
 import {radius, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
-import {ListFooter} from '@shared/ui/ListFooter';
+import {feedListProps} from '@shared/ui/ListFooter';
 import {Pressable} from '@shared/ui/Pressable';
 import {RemoteImage} from '@shared/ui/RemoteImage';
-import {Skeleton} from '@shared/ui/Skeleton';
+import {Skeletons} from '@shared/ui/Skeleton';
 import {ErrorView, StateView} from '@shared/ui/StateView';
 import {Text} from '@shared/ui/Text';
 import {searchSource} from '../model/lists';
@@ -27,7 +27,7 @@ type SearchScreenProps = {
 };
 
 const ROW_POSTER_WIDTH = 80;
-const SKELETONS = [0, 1, 2, 3];
+const SKELETON_COUNT = 4;
 
 type MovieRowProps = Pick<
   Movie,
@@ -82,9 +82,7 @@ export const SearchScreen = ({
         <ErrorView onRetry={feed.onRefresh} />
       ) : items === undefined ? (
         <View style={styles.results}>
-          {SKELETONS.map(key => (
-            <Skeleton key={key} style={styles.rowPoster} />
-          ))}
+          <Skeletons count={SKELETON_COUNT} style={styles.rowPoster} />
         </View>
       ) : (
         <FlatList
@@ -104,22 +102,8 @@ export const SearchScreen = ({
           )}
           contentContainerStyle={styles.results}
           keyboardDismissMode="on-drag"
-          onEndReached={feed.onEndReached}
-          onEndReachedThreshold={2}
-          refreshControl={
-            <RefreshControl
-              refreshing={feed.isRefreshing}
-              onRefresh={feed.onRefresh}
-            />
-          }
           ListEmptyComponent={<StateView title={t('empty.generic.title')} />}
-          ListFooterComponent={
-            <ListFooter
-              isLoading={feed.isFetchingNextPage}
-              failed={feed.nextPageFailed}
-              onRetry={feed.onEndReached}
-            />
-          }
+          {...feedListProps(feed)}
         />
       )}
     </View>

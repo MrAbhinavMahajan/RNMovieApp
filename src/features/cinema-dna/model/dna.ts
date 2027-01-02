@@ -1,5 +1,5 @@
 import type {GraphNeighbourhood, GraphNode} from '@contracts';
-import {MessageKey, t} from '@shared/lib/i18n';
+import {MessageKey, fill, t} from '@shared/lib/i18n';
 
 export type DnaTab = 'explore' | 'path' | 'taste';
 
@@ -8,6 +8,12 @@ export const roleLabel = (role: string): string =>
 
 export const rolesLabel = (roles: string[]): string =>
   roles.map(roleLabel).join(', ');
+
+// What a screen reader says for a node that a press opens.
+export const openLabel = (node: {label: string}, detail?: string): string =>
+  [fill(t('dna.node.open'), {label: node.label}), detail]
+    .filter(part => part !== undefined)
+    .join(', ');
 
 export const parseNodeKey = (
   key: string,
@@ -23,17 +29,12 @@ export const parseNodeKey = (
 export const groupByRole = (
   neighbours: GraphNeighbourhood['neighbours'],
 ): {role: string; nodes: GraphNeighbourhood['neighbours']}[] => {
-  const groups: {role: string; nodes: GraphNeighbourhood['neighbours']}[] = [];
+  const groups = new Map<string, GraphNeighbourhood['neighbours']>();
   neighbours.forEach(node => {
     const role = node.roles[0] ?? 'company';
-    const group = groups.find(item => item.role === role);
-    if (group) {
-      group.nodes.push(node);
-    } else {
-      groups.push({role, nodes: [node]});
-    }
+    groups.set(role, [...(groups.get(role) ?? []), node]);
   });
-  return groups;
+  return Array.from(groups, ([role, nodes]) => ({role, nodes}));
 };
 
 // The line from the center of the picture to a node: where its middle is,

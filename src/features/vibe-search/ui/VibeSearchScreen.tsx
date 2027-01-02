@@ -3,7 +3,6 @@ import React, {ReactNode, memo, useEffect, useState} from 'react';
 import {
   AccessibilityInfo,
   FlatList,
-  RefreshControl,
   ScrollView,
   StyleSheet,
   View,
@@ -15,10 +14,10 @@ import {radius, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {AttributionFooter} from '@shared/ui/AttributionFooter';
 import {Chip} from '@shared/ui/Chip';
-import {ListFooter} from '@shared/ui/ListFooter';
+import {ListFooter, feedListProps} from '@shared/ui/ListFooter';
 import {Pressable} from '@shared/ui/Pressable';
 import {RemoteImage} from '@shared/ui/RemoteImage';
-import {Skeleton} from '@shared/ui/Skeleton';
+import {Skeletons} from '@shared/ui/Skeleton';
 import {StateView} from '@shared/ui/StateView';
 import {Text} from '@shared/ui/Text';
 import {useVibeSearch} from '../hooks/useVibeSearch';
@@ -47,7 +46,7 @@ type VibeSearchScreenProps = {
 };
 
 const ROW_POSTER_WIDTH = 80;
-const SKELETONS = [0, 1, 2, 3];
+const SKELETON_COUNT = 4;
 
 const ResultRow = memo(
   ({result, onPress}: {result: VibeResult; onPress: OpenMovie}) => {
@@ -105,6 +104,7 @@ export const VibeSearchScreen = ({
   const search = useVibeSearch(isEditing ? '' : submitted, cityId);
   const showResults = search.status === 'ready' || search.status === 'loading';
   const count = search.items.length;
+  const mood = search.mood === null ? null : moodLabel(search.mood);
 
   // One event for each text that the user sent. The text stays in the app.
   const sentText = submitted.trim();
@@ -137,17 +137,11 @@ export const VibeSearchScreen = ({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.chips}>
           <Chip
-            label={
-              search.mood === null
-                ? t('vibe.mood.label')
-                : moodLabel(search.mood)
-            }
-            accessibilityLabel={
-              search.mood === null
-                ? t('vibe.mood.label')
-                : `${t('vibe.mood.label')}: ${moodLabel(search.mood)}`
-            }
-            selected={search.mood !== null}
+            label={mood ?? t('vibe.mood.label')}
+            accessibilityLabel={[t('vibe.mood.label'), mood]
+              .filter(part => part !== null)
+              .join(': ')}
+            selected={mood !== null}
             onPress={() => setMoodSheetOpen(true)}
           />
           {search.chips.map(chip => (
@@ -182,9 +176,7 @@ export const VibeSearchScreen = ({
         <View style={styles.screen}>{fallback}</View>
       ) : search.status === 'loading' ? (
         <View accessibilityLabel={t('common.loading')} style={styles.results}>
-          {SKELETONS.map(key => (
-            <Skeleton key={key} style={styles.rowPoster} />
-          ))}
+          <Skeletons count={SKELETON_COUNT} style={styles.rowPoster} />
         </View>
       ) : (
         <FlatList
@@ -204,14 +196,7 @@ export const VibeSearchScreen = ({
           )}
           contentContainerStyle={styles.results}
           keyboardDismissMode="on-drag"
-          onEndReached={search.onEndReached}
-          onEndReachedThreshold={2}
-          refreshControl={
-            <RefreshControl
-              refreshing={search.isRefreshing}
-              onRefresh={search.onRefresh}
-            />
-          }
+          {...feedListProps(search)}
           ListEmptyComponent={
             <StateView
               title={t('vibe.results.none')}
@@ -220,11 +205,7 @@ export const VibeSearchScreen = ({
           }
           ListFooterComponent={
             <>
-              <ListFooter
-                isLoading={search.isFetchingNextPage}
-                failed={search.nextPageFailed}
-                onRetry={search.onEndReached}
-              />
+              <ListFooter {...search} />
               <AttributionFooter lines={search.attribution} />
             </>
           }

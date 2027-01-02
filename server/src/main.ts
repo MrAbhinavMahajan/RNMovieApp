@@ -6,15 +6,7 @@ import {jsonLogger} from './log';
 const config = loadConfig();
 const container = await createContainer(config, jsonLogger);
 const app = buildApp({
-  db: container.db,
-  cache: container.cache,
-  adapters: container.adapters,
-  services: container.services,
-  vibe: container.vibe,
-  rooms: container.rooms,
-  companion: container.companion,
-  graph: container.graph,
-  atmosphere: container.atmosphere,
+  ...container,
   adminToken: config.ADMIN_TOKEN,
   log: jsonLogger,
   sessionSecret: config.SESSION_SECRET,

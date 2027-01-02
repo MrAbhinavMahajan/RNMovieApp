@@ -8,17 +8,16 @@ import {
   View,
 } from 'react-native';
 import {trackEvent} from '@shared/lib/analytics';
-import {isLoadError} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {Chip} from '@shared/ui/Chip';
 import {Pressable} from '@shared/ui/Pressable';
+import {QueryView} from '@shared/ui/QueryView';
 import {Sheet} from '@shared/ui/Sheet';
 import {Skeleton} from '@shared/ui/Skeleton';
-import {ErrorView} from '@shared/ui/StateView';
-import {Text} from '@shared/ui/Text';
+import {Heading, Text} from '@shared/ui/Text';
 import {TextField} from '@shared/ui/TextField';
 import {useCompanionInfo} from '../api/companionApi';
 import {useCompanionAnswer} from '../hooks/useCompanionAnswer';
@@ -78,125 +77,120 @@ export const CompanionSheet = ({
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
-        {isLoadError(info) ? (
-          <ErrorView onRetry={info.refetch} />
-        ) : info.data === undefined ? (
-          <Skeleton style={styles.skeleton} />
-        ) : (
-          <>
-            {info.data.recap !== null && (
-              <View style={styles.section}>
-                <Text variant="title" accessibilityRole="header">
-                  {t('companion.recap.title')}
-                </Text>
-                <Text>{info.data.recap.body}</Text>
-              </View>
-            )}
-            <View style={styles.section}>
-              <Text variant="title" accessibilityRole="header">
-                {t('companion.credits.title')}
-              </Text>
-              <Text>{creditsMessage(info.data.postCredits)}</Text>
-            </View>
-
-            <View style={styles.section}>
-              <Text variant="title" accessibilityRole="header">
-                {t('companion.ask.title')}
-              </Text>
-              {!info.data.canAnswer ? (
-                <Text color="secondary">{t('companion.unavailable')}</Text>
-              ) : (
-                <>
-                  <View style={styles.modes} accessibilityRole="radiogroup">
-                    <Chip
-                      label={t('companion.mode.pre')}
-                      selected={!seen}
-                      onPress={() => setSeen(false)}
-                    />
-                    <Chip
-                      label={t('companion.mode.post')}
-                      selected={seen}
-                      onPress={() => setSeen(true)}
-                    />
-                  </View>
-                  {seen && (
-                    <Text variant="caption" color="secondary">
-                      {t('companion.mode.post.confirm')}
-                    </Text>
-                  )}
-                  <TextField
-                    label={t('companion.ask.label')}
-                    value={question}
-                    onChangeText={setQuestion}
-                    maxLength={QUESTION_MAX}
-                  />
-                  {busy ? (
-                    <Button
-                      variant="secondary"
-                      label={t('companion.ask.stop')}
-                      onPress={stop}
-                    />
-                  ) : (
-                    <Button label={t('companion.ask.action')} onPress={send} />
-                  )}
-                </>
+        <QueryView query={info} skeleton={<Skeleton style={styles.skeleton} />}>
+          {data => (
+            <>
+              {data.recap !== null && (
+                <View style={styles.section}>
+                  <Heading>{t('companion.recap.title')}</Heading>
+                  <Text>{data.recap.body}</Text>
+                </View>
               )}
-            </View>
+              <View style={styles.section}>
+                <Heading>{t('companion.credits.title')}</Heading>
+                <Text>{creditsMessage(data.postCredits)}</Text>
+              </View>
 
-            {answer !== null && (
-              <View style={styles.section} accessibilityLiveRegion="polite">
-                {connection === 'offline' && busy && (
-                  <Text color="secondary">{t('live.offline')}</Text>
-                )}
-                {answer.status === 'waiting' && (
-                  <View style={styles.loading}>
-                    <ActivityIndicator color={colors.text.primary} />
-                    <Text color="secondary">
-                      {t('companion.answer.loading')}
-                    </Text>
-                  </View>
-                )}
-                {answer.fallback && (
-                  <Text variant="caption" color="secondary">
-                    {t('companion.answer.fallback')}
-                  </Text>
-                )}
-                {answer.sentences.map((sentence, index) => (
-                  <Text key={`${index}-${sentence}`}>{sentence}</Text>
-                ))}
-                {answer.refusal !== null && (
-                  <Text accessibilityRole="alert">
-                    {refusalMessage(answer.refusal)}
-                  </Text>
-                )}
-                {answer.citations.length > 0 && (
-                  <View style={styles.sources}>
-                    <Text variant="caption" color="secondary">
-                      {t('companion.answer.sources')}
-                    </Text>
-                    {answer.citations.map(url => (
-                      <Pressable
-                        key={url}
-                        accessibilityRole="link"
-                        accessibilityLabel={url}
-                        onPress={() => {
-                          Linking.openURL(url).catch(() => undefined);
-                        }}
-                        style={styles.source}>
-                        <Text
-                          variant="caption"
-                          numberOfLines={1}
-                          style={{color: colors.action.primary}}>
-                          {url}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
+              <View style={styles.section}>
+                <Heading>{t('companion.ask.title')}</Heading>
+                {!data.canAnswer ? (
+                  <Text color="secondary">{t('companion.unavailable')}</Text>
+                ) : (
+                  <>
+                    <View style={styles.modes} accessibilityRole="radiogroup">
+                      <Chip
+                        label={t('companion.mode.pre')}
+                        selected={!seen}
+                        onPress={() => setSeen(false)}
+                      />
+                      <Chip
+                        label={t('companion.mode.post')}
+                        selected={seen}
+                        onPress={() => setSeen(true)}
+                      />
+                    </View>
+                    {seen && (
+                      <Text variant="caption" color="secondary">
+                        {t('companion.mode.post.confirm')}
+                      </Text>
+                    )}
+                    <TextField
+                      label={t('companion.ask.label')}
+                      value={question}
+                      onChangeText={setQuestion}
+                      maxLength={QUESTION_MAX}
+                    />
+                    {busy ? (
+                      <Button
+                        variant="secondary"
+                        label={t('companion.ask.stop')}
+                        onPress={stop}
+                      />
+                    ) : (
+                      <Button
+                        label={t('companion.ask.action')}
+                        onPress={send}
+                      />
+                    )}
+                  </>
                 )}
               </View>
-            )}
-          </>
-        )}
+
+              {answer !== null && (
+                <View style={styles.section} accessibilityLiveRegion="polite">
+                  {connection === 'offline' && busy && (
+                    <Text color="secondary">{t('live.offline')}</Text>
+                  )}
+                  {answer.status === 'waiting' && (
+                    <View style={styles.loading}>
+                      <ActivityIndicator color={colors.text.primary} />
+                      <Text color="secondary">
+                        {t('companion.answer.loading')}
+                      </Text>
+                    </View>
+                  )}
+                  {answer.fallback && (
+                    <Text variant="caption" color="secondary">
+                      {t('companion.answer.fallback')}
+                    </Text>
+                  )}
+                  {answer.sentences.map((sentence, index) => (
+                    <Text key={`${index}-${sentence}`}>{sentence}</Text>
+                  ))}
+                  {answer.refusal !== null && (
+                    <Text accessibilityRole="alert">
+                      {refusalMessage(answer.refusal)}
+                    </Text>
+                  )}
+                  {answer.citations.length > 0 && (
+                    <View style={styles.sources}>
+                      <Text variant="caption" color="secondary">
+                        {t('companion.answer.sources')}
+                      </Text>
+                      {answer.citations.map(url => (
+                        <Pressable
+                          key={url}
+                          accessibilityRole="link"
+                          accessibilityLabel={url}
+                          onPress={() => {
+                            Linking.openURL(url).catch(() => undefined);
+                          }}
+                          style={styles.source}>
+                          <Text
+                            variant="caption"
+                            numberOfLines={1}
+                            style={{color: colors.action.primary}}>
+                            {url}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              )}
+            </>
+          )}
+        </QueryView>
       </ScrollView>
     </Sheet>
   );

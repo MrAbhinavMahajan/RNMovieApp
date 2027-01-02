@@ -1,6 +1,8 @@
 import {useEffect, useState} from 'react';
-import {useReduceMotion} from '@shared/lib/useReduceMotion';
-import {useScreenReader} from '@shared/lib/useScreenReader';
+import {
+  useReduceMotion,
+  useScreenReader,
+} from '@shared/lib/useAccessibilitySetting';
 
 const INTERVAL_MS = 4000;
 

@@ -3,14 +3,14 @@ import {FlatList, StyleSheet, View} from 'react-native';
 import {t} from '@shared/lib/i18n';
 import {spacing} from '@shared/theme/themes';
 import {IconButton} from '@shared/ui/IconButton';
-import {Skeleton} from '@shared/ui/Skeleton';
+import {Skeletons} from '@shared/ui/Skeleton';
 import {ErrorView} from '@shared/ui/StateView';
-import {Text} from '@shared/ui/Text';
+import {Heading} from '@shared/ui/Text';
 import {Movie, OpenMovie} from '../model';
 import {POSTER_ASPECT_RATIO, PosterCard} from './PosterCard';
 
 const CARD_WIDTH = 116;
-const SKELETONS = [0, 1, 2, 3];
+const SKELETON_COUNT = 4;
 
 type PosterRailProps = {
   title: string;
@@ -39,9 +39,7 @@ export const PosterRail = ({
   return (
     <View style={styles.rail}>
       <View style={styles.header}>
-        <Text variant="title" accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
+        <Heading style={styles.title}>{title}</Heading>
         {onViewAll !== undefined && !isEmpty && !isError && (
           <IconButton
             icon="chevron-right"
@@ -54,9 +52,7 @@ export const PosterRail = ({
         <ErrorView onRetry={onRetry} />
       ) : movies === undefined ? (
         <View style={styles.content}>
-          {SKELETONS.map(key => (
-            <Skeleton key={key} style={styles.skeleton} />
-          ))}
+          <Skeletons count={SKELETON_COUNT} style={styles.skeleton} />
         </View>
       ) : isEmpty ? (
         empty

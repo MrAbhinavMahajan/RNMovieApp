@@ -6,7 +6,6 @@ import {
   useIsFocused,
   useNavigation,
 } from '@react-navigation/native';
-import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useBookingStore} from '@entities/booking';
 import {MovieSource, OpenMovie, listSource} from '@entities/movie';
 import {SignInScreen, useSessionStore, useSignOut} from '@features/auth';
@@ -33,16 +32,11 @@ import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
 import {BookingLinks, useOpenBooking} from './bookingRoutes';
 import {MovieExtras, ProfileExtras} from './featureRoutes';
-import {RootNavigation, RootParamList} from './types';
+import {RootNavigation, RouteProps} from './types';
 
 // The routes connect the slices: they give each screen its navigation
 // callbacks and the parts that come from a different slice. Each route has
 // its own error boundary.
-
-type RouteProps<Name extends keyof RootParamList> = NativeStackScreenProps<
-  RootParamList,
-  Name
->;
 
 const usePageTelemetry = (pageID: string) =>
   useFocusEffect(

@@ -1,6 +1,6 @@
 import {z} from '@cinema/contracts';
 import type {ProviderGuard} from '../resilience/guard';
-import {fetchJson, parseWith} from './http';
+import {fetchJson, fetchParsed, parseWith} from './http';
 
 const PROVIDER = 'trakt';
 export const TRAKT_BASE = 'https://api.trakt.tv';
@@ -50,21 +50,17 @@ export const createTraktAdapter = (
       )}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`,
     exchangeCode: (code, redirectUri) =>
       guard.call(async () => {
-        const token = parseWith(
-          PROVIDER,
-          TokenSchema,
-          await fetchJson(`${TRAKT_BASE}/oauth/token`, {
-            provider: PROVIDER,
-            method: 'POST',
-            body: {
-              code,
-              client_id: clientId,
-              client_secret: clientSecret,
-              redirect_uri: redirectUri,
-              grant_type: 'authorization_code',
-            },
-          }),
-        );
+        const token = await fetchParsed(TokenSchema, `${TRAKT_BASE}/oauth/token`, {
+          provider: PROVIDER,
+          method: 'POST',
+          body: {
+            code,
+            client_id: clientId,
+            client_secret: clientSecret,
+            redirect_uri: redirectUri,
+            grant_type: 'authorization_code',
+          },
+        });
         return {
           accessToken: token.access_token,
           refreshToken: token.refresh_token,
@@ -74,15 +70,11 @@ export const createTraktAdapter = (
     // Not cached: the answer belongs to one user.
     history: accessToken =>
       guard.call(async () => {
+        const options = {provider: PROVIDER, headers: headers(accessToken)};
+        // Both requests start before the first answer is checked.
         const [watched, rated] = await Promise.all([
-          fetchJson(`${TRAKT_BASE}/sync/watched/movies`, {
-            provider: PROVIDER,
-            headers: headers(accessToken),
-          }),
-          fetchJson(`${TRAKT_BASE}/sync/ratings/movies`, {
-            provider: PROVIDER,
-            headers: headers(accessToken),
-          }),
+          fetchJson(`${TRAKT_BASE}/sync/watched/movies`, options),
+          fetchJson(`${TRAKT_BASE}/sync/ratings/movies`, options),
         ]);
         const withId = <T extends {movie: {ids: {tmdb?: number | null}}}>(rows: T[]) =>
           rows.filter(row => typeof row.movie.ids.tmdb === 'number');

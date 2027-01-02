@@ -2,11 +2,10 @@ import React from 'react';
 import {RefreshControl, ScrollView, StyleSheet} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {MovieListId, OpenMovie, useMovies} from '@entities/movie';
-import {isLoadError} from '@shared/lib/feed';
 import {radius, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
+import {QueryView} from '@shared/ui/QueryView';
 import {Skeleton} from '@shared/ui/Skeleton';
-import {ErrorView} from '@shared/ui/StateView';
 import {useRefreshMovies} from '../hooks/useRefreshMovies';
 import {HOME_RAILS} from '../model/lists';
 import {HERO_ASPECT_RATIO, HeroCarousel} from './HeroCarousel';
@@ -38,19 +37,19 @@ export const HomeScreen = ({
       refreshControl={
         <RefreshControl refreshing={isRefreshing} onRefresh={refresh} />
       }>
-      {isLoadError(trending) ? (
-        <ErrorView onRetry={trending.refetch} />
-      ) : trending.data === undefined ? (
-        <Skeleton style={styles.heroSkeleton} />
-      ) : (
-        trending.data.length > 0 && (
-          <HeroCarousel
-            movies={trending.data}
-            isActive={isFocused}
-            onOpenMovie={onOpenMovie}
-          />
-        )
-      )}
+      <QueryView
+        query={trending}
+        skeleton={<Skeleton style={styles.heroSkeleton} />}>
+        {movies =>
+          movies.length > 0 && (
+            <HeroCarousel
+              movies={movies}
+              isActive={isFocused}
+              onOpenMovie={onOpenMovie}
+            />
+          )
+        }
+      </QueryView>
       {HOME_RAILS.map(listId => (
         <MovieListRail
           key={listId}

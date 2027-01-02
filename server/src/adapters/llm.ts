@@ -1,7 +1,7 @@
 import {z} from '@cinema/contracts';
 import {ProviderError} from '../resilience/errors';
 import type {ProviderGuard} from '../resilience/guard';
-import {fetchJson, parseWith} from './http';
+import {fetchParsed} from './http';
 
 const PROVIDER = 'llm';
 
@@ -56,34 +56,24 @@ export const createLlmAdapter = (
   complete: ({task, system, input, maxTokens, timeoutMs = 20_000, tool}) =>
     guard.call(async () => {
       const startedAt = Date.now();
-      const response = parseWith(
-        PROVIDER,
-        ResponseSchema,
-        await fetchJson(`${options.baseUrl}/v1/messages`, {
-          provider: PROVIDER,
-          method: 'POST',
-          timeoutMs,
-          headers: {'x-api-key': options.apiKey, 'anthropic-version': '2023-06-01'},
-          body: {
-            model: options.model,
-            max_tokens: maxTokens,
-            system: `${system}\n\n${DATA_RULE}`,
-            messages: [{role: 'user', content: JSON.stringify({task, input})}],
-            ...(tool
-              ? {
-                  tools: [
-                    {
-                      name: tool.name,
-                      description: tool.description,
-                      input_schema: tool.inputSchema,
-                    },
-                  ],
-                  tool_choice: {type: 'tool', name: tool.name},
-                }
-              : {}),
-          },
-        }),
-      );
+      const response = await fetchParsed(ResponseSchema, `${options.baseUrl}/v1/messages`, {
+        provider: PROVIDER,
+        method: 'POST',
+        timeoutMs,
+        headers: {'x-api-key': options.apiKey, 'anthropic-version': '2023-06-01'},
+        body: {
+          model: options.model,
+          max_tokens: maxTokens,
+          system: `${system}\n\n${DATA_RULE}`,
+          messages: [{role: 'user', content: JSON.stringify({task, input})}],
+          ...(tool && {
+            tools: [
+              {name: tool.name, description: tool.description, input_schema: tool.inputSchema},
+            ],
+            tool_choice: {type: 'tool', name: tool.name},
+          }),
+        },
+      });
       return {
         text: response.content.map(part => part.text ?? '').join(''),
         toolInput: response.content.find(part => part.type === 'tool_use')?.input,

@@ -1,12 +1,11 @@
 import type {GraphNeighbourhood, GraphNode} from '@contracts';
 import React from 'react';
 import {StyleSheet, View, useWindowDimensions} from 'react-native';
-import {fill, t} from '@shared/lib/i18n';
 import {radius, spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Pressable} from '@shared/ui/Pressable';
 import {Text} from '@shared/ui/Text';
-import {edgeGeometry, rolesLabel} from '../model/dna';
+import {edgeGeometry, openLabel, rolesLabel} from '../model/dna';
 
 type GraphViewProps = {
   graph: GraphNeighbourhood;
@@ -72,9 +71,7 @@ export const GraphView = ({graph, onSelect}: GraphViewProps) => {
       {graph.neighbours.map(node => (
         <Pressable
           key={node.key}
-          accessibilityLabel={`${fill(t('dna.node.open'), {
-            label: node.label,
-          })}, ${rolesLabel(node.roles)}`}
+          accessibilityLabel={openLabel(node, rolesLabel(node.roles))}
           onPress={() => onSelect(node)}
           style={[
             styles.node,

@@ -17,13 +17,17 @@ const MAX_WAITING = 100;
 let waiting: {name: AnalyticsEvent; at: number; properties: Properties}[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
 
-// Sends the events that wait. A failure drops them: an event is not worth
-// a retry that uses the battery.
-export const flushEvents = async (): Promise<void> => {
+const cancelTimer = (): void => {
   if (timer !== null) {
     clearTimeout(timer);
     timer = null;
   }
+};
+
+// Sends the events that wait. A failure drops them: an event is not worth
+// a retry that uses the battery.
+export const flushEvents = async (): Promise<void> => {
+  cancelTimer();
   const events = waiting.splice(0, 50);
   if (events.length === 0) {
     return;
@@ -57,8 +61,5 @@ export const trackEvent = (
 // For the sign-out: the events of one user do not go with the next session.
 export const dropEvents = (): void => {
   waiting = [];
-  if (timer !== null) {
-    clearTimeout(timer);
-    timer = null;
-  }
+  cancelTimer();
 };

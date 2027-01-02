@@ -1,6 +1,6 @@
 import type {MoodName, VibeResult} from '@contracts';
 import {useEffect, useMemo, useState} from 'react';
-import {isLoadError} from '@shared/lib/feed';
+import {Feed, toFeed} from '@shared/lib/feed';
 import {useVibeParse, useVibeResults} from '../api/vibeApi';
 import {
   FilterChip,
@@ -15,7 +15,7 @@ import {
 // The region of a browse by mood with no query. The server has the regions.
 const DEFAULT_REGION = 'IN';
 
-export interface VibeSearchState {
+export interface VibeSearchState extends Omit<Feed, 'isError'> {
   // 'idle': no query and no mood. 'unavailable': the server did not answer,
   // and the screen shows the title search.
   status: 'idle' | 'loading' | 'unavailable' | 'ready';
@@ -23,13 +23,8 @@ export interface VibeSearchState {
   mood: MoodName | null;
   items: VibeResult[];
   attribution: string[];
-  isRefreshing: boolean;
-  isFetchingNextPage: boolean;
-  nextPageFailed: boolean;
   setMood: (mood: MoodName | null) => void;
   removeChip: (key: string) => void;
-  onEndReached: () => void;
-  onRefresh: () => void;
 }
 
 // The controller of the search by description: the parse of the query, the
@@ -55,8 +50,12 @@ export const useVibeSearch = (
     return edits.mood ? moodOnly(edits.mood, DEFAULT_REGION) : null;
   }, [hasQuery, parse.data, edits]);
 
-  const results = useVibeResults(parsed, cityId);
-  const pages = results.data?.pages;
+  const {
+    items: data,
+    isError,
+    ...feed
+  } = toFeed(useVibeResults(parsed, cityId));
+  const pages = data?.pages;
   const items = useMemo(
     () => pages?.flatMap(page => page.items) ?? [],
     [pages],
@@ -65,7 +64,7 @@ export const useVibeSearch = (
   let status: VibeSearchState['status'] = 'ready';
   if (!hasQuery && !edits.mood) {
     status = 'idle';
-  } else if (parse.isError || isLoadError(results)) {
+  } else if (parse.isError || isError) {
     status = 'unavailable';
   } else if (pages === undefined) {
     status = 'loading';
@@ -77,19 +76,9 @@ export const useVibeSearch = (
     mood: parsed?.filters.mood ?? edits.mood ?? null,
     items,
     attribution: pages?.[0]?.attribution ?? [],
-    isRefreshing: results.isRefetching && !results.isFetchingNextPage,
-    isFetchingNextPage: results.isFetchingNextPage,
-    nextPageFailed: results.isFetchNextPageError,
+    ...feed,
     setMood: mood => setEdits(current => ({...current, mood})),
     removeChip: key =>
       setEdits(current => ({...current, removed: [...current.removed, key]})),
-    onEndReached: () => {
-      if (results.hasNextPage && !results.isFetching) {
-        results.fetchNextPage();
-      }
-    },
-    onRefresh: () => {
-      results.refetch();
-    },
   };
 };

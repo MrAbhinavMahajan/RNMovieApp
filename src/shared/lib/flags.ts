@@ -1,7 +1,8 @@
 import {FLAG_NAMES, FlagName, FlagsSchema} from '@contracts';
 import {create} from 'zustand';
 import {createJSONStorage, persist} from 'zustand/middleware';
-import {bffRequest, isBffEnabled} from './bff';
+import {isBffEnabled} from './bff';
+import {bffRead} from './bffRead';
 import {getZustandStateStorage} from './storage';
 import {logError} from './telemetry';
 
@@ -68,12 +69,11 @@ export const refreshFlags = (force = false): Promise<void> => {
   }
   refreshing = (async () => {
     try {
-      const body = FlagsSchema.parse(await bffRequest('/v1/flags'));
-      const flags: FlagValues = {};
-      FLAG_NAMES.forEach(name => {
-        flags[name] = body.flags[name] === true;
-      });
-      useFlagStore.getState().set(flags, body.ttlSeconds, Date.now());
+      const {flags, ttlSeconds: ttl} = await bffRead(FlagsSchema, '/v1/flags');
+      const known: FlagValues = Object.fromEntries(
+        FLAG_NAMES.map(name => [name, flags[name] === true]),
+      );
+      useFlagStore.getState().set(known, ttl, Date.now());
     } catch (error) {
       logError(`Flags not read: ${error}`);
     } finally {

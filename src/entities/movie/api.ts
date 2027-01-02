@@ -79,35 +79,29 @@ const fetchMovies = async (
   const query = {page, language: getLocale()};
   const get = (path: string, extra: object = {}, auth?: 'user') =>
     request(path, {query: {...query, ...extra}, signal, auth});
-  switch (source.kind) {
-    case 'list':
-      return toPage(
-        source.listId === 'recommended'
-          ? await get(
+  const response = () => {
+    switch (source.kind) {
+      case 'list':
+        return source.listId === 'recommended'
+          ? get(
               `/4/account/${source.accountId}/movie/recommendations`,
               {},
               'user',
             )
-          : await get(LIST_PATHS[source.listId]),
-        toMovie,
-      );
-    case 'similar':
-      return toPage(await get(`/3/movie/${source.movieId}/similar`), toMovie);
-    case 'search':
-      return toPage(
-        await get('/3/search/movie', {query: source.query}),
-        toMovie,
-      );
-    case 'discover':
-      return toPage(
-        await get('/3/discover/movie', {
+          : get(LIST_PATHS[source.listId]);
+      case 'similar':
+        return get(`/3/movie/${source.movieId}/similar`);
+      case 'search':
+        return get('/3/search/movie', {query: source.query});
+      case 'discover':
+        return get('/3/discover/movie', {
           include_adult: false,
           include_video: false,
           sort_by: 'popularity.desc',
-        }),
-        toMovie,
-      );
-  }
+        });
+    }
+  };
+  return toPage(await response(), toMovie);
 };
 
 export const movieKeys = {
