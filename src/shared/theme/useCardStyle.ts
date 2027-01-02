@@ -2,12 +2,13 @@ import {StyleSheet} from 'react-native';
 import {radius, spacing, stroke} from './themes';
 import {useTheme} from './useTheme';
 
-// The raised box of a summary, a ticket, a review. A style after it can change
-// each value.
+// The raised box of a summary, a ticket, a review, a state. A style after it
+// can change each value.
 export const useCardStyle = () => {
-  const {colors} = useTheme();
+  const {colors, elevation} = useTheme();
   return [
     styles.card,
+    elevation.raised,
     {
       backgroundColor: colors.surface.elevated,
       borderColor: colors.border.subtle,

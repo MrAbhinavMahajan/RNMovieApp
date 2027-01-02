@@ -12,6 +12,7 @@ import {APP_SCHEME} from '@shared/config';
 import {isBffEnabled} from '@shared/lib/bff';
 import {useFlag} from '@shared/lib/flags';
 import {MessageKey, t} from '@shared/lib/i18n';
+import {useReduceMotion} from '@shared/motion/reduceMotion';
 import {useTheme} from '@shared/theme/useTheme';
 import {Icon, IconName} from '@shared/ui/Icon';
 import {
@@ -154,6 +155,7 @@ const MainTabs = () => {
 // after the sign-in ('lastUnhandled').
 export const RootNavigator = () => {
   const {colors, isDark} = useTheme();
+  const reduceMotion = useReduceMotion();
   const isSignedIn = useSessionStore(state => state.accountId !== null);
   const rooms = useFlag('group_consensus');
   const cinemaDna = useFlag('cinema_dna');
@@ -179,7 +181,11 @@ export const RootNavigator = () => {
         screenOptions={{headerShown: false, orientation: 'portrait'}}>
         {isSignedIn ? (
           <>
-            <Root.Screen name="MainTabs" component={MainTabs} />
+            <Root.Screen
+              name="MainTabs"
+              component={MainTabs}
+              options={{animation: reduceMotion ? 'none' : 'fade'}}
+            />
             <Root.Screen
               name="MovieDetails"
               component={MovieDetailsRoute}
@@ -213,7 +219,11 @@ export const RootNavigator = () => {
           </>
         ) : (
           <>
-            <Root.Screen name="SignIn" component={SignInRoute} />
+            <Root.Screen
+              name="SignIn"
+              component={SignInRoute}
+              options={{animation: reduceMotion ? 'none' : 'slide_from_bottom'}}
+            />
             {/* A room link opens for a guest with no account. The app has no
                 flags before a sign-in: the server refuses the link when the
                 rooms are off. */}

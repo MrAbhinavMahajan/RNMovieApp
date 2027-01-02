@@ -6,7 +6,7 @@ import {getLocale, t} from '@shared/lib/i18n';
 import {radius, ratio} from '@shared/theme/themes';
 import {ExternalLink, openExternally} from '@shared/ui/ExternalLink';
 import {Skeleton} from '@shared/ui/Skeleton';
-import {StateView} from '@shared/ui/StateView';
+import {StateCard} from '@shared/ui/StateCard';
 import {Text} from '@shared/ui/Text';
 import {useTrailerKey} from '../api/detailsApi';
 import {decideNavigation, trailerHtml, trailerWatchUrl} from '../model/trailer';
@@ -24,7 +24,8 @@ export const TrailerPlayer = ({movieId}: {movieId: number}) => {
   if (failedKey === trailerKey) {
     return (
       <View style={[styles.player, styles.failed]} accessibilityRole="alert">
-        <StateView
+        <StateCard
+          icon="error-outline"
           title={t('details.trailer.error')}
           action={{label: t('details.trailer.open'), onPress: openInYouTube}}
         />

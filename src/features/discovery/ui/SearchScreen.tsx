@@ -1,4 +1,4 @@
-import React, {memo} from 'react';
+import React, {memo, useRef} from 'react';
 import {FlatList, StyleSheet, View} from 'react-native';
 import {
   Movie,
@@ -15,7 +15,8 @@ import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {feedListProps} from '@shared/ui/ListFooter';
 import {QueryView} from '@shared/ui/QueryView';
-import {StateView} from '@shared/ui/StateView';
+import {useScrollTop} from '@shared/ui/ScrollTopButton';
+import {StateCard} from '@shared/ui/StateCard';
 import {Text} from '@shared/ui/Text';
 import {searchSource} from '../model/lists';
 
@@ -56,6 +57,10 @@ export const SearchScreen = ({
     styles.screen,
     {backgroundColor: colors.surface.canvas, paddingTop: topInset},
   ];
+  const listRef = useRef<FlatList<Movie>>(null);
+  const top = useScrollTop(animated =>
+    listRef.current?.scrollToOffset({offset: 0, animated}),
+  );
 
   if (source.kind !== 'search') {
     return (
@@ -75,6 +80,7 @@ export const SearchScreen = ({
         }>
         {movies => (
           <FlatList
+            ref={listRef}
             accessibilityLabel={t('discovery.search.results')}
             data={movies}
             keyExtractor={movie => String(movie.id)}
@@ -91,11 +97,15 @@ export const SearchScreen = ({
             )}
             contentContainerStyle={styles.results}
             keyboardDismissMode="on-drag"
-            ListEmptyComponent={<StateView title={t('empty.generic.title')} />}
+            ListEmptyComponent={
+              <StateCard icon="search-off" title={t('empty.generic.title')} />
+            }
             {...feedListProps(feed)}
+            {...top.listProps}
           />
         )}
       </QueryView>
+      {top.button}
     </View>
   );
 };

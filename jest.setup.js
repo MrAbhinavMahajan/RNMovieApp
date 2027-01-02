@@ -19,3 +19,8 @@ jest.mock('react-native-keychain', () => ({
 }));
 jest.mock('react-native-webview', () => 'WebView');
 jest.mock('react-native-share', () => ({open: jest.fn()}));
+// The tests run with reduced motion, so no animation is in progress when a
+// test reads the screen. The tests of the motion layer use the real module.
+jest.mock('./src/shared/motion/reduceMotion', () => ({
+  useReduceMotion: () => true,
+}));

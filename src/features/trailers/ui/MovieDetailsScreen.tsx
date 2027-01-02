@@ -3,6 +3,7 @@ import {FlatList, StyleSheet, View} from 'react-native';
 import {OpenMovie, PosterRail, useMovies} from '@entities/movie';
 import {firstLoad, isLoadError, toFeed} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
+import {Enter} from '@shared/motion/Enter';
 import {spacing} from '@shared/theme/themes';
 import {useCardStyle} from '@shared/theme/useCardStyle';
 import {useTheme} from '@shared/theme/useTheme';
@@ -13,7 +14,7 @@ import {ListFooter} from '@shared/ui/ListFooter';
 import {QueryView} from '@shared/ui/QueryView';
 import {Screen} from '@shared/ui/Screen';
 import {Skeleton} from '@shared/ui/Skeleton';
-import {StateView} from '@shared/ui/StateView';
+import {StateCard} from '@shared/ui/StateCard';
 import {Heading, Text} from '@shared/ui/Text';
 import {useMovieDetails, useReviews} from '../api/detailsApi';
 import {useShareMovie} from '../hooks/useShareMovie';
@@ -61,11 +62,11 @@ export const MovieDetailsScreen = ({
             </>
           }>
           {({title: name, genres, overview}) => (
-            <>
+            <Enter from="right" style={styles.details}>
               <Heading variant="display">{name}</Heading>
               <Text color="secondary">{genres.join(' | ')}</Text>
               {overview !== '' && <ExpandableText text={overview} lines={2} />}
-            </>
+            </Enter>
           )}
         </QueryView>
         {primaryAction}
@@ -86,7 +87,11 @@ export const MovieDetailsScreen = ({
           skeleton={<Skeleton style={styles.reviewSkeleton} />}>
           {items =>
             items.length === 0 && (
-              <StateView title={t('details.reviews.empty')} />
+              <StateCard
+                icon="rate-review"
+                title={t('details.reviews.empty')}
+                message={t('details.reviews.empty.message')}
+              />
             )
           }
         </QueryView>
@@ -99,17 +104,22 @@ export const MovieDetailsScreen = ({
       title={title}
       onBack={onBack}
       right={
-        <IconButton icon="share" label={t('details.share')} onPress={share} />
+        <IconButton
+          icon="share"
+          label={t('details.share')}
+          onPress={share}
+          feedback="scale"
+        />
       }>
       <FlatList
         data={reviews}
         keyExtractor={review => review.id}
         ListHeaderComponent={header}
         renderItem={({item}) => (
-          <View style={[cardStyle, styles.review]}>
+          <Enter style={[cardStyle, styles.review]}>
             <Text variant="title">{item.author}</Text>
             <ExpandableText text={item.content} lines={3} />
-          </View>
+          </Enter>
         )}
         contentContainerStyle={styles.content}
         onEndReached={reviewFeed.onEndReached}
@@ -125,6 +135,7 @@ const styles = StyleSheet.create({
   content: {gap: spacing.md, paddingBottom: spacing.xxl},
   sections: {gap: spacing.lg},
   section: {gap: spacing.sm, paddingHorizontal: spacing.lg},
+  details: {gap: spacing.sm},
   reviewSkeleton: {height: REVIEW_SKELETON_HEIGHT},
   review: {marginHorizontal: spacing.lg},
 });

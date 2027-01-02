@@ -9,7 +9,7 @@ import {useTheme} from '@shared/theme/useTheme';
 import {Pressable} from '@shared/ui/Pressable';
 import {Sheet} from '@shared/ui/Sheet';
 import {Skeleton} from '@shared/ui/Skeleton';
-import {ErrorView} from '@shared/ui/StateView';
+import {ErrorCard} from '@shared/ui/StateCard';
 import {Text} from '@shared/ui/Text';
 import {hiddenFromScreenReader} from '@shared/ui/a11y';
 import {useMoods} from '../api/vibeApi';
@@ -83,7 +83,7 @@ export const MoodSheet = ({
       closeLabel={t('vibe.mood.close')}
       onClose={onClose}>
       {isLoadError(moods) ? (
-        <ErrorView onRetry={moods.refetch} />
+        <ErrorCard onRetry={moods.refetch} />
       ) : (
         <ScrollView
           accessibilityRole="radiogroup"

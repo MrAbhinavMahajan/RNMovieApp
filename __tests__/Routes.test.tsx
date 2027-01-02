@@ -181,7 +181,7 @@ test('a signed-out user sees only the sign-in screen', async () => {
   await launch();
 
   expect(pressables('Start sign-in')).not.toHaveLength(0);
-  expect(pressables('Sign out')).toHaveLength(0);
+  expect(pressables('Sign Out')).toHaveLength(0);
 });
 
 test('a signed-in user can browse, open a movie, and sign out', async () => {
@@ -201,7 +201,7 @@ test('a signed-in user can browse, open a movie, and sign out', async () => {
   expect(pressables('Favorite')).not.toHaveLength(0);
 
   await press('Profile');
-  await press('Sign out');
+  await press('Sign Out');
   const buttons = alert.mock.calls[0][2] ?? [];
   await act(async () =>
     buttons.find(button => button.text === 'Confirm')?.onPress?.(),
@@ -214,5 +214,5 @@ test('a signed-in user can browse, open a movie, and sign out', async () => {
   });
   expect(mockCredentials).toBe(false);
   expect(pressables('Start sign-in')).not.toHaveLength(0);
-  expect(pressables('Sign out')).toHaveLength(0);
+  expect(pressables('Sign Out')).toHaveLength(0);
 });

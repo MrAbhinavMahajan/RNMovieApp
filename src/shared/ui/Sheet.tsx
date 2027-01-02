@@ -1,7 +1,7 @@
 import React, {ReactNode} from 'react';
 import {Modal, Pressable as RNPressable, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {useReduceMotion} from '@shared/lib/useAccessibilitySetting';
+import {useReduceMotion} from '@shared/motion/reduceMotion';
 import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {IconButton} from './IconButton';

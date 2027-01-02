@@ -10,7 +10,7 @@ import {FlowScreen} from '@shared/ui/FlowScreen';
 import {Pressable} from '@shared/ui/Pressable';
 import {QueryView} from '@shared/ui/QueryView';
 import {Skeletons} from '@shared/ui/Skeleton';
-import {StateView} from '@shared/ui/StateView';
+import {StateCard} from '@shared/ui/StateCard';
 import {Heading, Text} from '@shared/ui/Text';
 import {useCities, useShowtimes} from '../api/showtimesApi';
 import {dateLabel, nextDates} from '../model/dates';
@@ -94,7 +94,7 @@ export const ShowtimesScreen = ({
         skeleton={<Skeletons count={SKELETON_COUNT} style={styles.skeleton} />}>
         {items =>
           items.length === 0 ? (
-            <StateView title={t('booking.showtimes.empty')} />
+            <StateCard icon="event-busy" title={t('booking.showtimes.empty')} />
           ) : (
             groupByCinema(items).map(cinema => (
               <View key={cinema.cinemaId} style={styles.cinema}>

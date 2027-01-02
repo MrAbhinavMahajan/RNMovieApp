@@ -2,7 +2,7 @@ import React, {ComponentType, ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {logError} from '@shared/lib/telemetry';
 import {useTheme} from '@shared/theme/useTheme';
-import {ErrorView} from '@shared/ui/StateView';
+import {ErrorCard} from '@shared/ui/StateCard';
 
 type Props = {children: ReactNode};
 
@@ -11,7 +11,7 @@ const Fallback = ({onRetry}: {onRetry: () => void}) => {
   const {colors} = useTheme();
   return (
     <View style={[styles.fallback, {backgroundColor: colors.surface.canvas}]}>
-      <ErrorView onRetry={onRetry} />
+      <ErrorCard onRetry={onRetry} />
     </View>
   );
 };

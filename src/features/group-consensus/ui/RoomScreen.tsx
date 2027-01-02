@@ -22,7 +22,7 @@ import {Chip} from '@shared/ui/Chip';
 import {ChipRow} from '@shared/ui/ChipRow';
 import {Pressable} from '@shared/ui/Pressable';
 import {Screen} from '@shared/ui/Screen';
-import {StateView} from '@shared/ui/StateView';
+import {StateCard} from '@shared/ui/StateCard';
 import {ErrorText, Heading, Text} from '@shared/ui/Text';
 import {RoomController, useRoom} from '../hooks/useRoom';
 import {
@@ -83,7 +83,7 @@ const Entering = ({
   const {colors} = useTheme();
   return errorCode !== null ? (
     <View accessibilityRole="alert" accessibilityLiveRegion="polite">
-      <StateView
+      <StateCard
         title={roomErrorMessage(errorCode)}
         action={{label: t('common.back'), onPress: onLeave}}
       />
@@ -192,7 +192,7 @@ const Result = ({
   const cardStyle = useCardStyle();
   const picks = room.result?.picks ?? [];
   if (picks.length === 0) {
-    return <StateView title={t('room.result.none')} />;
+    return <StateCard title={t('room.result.none')} />;
   }
   return (
     <View style={styles.section}>
@@ -256,7 +256,7 @@ const Stage = ({
   switch (room.status) {
     case 'expired':
       return (
-        <StateView
+        <StateCard
           title={t('room.expired')}
           action={{label: t('common.back'), onPress: onLeave}}
         />

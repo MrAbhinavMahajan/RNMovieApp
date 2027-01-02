@@ -1,5 +1,12 @@
 import React, {useState} from 'react';
-import {Image, ImageStyle, StyleProp, StyleSheet, View} from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  ImageStyle,
+  StyleProp,
+  StyleSheet,
+  View,
+} from 'react-native';
 import {useTheme} from '@shared/theme/useTheme';
 import {Text} from './Text';
 
@@ -10,7 +17,8 @@ type RemoteImageProps = {
   accessibilityLabel?: string;
 };
 
-// The fallback text shows when there is no image or the load fails.
+// A spinner shows while the image loads. The fallback text shows when
+// there is no image or the load fails.
 export const RemoteImage = ({
   uri,
   fallback,
@@ -19,6 +27,7 @@ export const RemoteImage = ({
 }: RemoteImageProps) => {
   const {colors} = useTheme();
   const [failedUri, setFailedUri] = useState<string | null>(null);
+  const [isLoading, setLoading] = useState(false);
   const showImage = uri !== null && uri !== failedUri;
   return (
     <View
@@ -27,15 +36,20 @@ export const RemoteImage = ({
       accessibilityLabel={accessibilityLabel}
       style={[
         styles.frame,
-        {backgroundColor: colors.surface.placeholder},
+        {backgroundColor: colors.surface.elevated},
         style as StyleProp<object>,
       ]}>
       {showImage ? (
-        <Image
-          source={{uri}}
-          style={StyleSheet.absoluteFill}
-          onError={() => setFailedUri(uri)}
-        />
+        <>
+          <Image
+            source={{uri}}
+            style={StyleSheet.absoluteFill}
+            onLoadStart={() => setLoading(true)}
+            onLoadEnd={() => setLoading(false)}
+            onError={() => setFailedUri(uri)}
+          />
+          {isLoading && <ActivityIndicator color={colors.text.secondary} />}
+        </>
       ) : (
         <Text variant="display" color="secondary">
           {fallback}

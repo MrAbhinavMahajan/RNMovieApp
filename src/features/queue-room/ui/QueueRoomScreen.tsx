@@ -6,7 +6,7 @@ import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
-import {ErrorView} from '@shared/ui/StateView';
+import {ErrorCard} from '@shared/ui/StateCard';
 import {Text} from '@shared/ui/Text';
 import {useQueuePosition} from '../api/queueApi';
 
@@ -43,7 +43,7 @@ export const QueueRoomScreen = ({
         />
       }>
       {isLoadError(queue) ? (
-        <ErrorView onRetry={queue.refetch} />
+        <ErrorCard onRetry={queue.refetch} />
       ) : (
         <View style={styles.room}>
           <Text>{t('booking.queue.intro')}</Text>

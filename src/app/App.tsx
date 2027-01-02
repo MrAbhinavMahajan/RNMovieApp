@@ -1,6 +1,7 @@
 import React, {useEffect} from 'react';
 import {AppState, StatusBar} from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
+import {ThemeVeil} from '@shared/motion/ThemeVeil';
 import {
   QueryClientProvider,
   focusManager,
@@ -86,6 +87,7 @@ const App = () => {
           <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
           <OfflineBanner />
           <RootNavigator />
+          <ThemeVeil />
         </ErrorBoundary>
       </QueryClientProvider>
     </SafeAreaProvider>

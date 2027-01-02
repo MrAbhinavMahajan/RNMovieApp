@@ -2,7 +2,7 @@ import {useColorScheme, useWindowDimensions} from 'react-native';
 import {create} from 'zustand';
 import {createJSONStorage, persist} from 'zustand/middleware';
 import {getZustandStateStorage} from '@shared/lib/storage';
-import {ThemeMode, themeColors, typographyFor} from './themes';
+import {ThemeMode, themeColors, themeElevation, typographyFor} from './themes';
 
 export type ThemePreference = ThemeMode | 'system';
 
@@ -44,6 +44,7 @@ export const useTheme = () => {
     preference,
     isDark: mode !== 'light-editorial',
     colors: themeColors[mode],
+    elevation: themeElevation[mode],
     typography: typographyFor(width, height),
   };
 };

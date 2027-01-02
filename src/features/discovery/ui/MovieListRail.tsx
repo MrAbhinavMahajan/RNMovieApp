@@ -30,6 +30,7 @@ export const MovieListRail = ({
       movies={query.data}
       isError={isLoadError(query)}
       onRetry={query.refetch}
+      isRefreshing={query.isRefetching}
       onOpenMovie={onOpenMovie}
       onViewAll={() => onViewAll(listId)}
     />

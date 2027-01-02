@@ -1,5 +1,5 @@
 import React, {ReactNode} from 'react';
-import {ErrorView} from './StateView';
+import {ErrorCard} from './StateCard';
 
 type QueryViewProps<T> = {
   query: {data: T | undefined; isError: boolean; refetch: () => unknown};
@@ -17,7 +17,7 @@ export const QueryView = <T,>({
     return <>{children(query.data)}</>;
   }
   return query.isError ? (
-    <ErrorView onRetry={query.refetch} />
+    <ErrorCard onRetry={query.refetch} />
   ) : (
     <>{skeleton}</>
   );

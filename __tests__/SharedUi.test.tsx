@@ -9,6 +9,8 @@ import {Chip} from '../src/shared/ui/Chip';
 import {ExpandableText} from '../src/shared/ui/ExpandableText';
 import {OfflineBanner} from '../src/shared/ui/OfflineBanner';
 import {Pressable} from '../src/shared/ui/Pressable';
+import {useScrollTop} from '../src/shared/ui/ScrollTopButton';
+import {StateCard} from '../src/shared/ui/StateCard';
 import {Text} from '../src/shared/ui/Text';
 
 const render = async (element: React.ReactElement) => {
@@ -76,16 +78,16 @@ test('ExpandableText shows its toggle only for text that is cut', async () => {
     });
 
   await layout(2);
-  expect(pressable(renderer, 'Show more')).toBeUndefined();
+  expect(pressable(renderer, 'see more')).toBeUndefined();
 
   await layout(5);
   await ReactTestRenderer.act(() =>
-    pressable(renderer, 'Show more').props.onPress(),
+    pressable(renderer, 'see more').props.onPress(),
   );
 
-  expect(
-    pressable(renderer, 'Show less').props.accessibilityState.expanded,
-  ).toBe(true);
+  expect(pressable(renderer, 'hide').props.accessibilityState.expanded).toBe(
+    true,
+  );
 });
 
 test('an error in one screen shows a retry in the colors of the theme', async () => {
@@ -165,4 +167,53 @@ test('a chip is a button, a radio or a tab for a screen reader', async () => {
     accessibilityRole: 'tab',
     accessibilityState: {selected: true},
   });
+});
+
+test('a state card with an action is one button, and says its state', async () => {
+  const onPress = jest.fn();
+  const renderer = await render(
+    <StateCard
+      title="No Ratings Yet"
+      message="Rate a movie."
+      action={{label: 'Retry', onPress}}
+    />,
+  );
+  const button = pressable(renderer, 'Retry');
+  expect(button.props.accessibilityHint).toBe('No Ratings Yet. Rate a movie.');
+  button.props.onPress();
+  expect(onPress).toHaveBeenCalledTimes(1);
+
+  const plain = await render(<StateCard title="No Ratings Yet" />);
+  expect(
+    plain.root.findAll(node => typeof node.props.onPress === 'function'),
+  ).toHaveLength(0);
+});
+
+test('the button to the top shows after a long scroll', async () => {
+  const scrollToTop = jest.fn();
+  let top!: ReturnType<typeof useScrollTop>;
+  const List = () => {
+    top = useScrollTop(scrollToTop);
+    return top.button;
+  };
+  const renderer = await render(<List />);
+  const isShown = () =>
+    renderer.root.find(node => node.props.pointerEvents !== undefined).props
+      .pointerEvents === 'auto';
+  const scrollTo = (y: number) =>
+    ReactTestRenderer.act(() =>
+      top.listProps.onScroll({
+        nativeEvent: {contentOffset: {y}},
+      } as Parameters<typeof top.listProps.onScroll>[0]),
+    );
+  expect(isShown()).toBe(false);
+
+  await scrollTo(700);
+  expect(isShown()).toBe(true);
+  // The tests have reduced motion on, so the list does not animate.
+  pressable(renderer, 'Back to top').props.onPress();
+  expect(scrollToTop).toHaveBeenCalledWith(false);
+
+  await scrollTo(100);
+  expect(isShown()).toBe(false);
 });

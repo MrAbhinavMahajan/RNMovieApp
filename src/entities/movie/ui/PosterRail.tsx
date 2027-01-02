@@ -1,10 +1,11 @@
 import React, {ReactNode} from 'react';
-import {FlatList, StyleSheet, View} from 'react-native';
+import {ActivityIndicator, FlatList, StyleSheet, View} from 'react-native';
 import {t} from '@shared/lib/i18n';
 import {ratio, spacing, touchTarget} from '@shared/theme/themes';
+import {useTheme} from '@shared/theme/useTheme';
 import {IconButton} from '@shared/ui/IconButton';
 import {Skeletons} from '@shared/ui/Skeleton';
-import {ErrorView} from '@shared/ui/StateView';
+import {ErrorCard} from '@shared/ui/StateCard';
 import {Heading} from '@shared/ui/Text';
 import {Movie, OpenMovie} from '../model';
 import {PosterCard} from './PosterCard';
@@ -20,6 +21,10 @@ type PosterRailProps = {
   onOpenMovie: OpenMovie;
   onViewAll?: () => void;
   empty?: ReactNode;
+  // The side that the cards come in from.
+  enterFrom?: 'left' | 'right';
+  // True while the list is read again: a spinner shows on the rail.
+  isRefreshing?: boolean;
 };
 
 // Without the empty prop, a rail with no movies is not shown.
@@ -31,14 +36,17 @@ export const PosterRail = ({
   onOpenMovie,
   onViewAll,
   empty,
+  enterFrom,
+  isRefreshing = false,
 }: PosterRailProps) => {
+  const {colors} = useTheme();
   const isEmpty = movies?.length === 0;
   if (isEmpty && !isError && empty === undefined) {
     return null;
   }
   const body = () => {
     if (isError) {
-      return <ErrorView onRetry={onRetry} />;
+      return <ErrorCard onRetry={onRetry} />;
     }
     if (movies === undefined) {
       return (
@@ -62,6 +70,7 @@ export const PosterRail = ({
             posterPath={item.posterPath}
             width={CARD_WIDTH}
             onPress={onOpenMovie}
+            enterFrom={enterFrom}
           />
         )}
         showsHorizontalScrollIndicator={false}
@@ -71,7 +80,7 @@ export const PosterRail = ({
     );
   };
   return (
-    <View style={styles.rail}>
+    <View style={[styles.rail, {backgroundColor: colors.surface.elevated}]}>
       <View style={styles.header}>
         <Heading style={styles.title}>{title}</Heading>
         {onViewAll !== undefined && !isEmpty && !isError && (
@@ -83,12 +92,18 @@ export const PosterRail = ({
         )}
       </View>
       {body()}
+      {isRefreshing && (
+        <ActivityIndicator
+          color={colors.text.primary}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  rail: {gap: spacing.sm},
+  rail: {gap: spacing.sm, paddingTop: spacing.lg, paddingBottom: spacing.xl},
   header: {
     flexDirection: 'row',
     alignItems: 'center',

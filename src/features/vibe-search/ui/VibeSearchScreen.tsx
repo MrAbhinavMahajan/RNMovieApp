@@ -20,7 +20,7 @@ import {useTheme} from '@shared/theme/useTheme';
 import {AttributionFooter} from '@shared/ui/AttributionFooter';
 import {Chip} from '@shared/ui/Chip';
 import {ListFooter, feedListProps} from '@shared/ui/ListFooter';
-import {StateView} from '@shared/ui/StateView';
+import {StateCard} from '@shared/ui/StateCard';
 import {Text} from '@shared/ui/Text';
 import {useVibeSearch} from '../hooks/useVibeSearch';
 import {
@@ -196,7 +196,8 @@ export const VibeSearchScreen = ({
           keyboardDismissMode="on-drag"
           {...feedListProps(search)}
           ListEmptyComponent={
-            <StateView
+            <StateCard
+              icon="search-off"
               title={t('vibe.results.none')}
               message={t('vibe.empty.hint')}
             />

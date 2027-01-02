@@ -19,7 +19,7 @@ import {Button} from '@shared/ui/Button';
 import {FlowScreen} from '@shared/ui/FlowScreen';
 import {Skeleton} from '@shared/ui/Skeleton';
 import {Stepper} from '@shared/ui/Stepper';
-import {ErrorView} from '@shared/ui/StateView';
+import {ErrorCard} from '@shared/ui/StateCard';
 import {ErrorText, Text} from '@shared/ui/Text';
 import {useLockSeats, useSeatLayout} from '../api/seatApi';
 import {seatAccessibilityLabel, seatIcon, seatState} from '../model/seatView';
@@ -68,7 +68,7 @@ export const SeatMapScreen = ({
     return (
       <FlowScreen title={t('booking.seats.title')} onBack={onBack}>
         {layout.isError ? (
-          <ErrorView onRetry={layout.refetch} />
+          <ErrorCard onRetry={layout.refetch} />
         ) : (
           <Skeleton style={styles.skeleton} />
         )}

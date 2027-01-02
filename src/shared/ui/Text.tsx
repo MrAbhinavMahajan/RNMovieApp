@@ -1,13 +1,26 @@
 import React from 'react';
 import {Text as RNText, TextProps as RNTextProps} from 'react-native';
-import {ThemeColors, TypographyVariant} from '@shared/theme/themes';
+import {
+  ThemeColors,
+  TypographyVariant,
+  mediaShadow,
+} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 
-type TextColor = keyof ThemeColors['text'] | 'danger' | 'link' | 'inverse';
+type TextColor =
+  | keyof ThemeColors['text']
+  | 'danger'
+  | 'link'
+  | 'inverse'
+  | 'onMedia'
+  | 'onMediaMuted'
+  | 'decorative';
 
 export type TextProps = RNTextProps & {
   variant?: TypographyVariant;
   color?: TextColor;
+  // The shadow of text that is on an image.
+  shadow?: boolean;
 };
 
 const textColor = (colors: ThemeColors, color: TextColor): string =>
@@ -16,11 +29,15 @@ const textColor = (colors: ThemeColors, color: TextColor): string =>
     danger: colors.status.danger,
     link: colors.action.primary,
     inverse: colors.surface.canvas,
+    onMedia: colors.media.text,
+    onMediaMuted: colors.media.textMuted,
+    decorative: colors.decor.quote,
   }[color]);
 
 export const Text = ({
   variant = 'body',
   color = 'primary',
+  shadow = false,
   style,
   ...rest
 }: TextProps) => {
@@ -28,7 +45,12 @@ export const Text = ({
   return (
     <RNText
       maxFontSizeMultiplier={2}
-      style={[typography[variant], {color: textColor(colors, color)}, style]}
+      style={[
+        typography[variant],
+        {color: textColor(colors, color)},
+        shadow && mediaShadow,
+        style,
+      ]}
       {...rest}
     />
   );

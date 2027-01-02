@@ -154,10 +154,12 @@ describe('discovery', () => {
     await act(async () =>
       root.props.onLayout({nativeEvent: {layout: {height: 600}}}),
     );
+    // The text of the page reads the genres when it shows.
+    await screen.settle();
 
     expect(screen.hasText('Drama')).toBe(true);
 
-    await screen.press('View details');
+    await screen.press('View details: Four');
 
     expect(onOpenMovie).toHaveBeenCalledWith(
       expect.objectContaining({id: 4, title: 'Four'}),
@@ -448,7 +450,7 @@ describe('profile', () => {
 
     expect(useThemeStore.getState().mode).toBe('high-contrast');
 
-    await screen.press('Sign out');
+    await screen.press('Sign Out');
 
     expect(onSignOut).not.toHaveBeenCalled();
     const buttons = alert.mock.calls[0][2] ?? [];

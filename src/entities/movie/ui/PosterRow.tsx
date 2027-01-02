@@ -1,5 +1,6 @@
 import React, {ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
+import {Enter} from '@shared/motion/Enter';
 import {radius, ratio, spacing} from '@shared/theme/themes';
 import {Pressable} from '@shared/ui/Pressable';
 import {RemoteImage} from '@shared/ui/RemoteImage';
@@ -28,19 +29,21 @@ export const PosterRow = ({
   onPress,
   children,
 }: PosterRowProps) => (
-  <Pressable accessibilityLabel={label} onPress={onPress} style={styles.row}>
-    <RemoteImage
-      uri={imageUrl(posterPath, 'w185')}
-      fallback={title.charAt(0)}
-      style={styles.poster}
-    />
-    <View style={styles.text}>
-      <Text variant="title" numberOfLines={1}>
-        {title}
-      </Text>
-      {children}
-    </View>
-  </Pressable>
+  <Enter from="left">
+    <Pressable accessibilityLabel={label} onPress={onPress} style={styles.row}>
+      <RemoteImage
+        uri={imageUrl(posterPath, 'w185')}
+        fallback={title.charAt(0)}
+        style={styles.poster}
+      />
+      <View style={styles.text}>
+        <Text variant="title" numberOfLines={1}>
+          {title}
+        </Text>
+        {children}
+      </View>
+    </Pressable>
+  </Enter>
 );
 
 export const PosterRowSkeletons = ({count}: {count: number}) => (

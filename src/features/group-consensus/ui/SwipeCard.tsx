@@ -3,7 +3,7 @@ import React, {useMemo, useRef} from 'react';
 import {Animated, PanResponder, StyleSheet, View} from 'react-native';
 import {imageUrl} from '@entities/movie';
 import {fill, t} from '@shared/lib/i18n';
-import {useReduceMotion} from '@shared/lib/useAccessibilitySetting';
+import {useReduceMotion} from '@shared/motion/reduceMotion';
 import {radius, ratio, spacing} from '@shared/theme/themes';
 import {useCardStyle} from '@shared/theme/useCardStyle';
 import {Button} from '@shared/ui/Button';

@@ -4,7 +4,7 @@ import {AccessibilityInfo, ScrollView, StyleSheet, View} from 'react-native';
 import {OpenMovie} from '@entities/movie';
 import {trackEvent} from '@shared/lib/analytics';
 import {fill, t} from '@shared/lib/i18n';
-import {useScreenReader} from '@shared/lib/useAccessibilitySetting';
+import {useScreenReader} from '@shared/lib/useScreenReader';
 import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {AttributionFooter} from '@shared/ui/AttributionFooter';
@@ -15,7 +15,7 @@ import {Pressable} from '@shared/ui/Pressable';
 import {QueryView} from '@shared/ui/QueryView';
 import {Screen} from '@shared/ui/Screen';
 import {Skeleton} from '@shared/ui/Skeleton';
-import {StateView} from '@shared/ui/StateView';
+import {StateCard} from '@shared/ui/StateCard';
 import {Heading, Text} from '@shared/ui/Text';
 import {TextField} from '@shared/ui/TextField';
 import {
@@ -100,7 +100,7 @@ const Explore = ({
     <QueryView query={graph} skeleton={<Skeleton style={styles.skeleton} />}>
       {data =>
         data === null ? (
-          <StateView title={t('dna.empty')} />
+          <StateCard title={t('dna.empty')} />
         ) : (
           <View style={styles.section}>
             <ChipRow>
@@ -227,7 +227,7 @@ const Path = ({
       <QueryView query={path} skeleton={null}>
         {steps =>
           steps === null ? (
-            <StateView title={t('dna.path.none')} />
+            <StateCard title={t('dna.path.none')} />
           ) : (
             <View style={styles.group}>
               <Heading>
@@ -266,7 +266,7 @@ const Taste = ({
     <QueryView query={taste} skeleton={<Skeleton style={styles.skeleton} />}>
       {({clusters}) =>
         clusters.length === 0 ? (
-          <StateView title={t('dna.taste.none')} />
+          <StateCard title={t('dna.taste.none')} />
         ) : (
           <View style={styles.section}>
             <Text color="secondary">{t('dna.taste.intro')}</Text>
@@ -341,7 +341,7 @@ export const DnaScreen = ({
             />
           ) : (
             <View style={styles.section}>
-              <StateView title={t('dna.path.search')} />
+              <StateCard title={t('dna.path.search')} />
               <Button
                 variant="secondary"
                 label={t('dna.tab.path')}

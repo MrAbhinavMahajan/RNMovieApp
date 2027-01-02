@@ -1,10 +1,8 @@
 import {useEffect, useState} from 'react';
-import {
-  useReduceMotion,
-  useScreenReader,
-} from '@shared/lib/useAccessibilitySetting';
+import {useScreenReader} from '@shared/lib/useScreenReader';
+import {useReduceMotion} from '@shared/motion/reduceMotion';
 
-const INTERVAL_MS = 4000;
+const INTERVAL_MS = 3000;
 
 // Moves to the next index on a timer. The timer starts again after each
 // change, so a swipe by the user gets the full interval. It is off when the

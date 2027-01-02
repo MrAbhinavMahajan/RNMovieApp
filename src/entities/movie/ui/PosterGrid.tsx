@@ -1,12 +1,13 @@
-import React from 'react';
+import React, {useRef} from 'react';
 import {FlatList, StyleSheet, View, useWindowDimensions} from 'react-native';
 import {Feed} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
 import {ratio, spacing} from '@shared/theme/themes';
 import {IconName} from '@shared/ui/Icon';
 import {feedListProps} from '@shared/ui/ListFooter';
+import {useScrollTop} from '@shared/ui/ScrollTopButton';
 import {Skeletons} from '@shared/ui/Skeleton';
-import {ErrorView, StateView} from '@shared/ui/StateView';
+import {ErrorCard, StateCard} from '@shared/ui/StateCard';
 import {Movie, OpenMovie} from '../model';
 import {PosterCard} from './PosterCard';
 
@@ -21,6 +22,8 @@ type PosterGridProps = Feed & {
   badge?: IconName;
   cardLabel?: (title: string) => string;
   emptyMessage?: string;
+  // True when a press takes the card out of the list.
+  exitOnPress?: boolean;
 };
 
 export const PosterGrid = ({
@@ -29,15 +32,20 @@ export const PosterGrid = ({
   badge,
   cardLabel,
   emptyMessage,
+  exitOnPress,
   ...feed
 }: PosterGridProps) => {
   const {width} = useWindowDimensions();
   const cardWidth = Math.floor(
     (width - PADDING * 2 - GAP * (COLUMNS - 1)) / COLUMNS,
   );
+  const listRef = useRef<FlatList<Movie>>(null);
+  const top = useScrollTop(animated =>
+    listRef.current?.scrollToOffset({offset: 0, animated}),
+  );
 
   if (feed.isError) {
-    return <ErrorView onRetry={feed.onRefresh} />;
+    return <ErrorCard onRetry={feed.onRefresh} />;
   }
   if (movies === undefined) {
     return (
@@ -50,29 +58,35 @@ export const PosterGrid = ({
     );
   }
   return (
-    <FlatList
-      data={movies}
-      keyExtractor={movie => String(movie.id)}
-      numColumns={COLUMNS}
-      renderItem={({item}) => (
-        <PosterCard
-          id={item.id}
-          title={item.title}
-          posterPath={item.posterPath}
-          width={cardWidth}
-          onPress={onPressMovie}
-          badge={badge}
-          label={cardLabel?.(item.title)}
-        />
-      )}
-      columnWrapperStyle={styles.row}
-      contentContainerStyle={styles.content}
-      keyboardDismissMode="on-drag"
-      ListEmptyComponent={
-        <StateView title={t('empty.generic.title')} message={emptyMessage} />
-      }
-      {...feedListProps(feed)}
-    />
+    <>
+      <FlatList
+        ref={listRef}
+        data={movies}
+        keyExtractor={movie => String(movie.id)}
+        numColumns={COLUMNS}
+        renderItem={({item}) => (
+          <PosterCard
+            id={item.id}
+            title={item.title}
+            posterPath={item.posterPath}
+            width={cardWidth}
+            onPress={onPressMovie}
+            badge={badge}
+            label={cardLabel?.(item.title)}
+            exitOnPress={exitOnPress}
+          />
+        )}
+        columnWrapperStyle={styles.row}
+        contentContainerStyle={styles.content}
+        keyboardDismissMode="on-drag"
+        ListEmptyComponent={
+          <StateCard title={t('empty.generic.title')} message={emptyMessage} />
+        }
+        {...feedListProps(feed)}
+        {...top.listProps}
+      />
+      {top.button}
+    </>
   );
 };
 

@@ -4,7 +4,7 @@ import {t} from '@shared/lib/i18n';
 import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {Icon, IconName} from '@shared/ui/Icon';
-import {Pressable} from '@shared/ui/Pressable';
+import {ScalePressable} from '@shared/ui/Pressable';
 import {ErrorText, Text} from '@shared/ui/Text';
 import {
   useLibraryMembership,
@@ -30,7 +30,7 @@ const Toggle = ({kind, label, icons, accountId, movieId}: ToggleProps) => {
   );
   const {mutate} = useSetMembership(kind, accountId);
   return (
-    <Pressable
+    <ScalePressable
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{checked: isOn, busy: isPending}}
@@ -39,7 +39,7 @@ const Toggle = ({kind, label, icons, accountId, movieId}: ToggleProps) => {
       style={[styles.toggle, {borderColor: colors.border.subtle}]}>
       <Icon name={icons[isOn ? 1 : 0]} color={colors.action.primary} />
       <Text variant="caption">{label}</Text>
-    </Pressable>
+    </ScalePressable>
   );
 };
 
@@ -62,7 +62,7 @@ const Rating = ({accountId, movieId}: LibraryActionsProps) => {
         accessibilityLabel={t('library.rating')}
         style={styles.stars}>
         {STARS.map(star => (
-          <Pressable
+          <ScalePressable
             key={star}
             accessibilityRole="radio"
             accessibilityLabel={`${star} / ${STARS.length}`}
@@ -73,7 +73,7 @@ const Rating = ({accountId, movieId}: LibraryActionsProps) => {
               name={star <= stars ? 'star' : 'star-outline'}
               color={colors.action.primary}
             />
-          </Pressable>
+          </ScalePressable>
         ))}
       </View>
       {saveFailed && <ErrorText>{t('error.generic.subtitle')}</ErrorText>}

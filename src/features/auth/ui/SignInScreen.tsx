@@ -6,6 +6,7 @@ import {spacing} from '@shared/theme/themes';
 import {useCardStyle} from '@shared/theme/useCardStyle';
 import {useTheme} from '@shared/theme/useTheme';
 import {Button} from '@shared/ui/Button';
+import {Quotation} from '@shared/ui/Quotation';
 import {ErrorText, Text} from '@shared/ui/Text';
 import {Session} from '../model/session';
 import {useSignIn} from '../hooks/useSignIn';
@@ -94,6 +95,7 @@ export const SignInScreen = ({onSignedIn}: SignInScreenProps) => {
           onPress={restart}
         />
       )}
+      <Quotation title={t('quote.signIn')} />
     </ScrollView>
   );
 };

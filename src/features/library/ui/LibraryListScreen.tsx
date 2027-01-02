@@ -65,6 +65,8 @@ export const LibraryListScreen = ({
         onPressMovie={isEditing ? remove : onOpenMovie}
         badge={isEditing ? 'delete-forever' : undefined}
         cardLabel={isEditing ? removeLabel : undefined}
+        // A rating asks for a confirmation first, so its card stays.
+        exitOnPress={isEditing && kind !== 'rated'}
         emptyMessage={t(libraryEmptyKey(kind))}
         {...feed}
       />

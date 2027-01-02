@@ -26,7 +26,7 @@ import {VibeSearchScreen} from '@features/vibe-search';
 import {t} from '@shared/lib/i18n';
 import {onPageLeaveEvent, onPageViewEvent} from '@shared/lib/telemetry';
 import {Screen} from '@shared/ui/Screen';
-import {StateView} from '@shared/ui/StateView';
+import {StateCard} from '@shared/ui/StateCard';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
 import {BookingLinks, useOpenBooking} from './bookingRoutes';
@@ -133,7 +133,8 @@ export const MovieListRoute = withErrorBoundary(
 const InvalidLink = ({onBack}: {onBack: () => void}) => (
   <Screen title="" onBack={onBack}>
     <View accessibilityRole="alert" style={styles.message}>
-      <StateView
+      <StateCard
+        icon="link-off"
         title={t('link.invalid.title')}
         message={t('link.invalid.subtitle')}
       />
