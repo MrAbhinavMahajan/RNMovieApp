@@ -1,0 +1,514 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`the dark-cinema theme Explore looks as it did 1`] = `
+"View {} {"flex":1,"backgroundColor":"#000000"}
+  RCTScrollView {} {}
+    RCTRefreshControl {} {}
+    View {} {}
+      View {} {}
+        View {"accessibilityRole":"button","accessibilityLabel":"View details: One"} {"minWidth":44,"minHeight":44,"height":600}
+          View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","flex":1}
+            Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"height":600}
+      View {} {}
+  View {} {"position":"absolute","left":0,"right":0,"bottom":0}
+    View {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0,"experimental_backgroundImage":"linear-gradient(to bottom, #00000000, #000000)"}
+    View {} {}
+      View {} {"paddingHorizontal":8,"paddingVertical":16}
+        Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+          "Drama"
+        View {} {}
+          Text {} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#ffffff","marginTop":8}
+            "One"
+        View {"accessibilityLabel":"Jan 02, 2026, Rating 7.5"} {"flexDirection":"row","alignItems":"center","columnGap":12,"marginTop":8}
+          Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+            "Jan 02, 2026"
+          View {} {"flexDirection":"row","alignItems":"center"}
+            Text {} {"fontSize":16,"color":"#d4d4d8","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+            Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+              " 7.5"
+        View {} {"marginTop":8}
+          View {} {}
+            View {} {}
+              Text {"numberOfLines":2} {"fontFamily":"Inter-Regular","fontSize":18,"lineHeight":25.5,"color":"#d4d4d8"}
+                "Overview 1"
+            Text {} {"fontFamily":"Inter-Regular","fontSize":18,"lineHeight":25.5,"color":"#f7f9fc","position":"absolute","left":0,"right":0,"opacity":0}
+              "Overview 1""
+`;
+
+exports[`the dark-cinema theme Home looks as it did 1`] = `
+"View {} {"flex":1,"backgroundColor":"#0b0d17"}
+  RCTScrollView {} {}
+    RCTRefreshControl {} {}
+    View {} {}
+      View {} {"width":750,"height":750,"backgroundColor":"#000000"}
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44}
+                View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","width":750,"height":750}
+                  Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44}
+                View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","width":750,"height":750}
+                  Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+        View {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0,"experimental_backgroundImage":"linear-gradient(to bottom, #000000, #00000000 50%, #000000)"}
+        View {} {"position":"absolute","left":0,"right":0,"bottom":16,"paddingHorizontal":8}
+          View {} {}
+            View {} {"alignItems":"center"}
+              Text {} {"fontFamily":"BebasNeue-Regular","fontSize":31,"lineHeight":43.5,"color":"#ffffff","textShadowColor":"#000000","textShadowOffset":{"width":2,"height":1},"textShadowRadius":3,"textAlign":"center"}
+                "One"
+              Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+                "Drama"
+              View {"accessibilityLabel":"Jan 02, 2026, Rating 7.5"} {"flexDirection":"row","alignItems":"center","columnGap":12,"marginTop":8}
+                Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+                  "Jan 02, 2026"
+                View {} {"flexDirection":"row","alignItems":"center"}
+                  Text {} {"fontSize":16,"color":"#d4d4d8","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+                    ""
+                  Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+                    " 7.5"
+          View {"accessibilityLabel":"1 / 2"} {"flexDirection":"row","alignItems":"center","alignSelf":"flex-end"}
+            View {} {}
+              Text {} {"fontFamily":"Inter-Bold","fontSize":15.5,"lineHeight":22,"color":"#ffffff","textShadowColor":"#000000","textShadowOffset":{"width":2,"height":1},"textShadowRadius":3}
+                "1"
+            Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#ffffff","textShadowColor":"#000000","textShadowOffset":{"width":2,"height":1},"textShadowRadius":3}
+              " 2"
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#151a30"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#f7f9fc","flex":1}
+            "Latest Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Latest Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#f7f9fc","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#151a30"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#f7f9fc","flex":1}
+            "Upcoming Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Upcoming Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#f7f9fc","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#151a30"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#f7f9fc","flex":1}
+            "Recommended Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Recommended Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#f7f9fc","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#151a30"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#f7f9fc","flex":1}
+            "Top Rated Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Top Rated Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#f7f9fc","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#151a30","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingVertical":16,"paddingHorizontal":8}
+        Text {} {"fontFamily":"Inter-Bold","fontSize":60,"lineHeight":83.5,"color":"#8f9bb3"}
+          "Live
+it up!"
+        Text {} {"fontFamily":"Inter-Regular","fontSize":21,"lineHeight":29,"color":"#8f9bb3"}
+          "Crafted with ❤️ in Chamba, India"
+  View {} {"position":"absolute","alignSelf":"center","borderRadius":999,"bottom":24,"backgroundColor":"#a6c1ff","opacity":0,"transform":[{"translateY":0}]}
+    View {"accessibilityRole":"button","accessibilityLabel":"Back to top"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+      Text {} {"fontSize":24,"color":"#101426","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+        """
+`;
+
+exports[`the high-contrast theme Explore looks as it did 1`] = `
+"View {} {"flex":1,"backgroundColor":"#000000"}
+  RCTScrollView {} {}
+    RCTRefreshControl {} {}
+    View {} {}
+      View {} {}
+        View {"accessibilityRole":"button","accessibilityLabel":"View details: One"} {"minWidth":44,"minHeight":44,"height":600}
+          View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","flex":1}
+            Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"height":600}
+      View {} {}
+  View {} {"position":"absolute","left":0,"right":0,"bottom":0}
+    View {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0,"experimental_backgroundImage":"linear-gradient(to bottom, #00000000, #000000)"}
+    View {} {}
+      View {} {"paddingHorizontal":8,"paddingVertical":16}
+        Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+          "Drama"
+        View {} {}
+          Text {} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#ffffff","marginTop":8}
+            "One"
+        View {"accessibilityLabel":"Jan 02, 2026, Rating 7.5"} {"flexDirection":"row","alignItems":"center","columnGap":12,"marginTop":8}
+          Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+            "Jan 02, 2026"
+          View {} {"flexDirection":"row","alignItems":"center"}
+            Text {} {"fontSize":16,"color":"#d4d4d8","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+            Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+              " 7.5"
+        View {} {"marginTop":8}
+          View {} {}
+            View {} {}
+              Text {"numberOfLines":2} {"fontFamily":"Inter-Regular","fontSize":18,"lineHeight":25.5,"color":"#d4d4d8"}
+                "Overview 1"
+            Text {} {"fontFamily":"Inter-Regular","fontSize":18,"lineHeight":25.5,"color":"#ffffff","position":"absolute","left":0,"right":0,"opacity":0}
+              "Overview 1""
+`;
+
+exports[`the high-contrast theme Home looks as it did 1`] = `
+"View {} {"flex":1,"backgroundColor":"#000000"}
+  RCTScrollView {} {}
+    RCTRefreshControl {} {}
+    View {} {}
+      View {} {"width":750,"height":750,"backgroundColor":"#000000"}
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44}
+                View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","width":750,"height":750}
+                  Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44}
+                View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","width":750,"height":750}
+                  Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+        View {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0,"experimental_backgroundImage":"linear-gradient(to bottom, #000000, #00000000 50%, #000000)"}
+        View {} {"position":"absolute","left":0,"right":0,"bottom":16,"paddingHorizontal":8}
+          View {} {}
+            View {} {"alignItems":"center"}
+              Text {} {"fontFamily":"BebasNeue-Regular","fontSize":31,"lineHeight":43.5,"color":"#ffffff","textShadowColor":"#000000","textShadowOffset":{"width":2,"height":1},"textShadowRadius":3,"textAlign":"center"}
+                "One"
+              Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+                "Drama"
+              View {"accessibilityLabel":"Jan 02, 2026, Rating 7.5"} {"flexDirection":"row","alignItems":"center","columnGap":12,"marginTop":8}
+                Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+                  "Jan 02, 2026"
+                View {} {"flexDirection":"row","alignItems":"center"}
+                  Text {} {"fontSize":16,"color":"#d4d4d8","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+                    ""
+                  Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+                    " 7.5"
+          View {"accessibilityLabel":"1 / 2"} {"flexDirection":"row","alignItems":"center","alignSelf":"flex-end"}
+            View {} {}
+              Text {} {"fontFamily":"Inter-Bold","fontSize":15.5,"lineHeight":22,"color":"#ffffff","textShadowColor":"#000000","textShadowOffset":{"width":2,"height":1},"textShadowRadius":3}
+                "1"
+            Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#ffffff","textShadowColor":"#000000","textShadowOffset":{"width":2,"height":1},"textShadowRadius":3}
+              " 2"
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#000000"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#ffffff","flex":1}
+            "Latest Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Latest Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#ffffff","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#000000"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#ffffff","flex":1}
+            "Upcoming Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Upcoming Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#ffffff","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#000000"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#ffffff","flex":1}
+            "Recommended Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Recommended Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#ffffff","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#000000"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#ffffff","flex":1}
+            "Top Rated Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Top Rated Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#ffffff","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#000000","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingVertical":16,"paddingHorizontal":8}
+        Text {} {"fontFamily":"Inter-Bold","fontSize":60,"lineHeight":83.5,"color":"#ffffff"}
+          "Live
+it up!"
+        Text {} {"fontFamily":"Inter-Regular","fontSize":21,"lineHeight":29,"color":"#ffffff"}
+          "Crafted with ❤️ in Chamba, India"
+  View {} {"position":"absolute","alignSelf":"center","borderRadius":999,"bottom":24,"backgroundColor":"#ffff00","opacity":0,"transform":[{"translateY":0}]}
+    View {"accessibilityRole":"button","accessibilityLabel":"Back to top"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+      Text {} {"fontSize":24,"color":"#000000","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+        """
+`;
+
+exports[`the light-editorial theme Explore looks as it did 1`] = `
+"View {} {"flex":1,"backgroundColor":"#000000"}
+  RCTScrollView {} {}
+    RCTRefreshControl {} {}
+    View {} {}
+      View {} {}
+        View {"accessibilityRole":"button","accessibilityLabel":"View details: One"} {"minWidth":44,"minHeight":44,"height":600}
+          View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","flex":1}
+            Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"height":600}
+      View {} {}
+  View {} {"position":"absolute","left":0,"right":0,"bottom":0}
+    View {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0,"experimental_backgroundImage":"linear-gradient(to bottom, #00000000, #000000)"}
+    View {} {}
+      View {} {"paddingHorizontal":8,"paddingVertical":16}
+        Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+          "Drama"
+        View {} {}
+          Text {} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#ffffff","marginTop":8}
+            "One"
+        View {"accessibilityLabel":"Jan 02, 2026, Rating 7.5"} {"flexDirection":"row","alignItems":"center","columnGap":12,"marginTop":8}
+          Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+            "Jan 02, 2026"
+          View {} {"flexDirection":"row","alignItems":"center"}
+            Text {} {"fontSize":16,"color":"#d4d4d8","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+            Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+              " 7.5"
+        View {} {"marginTop":8}
+          View {} {}
+            View {} {}
+              Text {"numberOfLines":2} {"fontFamily":"Inter-Regular","fontSize":18,"lineHeight":25.5,"color":"#d4d4d8"}
+                "Overview 1"
+            Text {} {"fontFamily":"Inter-Regular","fontSize":18,"lineHeight":25.5,"color":"#101426","position":"absolute","left":0,"right":0,"opacity":0}
+              "Overview 1""
+`;
+
+exports[`the light-editorial theme Home looks as it did 1`] = `
+"View {} {"flex":1,"backgroundColor":"#f3f4f6"}
+  RCTScrollView {} {}
+    RCTRefreshControl {} {}
+    View {} {}
+      View {} {"width":750,"height":750,"backgroundColor":"#000000"}
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44}
+                View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","width":750,"height":750}
+                  Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44}
+                View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","width":750,"height":750}
+                  Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+        View {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0,"experimental_backgroundImage":"linear-gradient(to bottom, #000000, #00000000 50%, #000000)"}
+        View {} {"position":"absolute","left":0,"right":0,"bottom":16,"paddingHorizontal":8}
+          View {} {}
+            View {} {"alignItems":"center"}
+              Text {} {"fontFamily":"BebasNeue-Regular","fontSize":31,"lineHeight":43.5,"color":"#ffffff","textShadowColor":"#000000","textShadowOffset":{"width":2,"height":1},"textShadowRadius":3,"textAlign":"center"}
+                "One"
+              Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+                "Drama"
+              View {"accessibilityLabel":"Jan 02, 2026, Rating 7.5"} {"flexDirection":"row","alignItems":"center","columnGap":12,"marginTop":8}
+                Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+                  "Jan 02, 2026"
+                View {} {"flexDirection":"row","alignItems":"center"}
+                  Text {} {"fontSize":16,"color":"#d4d4d8","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+                    ""
+                  Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#d4d4d8"}
+                    " 7.5"
+          View {"accessibilityLabel":"1 / 2"} {"flexDirection":"row","alignItems":"center","alignSelf":"flex-end"}
+            View {} {}
+              Text {} {"fontFamily":"Inter-Bold","fontSize":15.5,"lineHeight":22,"color":"#ffffff","textShadowColor":"#000000","textShadowOffset":{"width":2,"height":1},"textShadowRadius":3}
+                "1"
+            Text {} {"fontFamily":"Inter-Regular","fontSize":15.5,"lineHeight":22,"color":"#ffffff","textShadowColor":"#000000","textShadowOffset":{"width":2,"height":1},"textShadowRadius":3}
+              " 2"
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#ffffff"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#101426","flex":1}
+            "Latest Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Latest Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#101426","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#ffffff"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#101426","flex":1}
+            "Upcoming Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Upcoming Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#101426","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#ffffff"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#101426","flex":1}
+            "Recommended Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Recommended Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#101426","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingTop":16,"paddingBottom":24,"backgroundColor":"#ffffff"}
+        View {} {"flexDirection":"row","alignItems":"center","minHeight":44,"paddingHorizontal":16}
+          Text {"accessibilityRole":"header"} {"fontFamily":"Inter-SemiBold","fontSize":23.5,"lineHeight":33,"color":"#101426","flex":1}
+            "Top Rated Movies"
+          View {"accessibilityRole":"button","accessibilityLabel":"View all: Top Rated Movies"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+            Text {} {"fontSize":24,"color":"#101426","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+              ""
+        RCTScrollView {} {}
+          View {} {}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"One"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+            View {} {"flexDirection":"row"}
+              View {} {}
+                View {} {"opacity":1,"transform":[{"scale":1}]}
+                  View {"accessibilityRole":"button","accessibilityLabel":"Two"} {"minWidth":44,"minHeight":44,"width":116,"transform":[{"scale":1}]}
+                    View {"accessibilityRole":"image"} {"alignItems":"center","justifyContent":"center","overflow":"hidden","backgroundColor":"#ffffff","aspectRatio":0.6666666666666666,"borderRadius":8,"width":116}
+                      Image {} {"position":"absolute","left":0,"right":0,"top":0,"bottom":0}
+      View {} {"gap":8,"paddingVertical":16,"paddingHorizontal":8}
+        Text {} {"fontFamily":"Inter-Bold","fontSize":60,"lineHeight":83.5,"color":"#a3a3a3"}
+          "Live
+it up!"
+        Text {} {"fontFamily":"Inter-Regular","fontSize":21,"lineHeight":29,"color":"#a3a3a3"}
+          "Crafted with ❤️ in Chamba, India"
+  View {} {"position":"absolute","alignSelf":"center","borderRadius":999,"bottom":24,"backgroundColor":"#4338ca","opacity":0,"transform":[{"translateY":0}]}
+    View {"accessibilityRole":"button","accessibilityLabel":"Back to top"} {"minWidth":44,"minHeight":44,"alignItems":"center","justifyContent":"center"}
+      Text {} {"fontSize":24,"color":"#ffffff","fontFamily":"MaterialIcons-Regular","fontWeight":"normal","fontStyle":"normal"}
+        """
+`;

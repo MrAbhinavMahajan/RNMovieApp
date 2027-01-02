@@ -320,6 +320,8 @@ describe('mock booking service', () => {
     idempotencyKey: idempotencyKey(lockId, 0),
     lockId,
     movieTitle: 'Nine',
+    cart: [],
+    offerCode: null,
     total: 50000,
     method,
   });

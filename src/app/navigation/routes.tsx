@@ -1,11 +1,7 @@
-import React, {useCallback} from 'react';
+import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {useHeaderHeight} from '@react-navigation/elements';
-import {
-  useFocusEffect,
-  useIsFocused,
-  useNavigation,
-} from '@react-navigation/native';
+import {useIsFocused, useNavigation} from '@react-navigation/native';
 import {useBookingStore} from '@entities/booking';
 import {listSource} from '@entities/movie';
 import {SignInScreen, useSessionStore, useSignOut} from '@features/auth';
@@ -24,27 +20,18 @@ import {ProfileScreen} from '@features/profile';
 import {MovieDetailsScreen, parseSharePayload} from '@features/trailers';
 import {VibeSearchScreen} from '@features/vibe-search';
 import {t} from '@shared/lib/i18n';
-import {onPageLeaveEvent, onPageViewEvent} from '@shared/lib/telemetry';
 import {Screen} from '@shared/ui/Screen';
 import {StateCard} from '@shared/ui/StateCard';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
 import {BookingLinks, useOpenBooking} from './bookingRoutes';
-import {useMovieNavigation} from './common';
+import {useMovieNavigation, usePageTelemetry} from './common';
 import {MovieExtras, ProfileExtras} from './featureRoutes';
 import {RootNavigation, RouteProps} from './types';
 
 // The routes connect the slices: they give each screen its navigation
 // callbacks and the parts that come from a different slice. Each route has
 // its own error boundary.
-
-const usePageTelemetry = (pageID: string) =>
-  useFocusEffect(
-    useCallback(() => {
-      onPageViewEvent({pageID});
-      return () => onPageLeaveEvent({pageID});
-    }, [pageID]),
-  );
 
 // These routes render only when a user is signed in.
 const useAccountId = (): string =>

@@ -4,7 +4,7 @@ import {Animated, PanResponder, StyleSheet, View} from 'react-native';
 import {imageUrl} from '@entities/movie';
 import {fill, t} from '@shared/lib/i18n';
 import {useReduceMotion} from '@shared/motion/reduceMotion';
-import {radius, ratio, spacing} from '@shared/theme/themes';
+import {radius, ratio, size, spacing} from '@shared/theme/themes';
 import {useCardStyle} from '@shared/theme/useCardStyle';
 import {Button} from '@shared/ui/Button';
 import {RemoteImage} from '@shared/ui/RemoteImage';
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     borderRadius: radius.lg,
   },
-  poster: {width: 112, aspectRatio: ratio.poster, borderRadius: radius.md},
+  poster: {width: size.poster.card, aspectRatio: ratio.poster, borderRadius: radius.md},
   text: {flex: 1, gap: spacing.xs},
   buttons: {flexDirection: 'row', gap: spacing.md},
   button: {flex: 1},

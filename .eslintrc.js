@@ -1,9 +1,18 @@
-const restrict = (files, patterns, message) => ({
+// A slice gets its text and its controls from shared/ui: they have the theme,
+// the touch target and the screen-reader label.
+const primitives = {
+  name: 'react-native',
+  importNames: ['Text', 'Pressable', 'TextInput'],
+  message: 'Use Text, Pressable and TextField of @shared/ui.',
+};
+
+const restrict = (files, patterns, message, paths = []) => ({
   files,
   rules: {
     'no-restricted-imports': [
       'error',
       {
+        paths,
         patterns: [
           {group: patterns, message},
           {
@@ -38,11 +47,13 @@ module.exports = {
       ['src/entities/**'],
       ['@app/*', '@features/*'],
       'entities import from shared only.',
+      [primitives],
     ),
     restrict(
       ['src/features/**'],
       ['@app/*', '@features/*', '@entities/*/*'],
       'A feature imports from shared and from the index of an entity only. The app layer connects features.',
+      [primitives],
     ),
     restrict(
       ['src/app/**'],

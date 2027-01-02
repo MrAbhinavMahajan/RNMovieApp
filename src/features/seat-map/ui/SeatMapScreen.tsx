@@ -10,6 +10,7 @@ import {
   openSeats,
   orphanSeats,
   priceOrder,
+  toDeviceLock,
   toSelectedSeats,
   useBookingStore,
 } from '@entities/booking';
@@ -47,7 +48,7 @@ export const SeatMapScreen = ({
 }: SeatMapScreenProps) => {
   const layout = useSeatLayout(showtime.id);
   const lock = useLockSeats(showtime.id);
-  const updateDraft = useBookingStore(state => state.updateDraft);
+  const holdSeats = useBookingStore(state => state.hold);
   const [selected, setSelected] = useState(initialSeatIds);
   const [count, setCount] = useState(Math.max(initialSeatIds.length, 2));
   const [message, setMessage] = useState<MessageKey | null>(
@@ -96,8 +97,8 @@ export const SeatMapScreen = ({
     lock.mutate(
       seats.map(seat => seat.id),
       {
-        onSuccess: seatLock => {
-          updateDraft({seats, lock: seatLock});
+        onSuccess: grant => {
+          holdSeats(seats, toDeviceLock(grant, Date.now()));
           onLocked();
         },
         onError: error => {
@@ -129,6 +130,8 @@ export const SeatMapScreen = ({
             label={t('booking.seats.hold')}
             onPress={hold}
             busy={lock.isPending}
+            // An order with no seat is not an order.
+            disabled={seats.length === 0}
           />
         </>
       }>

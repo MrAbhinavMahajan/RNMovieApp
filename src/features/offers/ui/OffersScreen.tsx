@@ -1,12 +1,12 @@
 import React, {useState} from 'react';
 import {
-  Draft,
   LockBanner,
   OfferError,
+  Order,
   OrderSummary,
   priceOrder,
   useBookingStore,
-  useLockSeconds,
+  useIsHeld,
 } from '@entities/booking';
 import {t} from '@shared/lib/i18n';
 import {Button} from '@shared/ui/Button';
@@ -17,25 +17,25 @@ import {useFindOffer} from '../api/offerApi';
 import {BIN_LENGTH, cleanBin, isCompleteBin} from '../model/offerInput';
 
 type OffersScreenProps = {
-  draft: Draft;
+  order: Order;
   onContinue: () => void;
   onSeatsTaken: () => void;
   onBack: () => void;
 };
 
 export const OffersScreen = ({
-  draft,
+  order,
   onContinue,
   onSeatsTaken,
   onBack,
 }: OffersScreenProps) => {
-  const updateDraft = useBookingStore(state => state.updateDraft);
-  const isHeld = useLockSeconds() > 0;
+  const setOffer = useBookingStore(state => state.setOffer);
+  const isHeld = useIsHeld();
   const [promoCode, setPromoCode] = useState('');
   const [bin, setBin] = useState('');
   // The price with no offer is the amount that an offer must qualify for.
-  const base = priceOrder(draft.seats, draft.cart, null);
-  const price = priceOrder(draft.seats, draft.cart, draft.offer);
+  const base = priceOrder(order.seats, order.cart, null);
+  const price = priceOrder(order.seats, order.cart, order.offer);
 
   const find = useFindOffer(base.seats + base.food);
   const reason = find.error instanceof OfferError ? find.error.reason : null;
@@ -53,10 +53,10 @@ export const OffersScreen = ({
         </>
       }>
       <LockBanner onSeatsTaken={onSeatsTaken} />
-      {draft.offer !== null && (
+      {order.offer !== null && (
         <>
           <Text variant="title" accessibilityLiveRegion="polite">
-            {draft.offer.code}: {draft.offer.label}
+            {order.offer.code}: {order.offer.label}
           </Text>
           {!price.offerApplies && (
             <Text accessibilityRole="alert" color="danger">
@@ -66,7 +66,7 @@ export const OffersScreen = ({
           <Button
             variant="secondary"
             label={t('booking.offers.remove')}
-            onPress={() => updateDraft({offer: null})}
+            onPress={() => setOffer(null)}
           />
         </>
       )}

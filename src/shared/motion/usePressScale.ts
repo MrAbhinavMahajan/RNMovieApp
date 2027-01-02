@@ -5,7 +5,7 @@ import {scale, spring} from './tokens';
 
 // A control that gets smaller under the finger and springs back. With
 // reduced motion it does not move.
-export const usePressScale = () => {
+export const usePressScale = (pressed: number = scale.pressed) => {
   const reduceMotion = useReduceMotion();
   const value = useRef(new Animated.Value(1)).current;
   useEffect(() => () => value.stopAnimation(), [value]);
@@ -21,7 +21,7 @@ export const usePressScale = () => {
   };
   return {
     style: {transform: [{scale: value}]},
-    onPressIn: springTo(scale.pressed),
+    onPressIn: springTo(pressed),
     onPressOut: springTo(1),
   };
 };

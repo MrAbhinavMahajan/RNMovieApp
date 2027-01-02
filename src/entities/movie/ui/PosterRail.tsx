@@ -1,7 +1,7 @@
 import React, {ReactNode} from 'react';
 import {ActivityIndicator, FlatList, StyleSheet, View} from 'react-native';
 import {t} from '@shared/lib/i18n';
-import {ratio, spacing, touchTarget} from '@shared/theme/themes';
+import {ratio, size, spacing, touchTarget} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
 import {IconButton} from '@shared/ui/IconButton';
 import {Skeletons} from '@shared/ui/Skeleton';
@@ -10,7 +10,7 @@ import {Heading} from '@shared/ui/Text';
 import {Movie, OpenMovie} from '../model';
 import {PosterCard} from './PosterCard';
 
-const CARD_WIDTH = 116;
+const CARD_WIDTH = size.poster.rail;
 const SKELETON_COUNT = 4;
 
 type PosterRailProps = {

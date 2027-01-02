@@ -10,7 +10,8 @@ import {
   Showtime,
   Ticket,
   useBookingStore,
-  useDraft,
+  useFlowStep,
+  useOrder,
 } from '@entities/booking';
 import {CheckoutScreen} from '@features/checkout';
 import {ConcessionsScreen} from '@features/concessions';
@@ -23,12 +24,13 @@ import {TicketScreen, TicketsScreen} from '@features/tickets';
 import {t} from '@shared/lib/i18n';
 import {Button} from '@shared/ui/Button';
 import {withErrorBoundary} from '../ErrorBoundary';
-import {ProfileLinks} from './common';
+import {ProfileLinks, usePageTelemetry} from './common';
 import {RootNavigation, RouteProps} from './types';
 
 // The booking flow: city, showtimes, waiting room, seats, snacks, offers,
-// payment, then the ticket or the pending-payment screen. The order is in the
-// booking store, so each route reads it there and not from its params.
+// payment, then the ticket or the pending-payment screen. The order and its
+// step are in the booking store, so each route reads them there and not
+// from its params.
 
 // Opens the showtimes of a movie. The first time, the city comes first.
 export const useOpenBooking = () => {
@@ -66,28 +68,32 @@ const useFinishWith = () => {
 const useSeatsTaken = () => {
   const navigation = useNavigation<RootNavigation>();
   return useCallback(() => {
-    useBookingStore.getState().updateDraft({lock: null});
+    useBookingStore.getState().seatsTaken();
     navigation.dispatch(StackActions.popTo('SeatMap', {seatsWereTaken: true}));
   }, [navigation]);
 };
 
 export const CitySelectRoute = withErrorBoundary(
-  ({route, navigation}: RouteProps<'CitySelect'>) => (
-    <CitySelectScreen
-      onBack={() => navigation.goBack()}
-      onSelected={() =>
-        route.params
-          ? navigation.replace('Showtimes', route.params)
-          : navigation.goBack()
-      }
-    />
-  ),
+  ({route, navigation}: RouteProps<'CitySelect'>) => {
+    usePageTelemetry('BOOKING_CITY_SCREEN');
+    return (
+      <CitySelectScreen
+        onBack={() => navigation.goBack()}
+        onSelected={() =>
+          route.params
+            ? navigation.replace('Showtimes', route.params)
+            : navigation.goBack()
+        }
+      />
+    );
+  },
 );
 
 export const ShowtimesRoute = withErrorBoundary(
   ({route, navigation}: RouteProps<'Showtimes'>) => {
+    usePageTelemetry('BOOKING_SHOWTIMES_SCREEN');
     const cityId = useBookingStore(state => state.cityId);
-    const startDraft = useBookingStore(state => state.startDraft);
+    const start = useBookingStore(state => state.start);
     const {movieId, title} = route.params;
     if (cityId === null) {
       return null;
@@ -100,7 +106,7 @@ export const ShowtimesRoute = withErrorBoundary(
         onBack={() => navigation.goBack()}
         onChangeCity={() => navigation.navigate('CitySelect')}
         onSelect={(showtime: Showtime) => {
-          startDraft(showtime, title);
+          start(showtime, title);
           navigation.navigate(
             showtime.demand === 'high' ? 'QueueRoom' : 'SeatMap',
           );
@@ -112,17 +118,18 @@ export const ShowtimesRoute = withErrorBoundary(
 
 export const QueueRoomRoute = withErrorBoundary(
   ({navigation}: RouteProps<'QueueRoom'>) => {
-    const draft = useDraft();
+    usePageTelemetry('BOOKING_QUEUE_SCREEN');
+    const order = useOrder();
     const onAdmitted = useCallback(
       () => navigation.replace('SeatMap'),
       [navigation],
     );
-    if (!draft) {
+    if (!order) {
       return null;
     }
     return (
       <QueueRoomScreen
-        showtimeId={draft.showtime.id}
+        showtimeId={order.showtime.id}
         onAdmitted={onAdmitted}
         onLeave={() => navigation.goBack()}
       />
@@ -132,16 +139,21 @@ export const QueueRoomRoute = withErrorBoundary(
 
 export const SeatMapRoute = withErrorBoundary(
   ({route, navigation}: RouteProps<'SeatMap'>) => {
-    const draft = useDraft();
-    if (!draft) {
+    usePageTelemetry('BOOKING_SEATS_SCREEN');
+    const order = useOrder();
+    // The seat map is the first screen of an order. When it goes, the user
+    // went out of the order: the seats go back to the other users. After a
+    // payment there is no order, and this does nothing.
+    useEffect(() => () => useBookingStore.getState().leave(), []);
+    if (!order) {
       return null;
     }
     return (
       <SeatMapScreen
         // A new key shows the message again when the seats were taken twice.
         key={String(route.params?.seatsWereTaken)}
-        showtime={draft.showtime}
-        initialSeatIds={draft.seats.map(seat => seat.id)}
+        showtime={order.showtime}
+        initialSeatIds={order.seats.map(seat => seat.id)}
         seatsWereTaken={route.params?.seatsWereTaken === true}
         onLocked={() => navigation.navigate('Concessions')}
         onBack={() => navigation.goBack()}
@@ -152,14 +164,15 @@ export const SeatMapRoute = withErrorBoundary(
 
 export const ConcessionsRoute = withErrorBoundary(
   ({navigation}: RouteProps<'Concessions'>) => {
-    const draft = useDraft();
+    usePageTelemetry('BOOKING_FOOD_SCREEN');
+    const order = useOrder();
     const onSeatsTaken = useSeatsTaken();
-    if (!draft) {
+    if (!order) {
       return null;
     }
     return (
       <ConcessionsScreen
-        draft={draft}
+        order={order}
         onContinue={() => navigation.navigate('Offers')}
         onSeatsTaken={onSeatsTaken}
         onBack={() => navigation.goBack()}
@@ -170,14 +183,15 @@ export const ConcessionsRoute = withErrorBoundary(
 
 export const OffersRoute = withErrorBoundary(
   ({navigation}: RouteProps<'Offers'>) => {
-    const draft = useDraft();
+    usePageTelemetry('BOOKING_OFFERS_SCREEN');
+    const order = useOrder();
     const onSeatsTaken = useSeatsTaken();
-    if (!draft) {
+    if (!order) {
       return null;
     }
     return (
       <OffersScreen
-        draft={draft}
+        order={order}
         onContinue={() => navigation.navigate('Checkout')}
         onSeatsTaken={onSeatsTaken}
         onBack={() => navigation.goBack()}
@@ -188,10 +202,11 @@ export const OffersRoute = withErrorBoundary(
 
 export const CheckoutRoute = withErrorBoundary(
   ({navigation}: RouteProps<'Checkout'>) => {
-    const draft = useDraft();
+    usePageTelemetry('BOOKING_PAYMENT_SCREEN');
+    const order = useOrder();
     const onSeatsTaken = useSeatsTaken();
     const finishWith = useFinishWith();
-    const isPaying = draft?.isPaying === true;
+    const isPaying = useFlowStep() === 'paying';
 
     // While the payment is in progress, the Back button, the Back gesture and
     // the Android Back key do nothing.
@@ -200,35 +215,28 @@ export const CheckoutRoute = withErrorBoundary(
       navigation.setOptions({gestureEnabled: !isPaying});
     }, [navigation, isPaying]);
 
-    // The result waits for the end of the payment. Until then the guard
-    // above also stops the navigation to the next screen.
+    // The store has the ticket or the pending order when the result comes.
+    // The next screen waits for the end of the payment: until then the
+    // guard above also stops the navigation.
     const [result, setResult] = useState<PaymentResult | null>(null);
     useEffect(() => {
       if (result === null || isPaying) {
         return;
       }
-      const store = useBookingStore.getState();
       if (result.status === 'confirmed') {
-        store.confirm(result.ticket);
         finishWith({name: 'Ticket', params: {ticketId: result.ticket.id}});
       } else if (result.status === 'pending') {
-        store.setPending({
-          orderId: result.orderId,
-          reference: result.reference,
-          total: result.total,
-          movieTitle: store.draft?.movieTitle ?? '',
-        });
         finishWith({name: 'DisputeRecovery'});
       }
       setResult(null);
     }, [result, isPaying, finishWith]);
 
-    if (!draft) {
+    if (!order) {
       return null;
     }
     return (
       <CheckoutScreen
-        draft={draft}
+        order={order}
         onResult={setResult}
         onSeatsTaken={onSeatsTaken}
         onBack={() => navigation.goBack()}
@@ -239,6 +247,7 @@ export const CheckoutRoute = withErrorBoundary(
 
 export const TicketRoute = withErrorBoundary(
   ({route, navigation}: RouteProps<'Ticket'>) => {
+    usePageTelemetry('BOOKING_TICKET_SCREEN');
     const ticket = useBookingStore(state =>
       state.tickets.find(item => item.id === route.params.ticketId),
     );
@@ -260,6 +269,7 @@ export const TicketsRoute = withErrorBoundary(
 
 export const DisputeRecoveryRoute = withErrorBoundary(
   ({navigation}: RouteProps<'DisputeRecovery'>) => {
+    usePageTelemetry('BOOKING_PENDING_SCREEN');
     const order = useBookingStore(state => state.pendingOrder);
     const finishWith = useFinishWith();
     const onConfirmed = useCallback(

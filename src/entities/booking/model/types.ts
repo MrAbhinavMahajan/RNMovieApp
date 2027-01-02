@@ -85,6 +85,12 @@ export interface SeatLock {
   expiresAt: number;
 }
 
+// The lock as the server gives it. `serverNow` is the time of the server
+// when it made the lock. Without it, the clocks are taken as equal.
+export interface SeatLockGrant extends SeatLock {
+  serverNow?: number;
+}
+
 export type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'wallet';
 
 export interface Ticket {
@@ -116,12 +122,25 @@ export type OrderStatus =
   | {status: 'confirmed'; ticket: Ticket}
   | {status: 'refunded'};
 
+// The server knows the seats from the lock. It sets the price of the order
+// from the seats, the food and the offer: `total` is the amount that the
+// user saw, for the server to compare.
 export interface PaymentRequest {
   idempotencyKey: string;
   lockId: string;
   movieTitle: string;
+  cart: {itemId: string; quantity: number}[];
+  offerCode: string | null;
   total: Paise;
   method: PaymentMethod;
+}
+
+// A payment that went to the server. It is saved before the request, so a
+// payment with no answer can be found again after a restart of the app.
+export interface PaymentIntent {
+  idempotencyKey: string;
+  movieTitle: string;
+  total: Paise;
 }
 
 export class SeatsTakenError extends Error {

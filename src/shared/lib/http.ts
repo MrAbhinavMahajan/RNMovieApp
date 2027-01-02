@@ -140,9 +140,15 @@ export const shouldRetry = (failureCount: number, error: unknown): boolean => {
 
 const MAX_RETRY_DELAY_MS = 30000;
 
-// Doubles from 1 second. A 429 response can give a longer time.
-export const retryDelay = (failureCount: number, error: unknown): number => {
-  const backoff = 1000 * 2 ** failureCount;
+// Doubles from 1 second. A 429 response can give a longer time. Each client
+// waits a different part of the time, from half to all of it, so the clients
+// of a server that was down do not all come back in the same moment.
+export const retryDelay = (
+  failureCount: number,
+  error: unknown,
+  random: () => number = Math.random,
+): number => {
+  const backoff = 1000 * 2 ** failureCount * (0.5 + random() / 2);
   const asked = error instanceof HttpError ? error.retryAfterMs ?? 0 : 0;
   return Math.min(Math.max(backoff, asked), MAX_RETRY_DELAY_MS);
 };

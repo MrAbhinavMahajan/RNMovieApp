@@ -1,5 +1,5 @@
 import React, {useEffect} from 'react';
-import {AccessibilityInfo, StyleSheet, View} from 'react-native';
+import {AccessibilityInfo, Platform, StyleSheet, View} from 'react-native';
 import {t} from '@shared/lib/i18n';
 import {Enter} from '@shared/motion/Enter';
 import {iconSize, spacing} from '@shared/theme/themes';
@@ -63,9 +63,12 @@ export const StateCard = ({
 };
 
 export const ErrorCard = ({onRetry}: {onRetry: () => void}) => {
-  // Android reads a live region. iOS needs the announcement.
+  // Android reads a live region. iOS needs the announcement, and Android
+  // would say the error two times with it.
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(t('error.generic.subtitle'));
+    if (Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(t('error.generic.subtitle'));
+    }
   }, []);
   return (
     <View accessibilityRole="alert" accessibilityLiveRegion="polite">

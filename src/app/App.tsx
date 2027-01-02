@@ -9,12 +9,13 @@ import {
   onlineManager,
 } from '@tanstack/react-query';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
-import {useBookingStore} from '@entities/booking';
+import {recoverPayment, useBookingStore} from '@entities/booking';
 import {expireSession, getAccessToken, useSessionStore} from '@features/auth';
 import {dropEvents, flushEvents} from '@shared/lib/analytics';
 import {configureBff, resetBffSession} from '@shared/lib/bff';
 import {refreshFlags, resetFlags} from '@shared/lib/flags';
 import {configureHttp} from '@shared/lib/http';
+import {reportUncaughtErrors} from '@shared/lib/telemetry';
 import {useTheme} from '@shared/theme/useTheme';
 import {OfflineBanner} from '@shared/ui/OfflineBanner';
 import {ErrorBoundary} from './ErrorBoundary';
@@ -34,6 +35,8 @@ configureBff({
   baseUrl: process.env.BFF_BASE_URL,
   getTmdbToken: getAccessToken,
 });
+
+reportUncaughtErrors();
 
 onlineManager.setEventListener(setOnline =>
   NetInfo.addEventListener(state => setOnline(!!state.isConnected)),
@@ -69,6 +72,8 @@ const App = () => {
     if (accountId === null) {
       return;
     }
+    // A payment with no answer at the last end of the app.
+    recoverPayment();
     refreshFlags(true);
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') {

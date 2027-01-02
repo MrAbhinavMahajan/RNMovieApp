@@ -7,7 +7,7 @@ import {
   PaymentRequest,
   PaymentResult,
   SeatLayout,
-  SeatLock,
+  SeatLockGrant,
   Showtime,
 } from './model/types';
 import {Paise} from '@shared/lib/money';
@@ -26,7 +26,10 @@ export interface BookingClient {
   queuePosition: (showtimeId: string) => Promise<number>;
   getSeatLayout: (showtimeId: string) => Promise<SeatLayout>;
   // Rejects with SeatsTakenError when another user has one of the seats.
-  lockSeats: (showtimeId: string, seatIds: string[]) => Promise<SeatLock>;
+  lockSeats: (showtimeId: string, seatIds: string[]) => Promise<SeatLockGrant>;
+  // Gives the seats back before the lock ends. A lock that is not there is
+  // not an error.
+  releaseLock: (lockId: string) => Promise<void>;
   listMenu: (cinemaId: string) => Promise<MenuItem[]>;
   // Rejects with OfferError when no offer matches.
   findOffer: (
@@ -35,6 +38,9 @@ export interface BookingClient {
   ) => Promise<OfferRule>;
   // The same idempotency key always gives the same result and one charge.
   pay: (payment: PaymentRequest) => Promise<PaymentResult>;
+  // The result of a payment that the app sent and got no answer for. null
+  // when the server did not get the payment.
+  findPayment: (idempotencyKey: string) => Promise<PaymentResult | null>;
   getOrder: (orderId: string) => Promise<OrderStatus>;
 }
 

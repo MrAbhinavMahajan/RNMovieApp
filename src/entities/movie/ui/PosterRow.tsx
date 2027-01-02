@@ -1,14 +1,14 @@
 import React, {ReactNode} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Enter} from '@shared/motion/Enter';
-import {radius, ratio, spacing} from '@shared/theme/themes';
+import {radius, ratio, size, spacing} from '@shared/theme/themes';
 import {Pressable} from '@shared/ui/Pressable';
 import {RemoteImage} from '@shared/ui/RemoteImage';
 import {Skeletons} from '@shared/ui/Skeleton';
 import {Text} from '@shared/ui/Text';
 import {imageUrl} from '../model';
 
-const POSTER_WIDTH = 80;
+const POSTER_WIDTH = size.poster.row;
 
 type PosterRowProps = {
   title: string;

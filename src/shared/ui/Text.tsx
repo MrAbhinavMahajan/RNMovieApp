@@ -10,6 +10,7 @@ import {useTheme} from '@shared/theme/useTheme';
 type TextColor =
   | keyof ThemeColors['text']
   | 'danger'
+  | 'warning'
   | 'link'
   | 'inverse'
   | 'onMedia'
@@ -21,12 +22,18 @@ export type TextProps = RNTextProps & {
   color?: TextColor;
   // The shadow of text that is on an image.
   shadow?: boolean;
+  // Digits of one width, so a price or a countdown does not move when it
+  // changes.
+  numeric?: boolean;
 };
+
+const tabular = {fontVariant: ['tabular-nums' as const]};
 
 const textColor = (colors: ThemeColors, color: TextColor): string =>
   ({
     ...colors.text,
     danger: colors.status.danger,
+    warning: colors.status.warning,
     link: colors.action.primary,
     inverse: colors.surface.canvas,
     onMedia: colors.media.text,
@@ -38,6 +45,7 @@ export const Text = ({
   variant = 'body',
   color = 'primary',
   shadow = false,
+  numeric = false,
   style,
   ...rest
 }: TextProps) => {
@@ -49,6 +57,7 @@ export const Text = ({
         typography[variant],
         {color: textColor(colors, color)},
         shadow && mediaShadow,
+        numeric && tabular,
         style,
       ]}
       {...rest}

@@ -1,11 +1,21 @@
-import React, {ReactNode, useMemo} from 'react';
+import React, {ReactNode, useCallback, useMemo} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {MovieSource, OpenMovie} from '@entities/movie';
+import {onPageLeaveEvent, onPageViewEvent} from '@shared/lib/telemetry';
 import {spacing} from '@shared/theme/themes';
 import {RootNavigation} from './types';
 
 // The navigation that the routes of more than one file use.
+
+// Says when the user sees a screen and when the user goes from it.
+export const usePageTelemetry = (pageID: string) =>
+  useFocusEffect(
+    useCallback(() => {
+      onPageViewEvent({pageID});
+      return () => onPageLeaveEvent({pageID});
+    }, [pageID]),
+  );
 
 export const useMovieNavigation = () => {
   const navigation = useNavigation<RootNavigation>();

@@ -20,18 +20,13 @@ export const Stepper = ({
   max,
   onChange,
 }: StepperProps) => (
-  <View
-    accessible={false}
-    accessibilityRole="adjustable"
-    accessibilityLabel={label}
-    accessibilityValue={{min, max, now: value}}
-    style={styles.stepper}>
+  <View style={styles.stepper}>
     <IconButton
       icon="remove"
       label={`${t('common.decrease')}: ${label}`}
       onPress={() => onChange(Math.max(min, value - 1))}
     />
-    <Text variant="title" accessibilityLabel={`${label}: ${value}`}>
+    <Text variant="title" numeric accessibilityLabel={`${label}: ${value}`}>
       {value}
     </Text>
     <IconButton

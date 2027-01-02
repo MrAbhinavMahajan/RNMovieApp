@@ -1,5 +1,11 @@
 import React, {ReactNode} from 'react';
-import {ScrollView, StyleSheet, View} from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {spacing} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
@@ -14,34 +20,41 @@ type FlowScreenProps = {
 };
 
 // A step of a flow: a header, content that scrolls, and a fixed footer.
+// The footer and the field with the cursor stay above the keyboard. Android
+// makes the window smaller for the keyboard, so only iOS needs the padding.
 export const FlowScreen = ({children, footer, ...header}: FlowScreenProps) => {
   const {colors} = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <Screen {...header}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
-      {footer !== undefined && (
-        <View
-          style={[
-            styles.footer,
-            {
-              paddingBottom: insets.bottom + spacing.md,
-              backgroundColor: colors.surface.elevated,
-              borderTopColor: colors.border.subtle,
-            },
-          ]}>
-          {footer}
-        </View>
-      )}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.fill}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+        {footer !== undefined && (
+          <View
+            style={[
+              styles.footer,
+              {
+                paddingBottom: insets.bottom + spacing.md,
+                backgroundColor: colors.surface.elevated,
+                borderTopColor: colors.border.subtle,
+              },
+            ]}>
+            {footer}
+          </View>
+        )}
+      </KeyboardAvoidingView>
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
+  fill: {flex: 1},
   content: {gap: spacing.lg, padding: spacing.lg},
   footer: {
     gap: spacing.sm,

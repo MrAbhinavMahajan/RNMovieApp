@@ -131,9 +131,12 @@ test('waits longer after each failure, and as long as a 429 asks', async () => {
 
   expect(limited).toMatchObject({status: 429, retryAfterMs: 7000});
   expect(retryDelay(0, limited)).toBe(7000);
-  expect([0, 1, 2, 9].map(count => retryDelay(count, new Error()))).toEqual([
-    1000, 2000, 4000, 30000,
-  ]);
+  const delays = (random: () => number) =>
+    [0, 1, 2, 9].map(count => retryDelay(count, new Error(), random));
+  expect(delays(() => 1)).toEqual([1000, 2000, 4000, 30000]);
+  // The shortest wait is half of the longest.
+  expect(delays(() => 0)).toEqual([500, 1000, 2000, 30000]);
+  expect(retryDelay(0, limited, () => 0)).toBe(7000);
 });
 
 test('retries only errors that can change', () => {

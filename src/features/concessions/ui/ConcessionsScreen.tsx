@@ -1,12 +1,12 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {
-  Draft,
   LockBanner,
+  Order,
   OrderSummary,
   priceOrder,
   useBookingStore,
-  useLockSeconds,
+  useIsHeld,
 } from '@entities/booking';
 import {t} from '@shared/lib/i18n';
 import {formatMoney} from '@shared/lib/money';
@@ -23,23 +23,23 @@ const MAX_OF_ONE_ITEM = 10;
 const SKELETON_COUNT = 3;
 
 type ConcessionsScreenProps = {
-  draft: Draft;
+  order: Order;
   onContinue: () => void;
   onSeatsTaken: () => void;
   onBack: () => void;
 };
 
 export const ConcessionsScreen = ({
-  draft,
+  order,
   onContinue,
   onSeatsTaken,
   onBack,
 }: ConcessionsScreenProps) => {
   const setQuantity = useBookingStore(state => state.setQuantity);
-  const isHeld = useLockSeconds() > 0;
-  const menu = useMenu(draft.showtime.cinemaId);
+  const isHeld = useIsHeld();
+  const menu = useMenu(order.showtime.cinemaId);
   const quantityOf = (itemId: string) =>
-    draft.cart.find(line => line.item.id === itemId)?.quantity ?? 0;
+    order.cart.find(line => line.item.id === itemId)?.quantity ?? 0;
 
   return (
     <FlowScreen
@@ -48,7 +48,7 @@ export const ConcessionsScreen = ({
       footer={
         <>
           <OrderSummary
-            price={priceOrder(draft.seats, draft.cart, draft.offer)}
+            price={priceOrder(order.seats, order.cart, order.offer)}
           />
           {isHeld && (
             <Button label={t('common.continue')} onPress={onContinue} />

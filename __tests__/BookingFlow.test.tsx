@@ -49,6 +49,13 @@ queryClient.setDefaultOptions({
 
 let renderer: ReactTestRenderer.ReactTestRenderer;
 
+// The step of the order in progress, and the order of that step.
+const flow = () => useBookingStore.getState().flow;
+const order = () => {
+  const current = flow();
+  return current.step === 'idle' ? null : current.order;
+};
+
 const pressables = (label: string) =>
   renderer.root.findAll(
     node =>
@@ -159,7 +166,7 @@ describe('booking flow', () => {
     const [ticket] = useBookingStore.getState().tickets;
     expect(ticket).toMatchObject({movieTitle: 'Nine', total: 57480});
     expect(ticket.seats).toHaveLength(2);
-    expect(useBookingStore.getState().draft).toBeNull();
+    expect(flow().step).toBe('idle');
 
     // Back from the ticket goes to the tabs, not to the payment.
     await press('Done');
@@ -173,7 +180,7 @@ describe('booking flow', () => {
     await press('Pay ');
 
     expect(hasText('The payment was declined.')).toBe(true);
-    expect(useBookingStore.getState().draft?.attempt).toBe(1);
+    expect(flow()).toMatchObject({step: 'held', attempt: 1});
 
     await press('UPI app');
     await press('Pay ');
@@ -220,9 +227,11 @@ describe('booking flow', () => {
     await press('Add one: Number of seats');
     await press('Hold the seats');
 
-    expect(
-      useBookingStore.getState().draft?.seats.map(seat => seat.label),
-    ).toEqual(['Open 1', 'Open 2', 'Open 3']);
+    expect(order()?.seats.map(seat => seat.label)).toEqual([
+      'Open 1',
+      'Open 2',
+      'Open 3',
+    ]);
     expect(pressables('Add one: Salted popcorn')).not.toHaveLength(0);
   });
 
@@ -232,11 +241,11 @@ describe('booking flow', () => {
     await press('Find a bank offer');
 
     expect(hasText('BANK10: 10% bank offer')).toBe(true);
-    expect(useBookingStore.getState().draft?.offer?.source).toBe('bin');
+    expect(order()?.offer?.source).toBe('bin');
 
     await press('Remove the offer');
 
-    expect(useBookingStore.getState().draft?.offer).toBeNull();
+    expect(order()?.offer).toBeNull();
   });
 
   test('a ticket opens again from the profile', async () => {
@@ -298,9 +307,11 @@ describe('seat map', () => {
     ],
   };
   const lockSeats = jest.fn();
+  const releaseLock = jest.fn(async () => undefined);
   const client = {
     getSeatLayout: async () => layout,
     lockSeats,
+    releaseLock,
   } as Partial<BookingClient> as BookingClient;
 
   const renderMap = () =>
@@ -326,7 +337,7 @@ describe('seat map', () => {
 
   beforeEach(() => {
     setBookingClient(client);
-    useBookingStore.getState().startDraft(showtime, 'Nine');
+    useBookingStore.getState().start(showtime, 'Nine');
   });
 
   test('each seat says its place, kind, view, price and state', async () => {
@@ -370,10 +381,23 @@ describe('seat map', () => {
     await screen.press('Hold the seats');
 
     expect(onLocked).toHaveBeenCalledTimes(1);
-    expect(useBookingStore.getState().draft).toMatchObject({
-      seats: [{id: 'A1', label: 'A1', price: 20000}],
+    expect(flow()).toMatchObject({
+      order: {seats: [{id: 'A1', label: 'A1', price: 20000}]},
       lock: {id: 'lock-1'},
     });
+    await screen.unmount();
+  });
+
+  test('an order with no seat cannot be held', async () => {
+    const screen = await renderMap();
+    const [hold] = screen.byLabel('Hold the seats');
+
+    expect(hold.props.disabled).toBe(true);
+    expect(hold.props.accessibilityState).toMatchObject({disabled: true});
+
+    await act(async () => seatNode(screen, 'Row A seat 1').props.onPress());
+
+    expect(screen.byLabel('Hold the seats')[0].props.disabled).toBe(false);
     await screen.unmount();
   });
 
@@ -404,11 +428,14 @@ describe('seat lock banner', () => {
 
   beforeEach(async () => {
     jest.useFakeTimers();
-    setBookingClient({lockSeats} as Partial<BookingClient> as BookingClient);
-    useBookingStore.getState().startDraft(showtime, 'Nine');
-    useBookingStore.getState().updateDraft({
-      seats: [{id: 'A1', label: 'A1', price: 20000}],
-      lock: {id: 'lock-1', expiresAt: Date.now() + 31000},
+    setBookingClient({
+      lockSeats,
+      releaseLock: async () => undefined,
+    } as Partial<BookingClient> as BookingClient);
+    useBookingStore.getState().start(showtime, 'Nine');
+    useBookingStore.getState().hold([{id: 'A1', label: 'A1', price: 20000}], {
+      id: 'lock-1',
+      expiresAt: Date.now() + 31000,
     });
     await act(() => {
       banner = ReactTestRenderer.create(
@@ -442,7 +469,7 @@ describe('seat lock banner', () => {
     await advance(31000);
 
     expect(text()).toContain('Your selection is saved');
-    expect(useBookingStore.getState().draft?.seats).toHaveLength(1);
+    expect(order()?.seats).toHaveLength(1);
 
     const [again] = banner.root.findAll(
       node =>
@@ -453,7 +480,7 @@ describe('seat lock banner', () => {
     await advance(0);
 
     expect(lockSeats).toHaveBeenCalledWith('s1', ['A1']);
-    expect(useBookingStore.getState().draft?.lock?.id).toBe('lock-2');
+    expect(flow()).toMatchObject({lock: {id: 'lock-2'}});
     expect(text()).toContain('Seats held for');
   });
 

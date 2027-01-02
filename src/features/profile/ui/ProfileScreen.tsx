@@ -10,7 +10,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {imageUrl} from '@entities/movie';
 import {isLoadError} from '@shared/lib/feed';
 import {t} from '@shared/lib/i18n';
-import {ThemeMode, spacing, themeColors} from '@shared/theme/themes';
+import {ThemeMode, size, spacing, themeColors} from '@shared/theme/themes';
 import {ThemePreference, useTheme, useThemeStore} from '@shared/theme/useTheme';
 import {Icon} from '@shared/ui/Icon';
 import {Pressable} from '@shared/ui/Pressable';
@@ -23,7 +23,7 @@ import {ErrorText, Heading, Text} from '@shared/ui/Text';
 import {useAccount} from '../api/accountApi';
 import {displayName} from '../model/account';
 
-const AVATAR_SIZE = 96;
+const AVATAR_SIZE = size.avatar;
 const PREFERENCES: ThemePreference[] = [
   'system',
   ...(Object.keys(themeColors) as ThemeMode[]),

@@ -1,7 +1,7 @@
 import React, {useLayoutEffect, useRef, useState} from 'react';
 import {Animated, StyleSheet} from 'react-native';
 import {useTheme} from '@shared/theme/useTheme';
-import {hiddenFromScreenReader} from '@shared/ui/a11y';
+import {hiddenFromScreenReader} from '@shared/lib/a11y';
 import {useReduceMotion} from './reduceMotion';
 import {duration, easing} from './tokens';
 

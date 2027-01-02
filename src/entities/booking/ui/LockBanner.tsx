@@ -9,7 +9,7 @@ import {Text} from '@shared/ui/Text';
 import {useLockSeconds, useRelock} from '../hooks/useSeatLock';
 import {formatCountdown, milestoneCrossed} from '../model/lock';
 import {SeatsTakenError} from '../model/types';
-import {useDraft} from '../store';
+import {useLock} from '../store';
 
 type LockBannerProps = {
   // The seats went to a different user while there was no lock.
@@ -21,7 +21,7 @@ type LockBannerProps = {
 export const LockBanner = ({onSeatsTaken}: LockBannerProps) => {
   const {colors} = useTheme();
   const cardStyle = useCardStyle();
-  const draft = useDraft();
+  const lock = useLock();
   const seconds = useLockSeconds();
   const previous = useRef(seconds);
   const [milestone, setMilestone] = useState('');
@@ -38,7 +38,7 @@ export const LockBanner = ({onSeatsTaken}: LockBannerProps) => {
 
   const relock = useRelock(onSeatsTaken);
 
-  if (!draft?.lock) {
+  if (lock === null) {
     return null;
   }
   const isExpired = seconds === 0;

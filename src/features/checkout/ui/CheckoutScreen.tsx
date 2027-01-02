@@ -1,13 +1,14 @@
 import React, {useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {
-  Draft,
   LockBanner,
+  LockExpiredError,
+  Order,
   OrderSummary,
   PaymentMethod,
   PaymentResult,
   priceOrder,
-  useLockSeconds,
+  useIsHeld,
 } from '@entities/booking';
 import {t} from '@shared/lib/i18n';
 import {formatMoney} from '@shared/lib/money';
@@ -21,23 +22,26 @@ import {usePay} from '../hooks/usePay';
 const METHODS: PaymentMethod[] = ['upi', 'card', 'netbanking', 'wallet'];
 
 type CheckoutScreenProps = {
-  draft: Draft;
+  order: Order;
   onResult: (result: PaymentResult) => void;
   onSeatsTaken: () => void;
   onBack: () => void;
 };
 
 export const CheckoutScreen = ({
-  draft,
+  order,
   onResult,
   onSeatsTaken,
   onBack,
 }: CheckoutScreenProps) => {
-  const isHeld = useLockSeconds() > 0;
+  const isHeld = useIsHeld();
   const [method, setMethod] = useState<PaymentMethod>('upi');
-  const pay = usePay(draft, onResult);
-  const price = priceOrder(draft.seats, draft.cart, draft.offer);
+  const pay = usePay(onResult);
+  const price = priceOrder(order.seats, order.cart, order.offer);
   const wasDeclined = pay.data?.status === 'declined';
+  // The lock banner says that the lock ended, and how to hold the seats
+  // again. The payment did not start, so it did not fail.
+  const didFail = pay.isError && !(pay.error instanceof LockExpiredError);
 
   return (
     <FlowScreen
@@ -45,7 +49,7 @@ export const CheckoutScreen = ({
       onBack={onBack}
       footer={
         <>
-          {(pay.isError || wasDeclined) && (
+          {(didFail || wasDeclined) && (
             <ErrorText>
               {t(
                 wasDeclined
@@ -70,10 +74,10 @@ export const CheckoutScreen = ({
       }>
       <LockBanner onSeatsTaken={onSeatsTaken} />
       <View>
-        <Heading>{draft.movieTitle}</Heading>
+        <Heading>{order.movieTitle}</Heading>
         <Text color="secondary">
-          {draft.showtime.cinemaName} ·{' '}
-          {draft.seats.map(seat => seat.label).join(', ')}
+          {order.showtime.cinemaName} ·{' '}
+          {order.seats.map(seat => seat.label).join(', ')}
         </Text>
       </View>
       <OrderSummary price={price} />

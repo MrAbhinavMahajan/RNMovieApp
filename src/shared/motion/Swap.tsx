@@ -1,6 +1,6 @@
 import React, {ReactNode, useEffect, useRef, useState} from 'react';
 import {Animated, StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
-import {hiddenFromScreenReader} from '@shared/ui/a11y';
+import {hiddenFromScreenReader} from '@shared/lib/a11y';
 import {Enter, Side} from './Enter';
 import {useReduceMotion} from './reduceMotion';
 import {distance, duration, easing} from './tokens';

@@ -37,3 +37,15 @@ const track = (event: PageEvent, eventType: string): void => {
 export const onPageViewEvent = (event: PageEvent) => track(event, 'VIEWED');
 export const onPageLeaveEvent = (event: PageEvent) => track(event, 'LEAVE');
 export const onPageClickEvent = (event: PageEvent) => track(event, 'CLICK');
+
+// An error that no screen caught goes to the log and the sink, then to the
+// handler that was there before: the red screen of a debug build, and the
+// end of the app in a release build.
+export const reportUncaughtErrors = (): void => {
+  const previous = ErrorUtils.getGlobalHandler();
+  ErrorUtils.setGlobalHandler((error, isFatal) => {
+    const message = error instanceof Error ? error.message : String(error);
+    logError(`Uncaught${isFatal ? ' fatal' : ''} error: ${message}`);
+    previous(error, isFatal);
+  });
+};

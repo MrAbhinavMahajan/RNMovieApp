@@ -1,13 +1,14 @@
 export {bookingClient, setBookingClient} from './client';
 export type {BookingClient} from './client';
 export {createMockBookingClient} from './mockClient';
+export {toDeviceLock} from './model/flow';
+export type {Flow, Order} from './model/flow';
 export * from './model/lock';
 export * from './model/pricing';
 export * from './model/seats';
 export * from './model/totp';
 export * from './model/types';
-export {useBookingStore, useDraft} from './store';
-export type {Draft} from './store';
-export {useLockSeconds} from './hooks/useSeatLock';
+export {recoverPayment, useBookingStore, useFlowStep, useOrder} from './store';
+export {useIsHeld, useLockSeconds} from './hooks/useSeatLock';
 export {LockBanner} from './ui/LockBanner';
 export {OrderSummary} from './ui/OrderSummary';

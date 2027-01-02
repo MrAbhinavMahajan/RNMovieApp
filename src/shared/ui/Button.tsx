@@ -2,7 +2,7 @@ import React from 'react';
 import {ActivityIndicator, StyleSheet} from 'react-native';
 import {radius, spacing, stroke} from '@shared/theme/themes';
 import {useTheme} from '@shared/theme/useTheme';
-import {Pressable} from './Pressable';
+import {ScalePressable} from './Pressable';
 import {Text} from './Text';
 
 export type ButtonProps = {
@@ -12,6 +12,9 @@ export type ButtonProps = {
   onPress: () => void;
   variant?: 'primary' | 'secondary';
   busy?: boolean;
+  // The button shows, and does nothing: the user sees what comes next and
+  // that a step is not complete.
+  disabled?: boolean;
 };
 
 export const Button = ({
@@ -20,21 +23,26 @@ export const Button = ({
   onPress,
   variant = 'primary',
   busy = false,
+  disabled = false,
 }: ButtonProps) => {
   const {colors} = useTheme();
   const isPrimary = variant === 'primary';
-  const textColor = isPrimary ? 'onAction' : 'primary';
+  const enabledText = isPrimary ? 'onAction' : 'primary';
+  const textColor = disabled ? 'disabled' : enabledText;
+  const fill = disabled ? colors.action.disabled : colors.action.primary;
+  const outline = disabled ? colors.action.disabled : colors.text.primary;
   return (
-    <Pressable
+    <ScalePressable
+      feedback="soft"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{busy, disabled: busy}}
-      disabled={busy}
+      accessibilityState={{busy, disabled: busy || disabled}}
+      disabled={busy || disabled}
       onPress={onPress}
       style={[
         styles.button,
         {
-          backgroundColor: isPrimary ? colors.action.primary : undefined,
-          borderColor: isPrimary ? colors.action.primary : colors.text.primary,
+          backgroundColor: isPrimary ? fill : undefined,
+          borderColor: isPrimary ? fill : outline,
         },
       ]}>
       {busy ? (
@@ -44,7 +52,7 @@ export const Button = ({
           {label}
         </Text>
       )}
-    </Pressable>
+    </ScalePressable>
   );
 };
 

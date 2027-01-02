@@ -15,12 +15,19 @@ export const toSelectedSeats = (
     .filter(seat => seatIds.includes(seat.id))
     .map(seat => ({id: seat.id, label: seatLabel(seat), price: seat.price}));
 
+const OPEN_SEAT = 'open-';
+
+// A ticket of open seating has no seat of the map: the label has its number.
+export const ticketSeatLabel = (seatId: string): string =>
+  seatId.startsWith(OPEN_SEAT)
+    ? `Open ${seatId.slice(OPEN_SEAT.length)}`
+    : seatId;
+
 export const openSeats = (layout: SeatLayout, count: number): SelectedSeat[] =>
-  Array.from({length: count}, (_, index) => ({
-    id: `open-${index + 1}`,
-    label: `Open ${index + 1}`,
-    price: layout.openPrice,
-  }));
+  Array.from({length: count}, (_, index) => {
+    const id = `${OPEN_SEAT}${index + 1}`;
+    return {id, label: ticketSeatLabel(id), price: layout.openPrice};
+  });
 
 const isFree = (seat: Seat | undefined, selected: Set<string>): boolean =>
   seat !== undefined && !seat.isSold && !selected.has(seat.id);

@@ -1,4 +1,5 @@
 import type {BookingClient} from './client';
+import {ticketSeatLabel} from './model/seats';
 import {
   LockExpiredError,
   MenuItem,
@@ -245,7 +246,12 @@ export const createMockBookingClient = ({
         const id = `lock-${++sequence}`;
         const expiresAt = now() + lockMs;
         locks.set(id, {showtimeId, seatIds, expiresAt});
-        return {id, expiresAt};
+        return {id, expiresAt, serverNow: now()};
+      }),
+
+    releaseLock: lockId =>
+      respond(() => {
+        locks.delete(lockId);
       }),
 
     listMenu: () => respond(() => MENU),
@@ -284,7 +290,7 @@ export const createMockBookingClient = ({
           cinemaName: show.cinemaName,
           startsAt: show.startsAt,
           format: show.format,
-          seats: lock.seatIds,
+          seats: lock.seatIds.map(ticketSeatLabel),
           total: payment.total,
           secret: `${orderId}-${hash(payment.idempotencyKey)}`,
         };
@@ -305,6 +311,9 @@ export const createMockBookingClient = ({
         payments.set(payment.idempotencyKey, result);
         return result;
       }),
+
+    findPayment: idempotencyKey =>
+      respond(() => payments.get(idempotencyKey) ?? null),
 
     getOrder: orderId =>
       respond(() => {
